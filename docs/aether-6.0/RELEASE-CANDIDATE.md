@@ -72,10 +72,10 @@ Additional: `6-auth-desktop.png`, `6-recovery-codes.png`, `6-player-desktop.png`
 ## 5. Game matrix
 
 `docs/aether-6.0/game-matrix.csv` has **1,346 rows** covering all 275 catalog entries across
-deployment mode, authorized method and supported platform. 86 entries were sampled: eleven
+deployment mode, authorized method and supported platform. 102 entries were sampled: sixteen
 showed a state change after input (2048, Slope, Wordle, Little Alchemy, Trimps, The Evolution of
-Trust, Kittens Game, Candy Box 2, Kirka.io, Starblast.io, Wings.io), 63 rendered without verified
-input, and twelve were blocked or produced no document (Cookie Clicker by a Cloudflare challenge,
+Trust, Kittens Game, Candy Box 2, Kirka.io, Starblast.io, Wings.io), 71 rendered without verified
+input, and fifteen were blocked or produced no document (Cookie Clicker by a Cloudflare challenge,
 Run 3 and Duck Life 4 by a Coolmath error document, and five blank or missing frames). The
 rest remain `shipped-unverified`. 29 entries are quarantined with reasons (archived Originals
 and local tools). **No game is verified playable end-to-end.** This gate fails, though coverage

@@ -858,5 +858,165 @@
     "evidence_path": ".aether-6.0/shots/game-unicycle-hero.png",
     "failure_reason": "",
     "disposition": "loaded-input-unverified"
+  },
+  "veck-io|proxy|Desktop|local": {
+    "date": "2026-12-09",
+    "load_outcome": "canvas-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-veck-io.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "shell-shockers|direct-embed|Desktop|local": {
+    "date": "2026-12-09",
+    "load_outcome": "canvas-rendered",
+    "time_to_playable_s": 5.4,
+    "input_verified": "yes",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-shell-shockers.png",
+    "failure_reason": "",
+    "disposition": "observed-input-change"
+  },
+  "krunker|direct-embed|Desktop|local": {
+    "date": "2026-12-09",
+    "load_outcome": "canvas-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-krunker.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "smash-karts|proxy|Desktop|local": {
+    "date": "2026-12-09",
+    "load_outcome": "canvas-rendered",
+    "time_to_playable_s": 3.3,
+    "input_verified": "yes",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-smash-karts.png",
+    "failure_reason": "",
+    "disposition": "observed-input-change"
+  },
+  "zombs-royale|proxy|Desktop|local": {
+    "date": "2026-12-09",
+    "load_outcome": "canvas-rendered",
+    "time_to_playable_s": 3.9,
+    "input_verified": "yes",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-zombs-royale.png",
+    "failure_reason": "",
+    "disposition": "observed-input-change"
+  },
+  "tunnel-rush|proxy|Desktop|local": {
+    "date": "2026-12-09",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-tunnel-rush.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "agar-io|proxy|Desktop|local": {
+    "date": "2026-12-09",
+    "load_outcome": "error-page",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-agar-io.png",
+    "failure_reason": "Upstream returned \"ERROR: The request could not be satisfied\" (CDN error document).",
+    "disposition": "blocked-by-error-page"
+  },
+  "little-alchemy-2|proxy|Desktop|local": {
+    "date": "2026-12-09",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-little-alchemy-2.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "crazygames|proxy|Desktop|local": {
+    "date": "2026-12-09",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": 4.6,
+    "input_verified": "yes",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-crazygames.png",
+    "failure_reason": "",
+    "disposition": "observed-input-change"
+  },
+  "poki|proxy|Desktop|local": {
+    "date": "2026-12-09",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-poki.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "minecraft-classic|proxy|Desktop|local": {
+    "date": "2026-12-09",
+    "load_outcome": "canvas-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-minecraft-classic.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "drift-hunters|proxy|Desktop|local": {
+    "date": "2026-12-09",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-drift-hunters.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "clicker-heroes|proxy|Desktop|local": {
+    "date": "2026-12-09",
+    "load_outcome": "no-document",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-clicker-heroes.png",
+    "failure_reason": "Frame ended at about:blank",
+    "disposition": "unverified"
+  },
+  "hole-io|proxy|Desktop|local": {
+    "date": "2026-12-09",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-hole-io.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "sudoku|proxy|Desktop|local": {
+    "date": "2026-12-09",
+    "load_outcome": "canvas-rendered",
+    "time_to_playable_s": 8,
+    "input_verified": "yes",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-sudoku.png",
+    "failure_reason": "",
+    "disposition": "observed-input-change"
+  },
+  "happy-wheels|proxy|Desktop|local": {
+    "date": "2026-12-09",
+    "load_outcome": "no-document",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-happy-wheels.png",
+    "failure_reason": "Frame ended at http://localhost:54941/service/hvtrs8%2F-tmtclhepkdaae%2Ccmm-hcpry%5Dwjeglq.vjd",
+    "disposition": "unverified"
   }
 }
