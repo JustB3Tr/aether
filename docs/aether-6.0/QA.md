@@ -7,7 +7,7 @@ All results below were produced in this repository. Screenshots are local eviden
 
 | Suite | Command | Result |
 | --- | --- | --- |
-| 6.0 tests | `npm test` (`node --test --test-force-exit test/*.test.mjs security/*.test.mjs`) | **32 tests, 32 pass, 0 fail** |
+| 6.0 tests | `npm test` (`node --test --test-force-exit test/*.test.mjs security/*.test.mjs`) | **36 tests, 36 pass, 0 fail** |
 | 5.x baseline (before archive) | `node --test public/arcade/tests/*.test.mjs public/tests/*.test.mjs` | 70 tests, 70 pass, 0 fail |
 | Updater (before archive) | `python tools/test-updater.py` | 30 tests, OK |
 | Syntax | `node --check server.js`, `node --check public/app.js` | pass |
@@ -19,7 +19,8 @@ idempotency and cross-account rejection, save limits, catalog quarantine/dedupe/
 hosted auth gate and CSRF, admin authorization, cross-account isolation, hosted fail-closed
 routes, config validation for hosted/local production modes, trusted-proxy origin and IP
 resolution, local proxy mounting, destination-guard rules, Google OIDC request wiring and
-forged-state rejection, and the backup/restore drill.
+forged-state rejection, email verification against a local SMTP sink, and the backup/restore
+drill.
 
 ## 2. Real-browser journeys
 
@@ -65,15 +66,15 @@ Observed on the local hosted instance (`127.0.0.1:15100`) and local proxy instan
 
 ### Catalog sampling in the local proxy (Playwright Chromium)
 
-`tools/game-check.mjs` launches each game through its authorized route, inspects the real frame document with Playwright's frame API, clicks the game, and presses ArrowLeft/ArrowRight/Space. It records a change only when the page state actually changed. **22 entries** were sampled on 2026-12-09:
+`tools/game-check.mjs` launches each game through its authorized route, inspects the real frame document with Playwright's frame API, clicks the game, and presses ArrowLeft/ArrowRight/Space. It records a change only when the page state actually changed. **38 entries** were sampled on 2026-12-09 (of 275):
 
-| Outcome | Games |
-| --- | --- |
-| State changed after input | 2048, Slope, Wordle, Little Alchemy, Trimps, The Evolution of Trust |
-| Rendered, input not verified | Tic Tac Toe, 13 Steps to Escape, A Dark Room, HexGL, Minesweeper, Tetris, Solitaire, Crossy Road, Candy Box, Universal Paperclips, Space Huggers, Q1K3, Gridland |
-| Blocked | Cookie Clicker (Cloudflare challenge), Run 3 and Duck Life 4 (Coolmath error document) |
+| Outcome | Count | Examples |
+| --- | --- | --- |
+| State changed after input | 7 | 2048, Slope, Wordle, Little Alchemy, Trimps, The Evolution of Trust, Kittens Game |
+| Rendered, input not verified | 28 | Tetris, Solitaire, Crossy Road, Q1K3, ZType, all sampled js13k entries, Pac-Man, Gridland |
+| Blocked | 3 | Cookie Clicker (Cloudflare challenge), Run 3 and Duck Life 4 (Coolmath error document) |
 
-This is not proof of a full playable session; it proves the page rendered and, for six titles, that input changed state. Every other entry stays `shipped-unverified`. The matrix has 1,346 rows.
+This is not proof of a full playable session; it proves the page rendered and, for seven titles, that input changed state. Every other entry stays `shipped-unverified`. The matrix has 1,346 rows.
 
 Two harness-level bugs were found and fixed along the way: reading `contentDocument` from the parent cannot see cross-origin frames (Playwright's frame API is used instead), and the new shell CSP was initially attached to worker scripts, blocking `/baremux/worker.js` (CSP is now limited to HTML documents).
 

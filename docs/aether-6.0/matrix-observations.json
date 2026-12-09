@@ -218,5 +218,165 @@
     "evidence_path": ".aether-6.0/shots/game-gridland.png",
     "failure_reason": "",
     "disposition": "loaded-input-unverified"
+  },
+  "ashes-of-ulthar|proxy|Desktop|local": {
+    "date": "2026-12-09",
+    "load_outcome": "canvas-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-ashes-of-ulthar.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "black-cat-squadron|proxy|Desktop|local": {
+    "date": "2026-12-09",
+    "load_outcome": "canvas-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-black-cat-squadron.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "cat-survivors|proxy|Desktop|local": {
+    "date": "2026-12-09",
+    "load_outcome": "canvas-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-cat-survivors.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "ghosted|proxy|Desktop|local": {
+    "date": "2026-12-09",
+    "load_outcome": "canvas-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-ghosted.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "pac-man|proxy|Desktop|local": {
+    "date": "2026-12-09",
+    "load_outcome": "empty-document",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-pac-man.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "coup-ahoo|proxy|Desktop|local": {
+    "date": "2026-12-09",
+    "load_outcome": "canvas-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-coup-ahoo.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "bubble-burst|proxy|Desktop|local": {
+    "date": "2026-12-09",
+    "load_outcome": "canvas-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-bubble-burst.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "astray|direct-embed|Desktop|local": {
+    "date": "2026-12-09",
+    "load_outcome": "canvas-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-astray.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "bounce-back|direct-embed|Desktop|local": {
+    "date": "2026-12-09",
+    "load_outcome": "canvas-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-bounce-back.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "biolab-disaster|direct-embed|Desktop|local": {
+    "date": "2026-12-09",
+    "load_outcome": "canvas-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-biolab-disaster.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "underrun|direct-embed|Desktop|local": {
+    "date": "2026-12-09",
+    "load_outcome": "canvas-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-underrun.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "voidcall|direct-embed|Desktop|local": {
+    "date": "2026-12-09",
+    "load_outcome": "canvas-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-voidcall.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "xtype|direct-embed|Desktop|local": {
+    "date": "2026-12-09",
+    "load_outcome": "canvas-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-xtype.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "ztype|direct-embed|Desktop|local": {
+    "date": "2026-12-09",
+    "load_outcome": "canvas-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-ztype.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "kittens-game|direct-embed|Desktop|local": {
+    "date": "2026-12-09",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "yes",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-kittens-game.png",
+    "failure_reason": "",
+    "disposition": "observed-input-change"
+  },
+  "adventures-with-anxiety|direct-embed|Desktop|local": {
+    "date": "2026-12-09",
+    "load_outcome": "canvas-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-adventures-with-anxiety.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
   }
 }

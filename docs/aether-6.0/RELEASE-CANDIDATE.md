@@ -72,13 +72,13 @@ Additional: `6-auth-desktop.png`, `6-recovery-codes.png`, `6-player-desktop.png`
 ## 5. Game matrix
 
 `docs/aether-6.0/game-matrix.csv` has **1,346 rows** covering all 275 catalog entries across
-deployment mode, authorized method and supported platform. 22 entries were sampled: six showed
-a state change after input (2048, Slope, Wordle, Little Alchemy, Trimps, The Evolution of Trust),
-thirteen rendered without verified input, and three were blocked (Cookie Clicker by a Cloudflare
-challenge, Run 3 and Duck Life 4 by a Coolmath error document). The rest remain
-`shipped-unverified`. 29 entries are quarantined with reasons (archived Originals and local
-tools). **No game is verified playable end-to-end.** This gate fails, though coverage is no
-longer zero.
+deployment mode, authorized method and supported platform. 38 entries were sampled: seven
+showed a state change after input (2048, Slope, Wordle, Little Alchemy, Trimps, The Evolution of
+Trust, Kittens Game), 28 rendered without verified input, and three were blocked (Cookie
+Clicker by a Cloudflare challenge, Run 3 and Duck Life 4 by a Coolmath error document). The
+rest remain `shipped-unverified`. 29 entries are quarantined with reasons (archived Originals
+and local tools). **No game is verified playable end-to-end.** This gate fails, though coverage
+is no longer zero.
 
 ## 6. Tests
 
@@ -88,7 +88,7 @@ node tools/catalog-matrix.mjs
 node tools/load-test.mjs http://127.0.0.1:15100 20 12
 ```
 
-34/34 tests pass (`node --test` across `test/` and `security/`); the 5.x baseline was 70/70 JS
+36/36 tests pass (`node --test` across `test/` and `security/`); the 5.x baseline was 70/70 JS
 and 30/30 updater before archiving. Details in `QA.md`.
 
 ## 7. Security

@@ -130,7 +130,7 @@ poki,Poki,game,Poki,https://poki.com/,proxy,Desktop,hosted,external-link,2026-10
 poki,Poki,game,Poki,https://poki.com/,proxy,Desktop,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 poki,Poki,game,Poki,https://poki.com/,proxy,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 pac-man,Pac-Man,game,Google Doodles,https://www.google.com/logos/2010/pacman10-i.html,proxy,Desktop,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
-pac-man,Pac-Man,game,Google Doodles,https://www.google.com/logos/2010/pacman10-i.html,proxy,Desktop,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
+pac-man,Pac-Man,game,Google Doodles,https://www.google.com/logos/2010/pacman10-i.html,proxy,Desktop,local,proxy,2026-12-09,empty-document,,no,third-party storage; not checked,.aether-6.0/shots/game-pac-man.png,,loaded-input-unverified
 pac-man,Pac-Man,game,Google Doodles,https://www.google.com/logos/2010/pacman10-i.html,proxy,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 minecraft-classic,Minecraft Classic,game,Mojang,https://classic.minecraft.net/,proxy,Desktop,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 minecraft-classic,Minecraft Classic,game,Mojang,https://classic.minecraft.net/,proxy,Desktop,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
@@ -1032,7 +1032,7 @@ little-alchemy,Little Alchemy,game,Jakub Koziol,https://littlealchemy.com/,direc
 little-alchemy,Little Alchemy,game,Jakub Koziol,https://littlealchemy.com/,direct,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 kittens-game,Kittens Game,game,bloodrizer,https://kittensgame.com/web/,direct,Desktop,hosted,direct-embed,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 kittens-game,Kittens Game,game,bloodrizer,https://kittensgame.com/web/,direct,Desktop,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
-kittens-game,Kittens Game,game,bloodrizer,https://kittensgame.com/web/,direct,Desktop,local,direct-embed,2026-10-08,unverified,,no,n/a,,,shipped-unverified
+kittens-game,Kittens Game,game,bloodrizer,https://kittensgame.com/web/,direct,Desktop,local,direct-embed,2026-12-09,dom-rendered,,yes,third-party storage; not checked,.aether-6.0/shots/game-kittens-game.png,,observed-input-change
 kittens-game,Kittens Game,game,bloodrizer,https://kittensgame.com/web/,direct,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 trimps,Trimps,game,GreenSatellite,https://trimps.github.io/,direct,Desktop,hosted,direct-embed,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 trimps,Trimps,game,GreenSatellite,https://trimps.github.io/,direct,Desktop,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
@@ -1056,7 +1056,7 @@ the-evolution-of-trust,The Evolution of Trust,game,Nicky Case,https://ncase.me/t
 the-evolution-of-trust,The Evolution of Trust,game,Nicky Case,https://ncase.me/trust/,direct,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 adventures-with-anxiety,Adventures with Anxiety,game,Nicky Case,https://ncase.me/anxiety/,direct,Desktop,hosted,direct-embed,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 adventures-with-anxiety,Adventures with Anxiety,game,Nicky Case,https://ncase.me/anxiety/,direct,Desktop,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
-adventures-with-anxiety,Adventures with Anxiety,game,Nicky Case,https://ncase.me/anxiety/,direct,Desktop,local,direct-embed,2026-10-08,unverified,,no,n/a,,,shipped-unverified
+adventures-with-anxiety,Adventures with Anxiety,game,Nicky Case,https://ncase.me/anxiety/,direct,Desktop,local,direct-embed,2026-12-09,canvas-rendered,,no,third-party storage; not checked,.aether-6.0/shots/game-adventures-with-anxiety.png,,loaded-input-unverified
 adventures-with-anxiety,Adventures with Anxiety,game,Nicky Case,https://ncase.me/anxiety/,direct,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 hexgl,HexGL,game,Thibaut Despoulain,https://hexgl.bkcore.com/play/,direct,Desktop,hosted,direct-embed,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 hexgl,HexGL,game,Thibaut Despoulain,https://hexgl.bkcore.com/play/,direct,Desktop,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
@@ -1064,7 +1064,7 @@ hexgl,HexGL,game,Thibaut Despoulain,https://hexgl.bkcore.com/play/,direct,Deskto
 hexgl,HexGL,game,Thibaut Despoulain,https://hexgl.bkcore.com/play/,direct,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 astray,Astray,game,Rye Terrell,https://wwwtyro.github.io/Astray/,direct,Desktop,hosted,direct-embed,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 astray,Astray,game,Rye Terrell,https://wwwtyro.github.io/Astray/,direct,Desktop,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
-astray,Astray,game,Rye Terrell,https://wwwtyro.github.io/Astray/,direct,Desktop,local,direct-embed,2026-10-08,unverified,,no,n/a,,,shipped-unverified
+astray,Astray,game,Rye Terrell,https://wwwtyro.github.io/Astray/,direct,Desktop,local,direct-embed,2026-12-09,canvas-rendered,,no,third-party storage; not checked,.aether-6.0/shots/game-astray.png,,loaded-input-unverified
 astray,Astray,game,Rye Terrell,https://wwwtyro.github.io/Astray/,direct,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 space-huggers,Space Huggers,game,Frank Force,https://killedbyapixel.github.io/SpaceHuggers/,direct,Desktop,hosted,direct-embed,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 space-huggers,Space Huggers,game,Frank Force,https://killedbyapixel.github.io/SpaceHuggers/,direct,Desktop,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
@@ -1072,7 +1072,7 @@ space-huggers,Space Huggers,game,Frank Force,https://killedbyapixel.github.io/Sp
 space-huggers,Space Huggers,game,Frank Force,https://killedbyapixel.github.io/SpaceHuggers/,direct,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 bounce-back,Bounce Back,game,Frank Force,https://killedbyapixel.github.io/BounceBack/,direct,Desktop,hosted,direct-embed,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 bounce-back,Bounce Back,game,Frank Force,https://killedbyapixel.github.io/BounceBack/,direct,Desktop,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
-bounce-back,Bounce Back,game,Frank Force,https://killedbyapixel.github.io/BounceBack/,direct,Desktop,local,direct-embed,2026-10-08,unverified,,no,n/a,,,shipped-unverified
+bounce-back,Bounce Back,game,Frank Force,https://killedbyapixel.github.io/BounceBack/,direct,Desktop,local,direct-embed,2026-12-09,canvas-rendered,,no,third-party storage; not checked,.aether-6.0/shots/game-bounce-back.png,,loaded-input-unverified
 bounce-back,Bounce Back,game,Frank Force,https://killedbyapixel.github.io/BounceBack/,direct,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 q1k3,Q1K3,game,Dominic Szablewski,https://phoboslab.org/q1k3/,direct,Desktop,hosted,direct-embed,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 q1k3,Q1K3,game,Dominic Szablewski,https://phoboslab.org/q1k3/,direct,Desktop,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
@@ -1080,11 +1080,11 @@ q1k3,Q1K3,game,Dominic Szablewski,https://phoboslab.org/q1k3/,direct,Desktop,loc
 q1k3,Q1K3,game,Dominic Szablewski,https://phoboslab.org/q1k3/,direct,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 underrun,Underrun,game,Dominic Szablewski,https://phoboslab.org/underrun/,direct,Desktop,hosted,direct-embed,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 underrun,Underrun,game,Dominic Szablewski,https://phoboslab.org/underrun/,direct,Desktop,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
-underrun,Underrun,game,Dominic Szablewski,https://phoboslab.org/underrun/,direct,Desktop,local,direct-embed,2026-10-08,unverified,,no,n/a,,,shipped-unverified
+underrun,Underrun,game,Dominic Szablewski,https://phoboslab.org/underrun/,direct,Desktop,local,direct-embed,2026-12-09,canvas-rendered,,no,third-party storage; not checked,.aether-6.0/shots/game-underrun.png,,loaded-input-unverified
 underrun,Underrun,game,Dominic Szablewski,https://phoboslab.org/underrun/,direct,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 voidcall,Voidcall,game,Dominic Szablewski,https://phoboslab.org/voidcall/,direct,Desktop,hosted,direct-embed,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 voidcall,Voidcall,game,Dominic Szablewski,https://phoboslab.org/voidcall/,direct,Desktop,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
-voidcall,Voidcall,game,Dominic Szablewski,https://phoboslab.org/voidcall/,direct,Desktop,local,direct-embed,2026-10-08,unverified,,no,n/a,,,shipped-unverified
+voidcall,Voidcall,game,Dominic Szablewski,https://phoboslab.org/voidcall/,direct,Desktop,local,direct-embed,2026-12-09,canvas-rendered,,no,third-party storage; not checked,.aether-6.0/shots/game-voidcall.png,,loaded-input-unverified
 voidcall,Voidcall,game,Dominic Szablewski,https://phoboslab.org/voidcall/,direct,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 xibalba,Xibalba,game,Dominic Szablewski,https://phoboslab.org/xibalba/,direct,Desktop,hosted,direct-embed,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 xibalba,Xibalba,game,Dominic Szablewski,https://phoboslab.org/xibalba/,direct,Desktop,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
@@ -1092,24 +1092,24 @@ xibalba,Xibalba,game,Dominic Szablewski,https://phoboslab.org/xibalba/,direct,De
 xibalba,Xibalba,game,Dominic Szablewski,https://phoboslab.org/xibalba/,direct,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 xtype,XType,game,Dominic Szablewski,https://phoboslab.org/xtype/,direct,Desktop,hosted,direct-embed,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 xtype,XType,game,Dominic Szablewski,https://phoboslab.org/xtype/,direct,Desktop,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
-xtype,XType,game,Dominic Szablewski,https://phoboslab.org/xtype/,direct,Desktop,local,direct-embed,2026-10-08,unverified,,no,n/a,,,shipped-unverified
+xtype,XType,game,Dominic Szablewski,https://phoboslab.org/xtype/,direct,Desktop,local,direct-embed,2026-12-09,canvas-rendered,,no,third-party storage; not checked,.aether-6.0/shots/game-xtype.png,,loaded-input-unverified
 xtype,XType,game,Dominic Szablewski,https://phoboslab.org/xtype/,direct,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 biolab-disaster,Biolab Disaster,game,Dominic Szablewski,https://playbiolab.com/,direct,Desktop,hosted,direct-embed,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 biolab-disaster,Biolab Disaster,game,Dominic Szablewski,https://playbiolab.com/,direct,Desktop,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
-biolab-disaster,Biolab Disaster,game,Dominic Szablewski,https://playbiolab.com/,direct,Desktop,local,direct-embed,2026-10-08,unverified,,no,n/a,,,shipped-unverified
+biolab-disaster,Biolab Disaster,game,Dominic Szablewski,https://playbiolab.com/,direct,Desktop,local,direct-embed,2026-12-09,canvas-rendered,,no,third-party storage; not checked,.aether-6.0/shots/game-biolab-disaster.png,,loaded-input-unverified
 biolab-disaster,Biolab Disaster,game,Dominic Szablewski,https://playbiolab.com/,direct,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 ztype,ZType,game,Dominic Szablewski,https://zty.pe/,direct,Desktop,hosted,direct-embed,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 ztype,ZType,game,Dominic Szablewski,https://zty.pe/,direct,Desktop,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
-ztype,ZType,game,Dominic Szablewski,https://zty.pe/,direct,Desktop,local,direct-embed,2026-10-08,unverified,,no,n/a,,,shipped-unverified
+ztype,ZType,game,Dominic Szablewski,https://zty.pe/,direct,Desktop,local,direct-embed,2026-12-09,canvas-rendered,,no,third-party storage; not checked,.aether-6.0/shots/game-ztype.png,,loaded-input-unverified
 ztype,ZType,game,Dominic Szablewski,https://zty.pe/,direct,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 13th-floor,13th Floor,game,js13kGames 2024,https://js13kgames.com/2024/games/13th-floor,proxy,Desktop,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 13th-floor,13th Floor,game,js13kGames 2024,https://js13kgames.com/2024/games/13th-floor,proxy,Desktop,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 13th-floor,13th Floor,game,js13kGames 2024,https://js13kgames.com/2024/games/13th-floor,proxy,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 coup-ahoo,Coup Ahoo,game,js13kGames 2024,https://js13kgames.com/2024/games/coup-ahoo,proxy,Desktop,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
-coup-ahoo,Coup Ahoo,game,js13kGames 2024,https://js13kgames.com/2024/games/coup-ahoo,proxy,Desktop,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
+coup-ahoo,Coup Ahoo,game,js13kGames 2024,https://js13kgames.com/2024/games/coup-ahoo,proxy,Desktop,local,proxy,2026-12-09,canvas-rendered,,no,third-party storage; not checked,.aether-6.0/shots/game-coup-ahoo.png,,loaded-input-unverified
 coup-ahoo,Coup Ahoo,game,js13kGames 2024,https://js13kgames.com/2024/games/coup-ahoo,proxy,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 ghosted,Ghosted,game,js13kGames 2024,https://js13kgames.com/2024/games/ghosted,proxy,Desktop,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
-ghosted,Ghosted,game,js13kGames 2024,https://js13kgames.com/2024/games/ghosted,proxy,Desktop,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
+ghosted,Ghosted,game,js13kGames 2024,https://js13kgames.com/2024/games/ghosted,proxy,Desktop,local,proxy,2026-12-09,canvas-rendered,,no,third-party storage; not checked,.aether-6.0/shots/game-ghosted.png,,loaded-input-unverified
 ghosted,Ghosted,game,js13kGames 2024,https://js13kgames.com/2024/games/ghosted,proxy,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 13-steps-to-escape,13 Steps to Escape,game,js13kGames 2024,https://js13kgames.com/2024/games/13-steps-to-escape,proxy,Desktop,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 13-steps-to-escape,13 Steps to Escape,game,js13kGames 2024,https://js13kgames.com/2024/games/13-steps-to-escape,proxy,Desktop,local,proxy,2026-12-09,canvas-rendered,,no,third-party storage; not checked,.aether-6.0/shots/game-13-steps-to-escape.png,,loaded-input-unverified
@@ -1127,13 +1127,13 @@ dr1v3n-wild,DR1V3N WILD,game,js13kGames 2024,https://js13kgames.com/2024/games/d
 dr1v3n-wild,DR1V3N WILD,game,js13kGames 2024,https://js13kgames.com/2024/games/dr1v3n-wild,proxy,Desktop,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 dr1v3n-wild,DR1V3N WILD,game,js13kGames 2024,https://js13kgames.com/2024/games/dr1v3n-wild,proxy,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 bubble-burst,Bubble Burst,game,js13kGames 2024,https://js13kgames.com/2024/games/bubble-burst,proxy,Desktop,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
-bubble-burst,Bubble Burst,game,js13kGames 2024,https://js13kgames.com/2024/games/bubble-burst,proxy,Desktop,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
+bubble-burst,Bubble Burst,game,js13kGames 2024,https://js13kgames.com/2024/games/bubble-burst,proxy,Desktop,local,proxy,2026-12-09,canvas-rendered,,no,third-party storage; not checked,.aether-6.0/shots/game-bubble-burst.png,,loaded-input-unverified
 bubble-burst,Bubble Burst,game,js13kGames 2024,https://js13kgames.com/2024/games/bubble-burst,proxy,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 clawstrike,CLAWSTRIKE,game,js13kGames 2025,https://js13kgames.com/2025/games/clawstrike,proxy,Desktop,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 clawstrike,CLAWSTRIKE,game,js13kGames 2025,https://js13kgames.com/2025/games/clawstrike,proxy,Desktop,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 clawstrike,CLAWSTRIKE,game,js13kGames 2025,https://js13kgames.com/2025/games/clawstrike,proxy,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 cat-survivors,Cat Survivors,game,js13kGames 2025,https://js13kgames.com/2025/games/cat-survivors,proxy,Desktop,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
-cat-survivors,Cat Survivors,game,js13kGames 2025,https://js13kgames.com/2025/games/cat-survivors,proxy,Desktop,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
+cat-survivors,Cat Survivors,game,js13kGames 2025,https://js13kgames.com/2025/games/cat-survivors,proxy,Desktop,local,proxy,2026-12-09,canvas-rendered,,no,third-party storage; not checked,.aether-6.0/shots/game-cat-survivors.png,,loaded-input-unverified
 cat-survivors,Cat Survivors,game,js13kGames 2025,https://js13kgames.com/2025/games/cat-survivors,proxy,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 witchcat,Witchcat,game,js13kGames 2025,https://js13kgames.com/2025/games/witchcat,proxy,Desktop,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 witchcat,Witchcat,game,js13kGames 2025,https://js13kgames.com/2025/games/witchcat,proxy,Desktop,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
@@ -1142,7 +1142,7 @@ triska-the-ninja-cat,Triska the Ninja Cat,game,js13kGames 2025,https://js13kgame
 triska-the-ninja-cat,Triska the Ninja Cat,game,js13kGames 2025,https://js13kgames.com/2025/games/triska-the-ninja-cat,proxy,Desktop,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 triska-the-ninja-cat,Triska the Ninja Cat,game,js13kGames 2025,https://js13kgames.com/2025/games/triska-the-ninja-cat,proxy,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 black-cat-squadron,Black Cat Squadron,game,js13kGames 2025,https://js13kgames.com/2025/games/black-cat-squadron,proxy,Desktop,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
-black-cat-squadron,Black Cat Squadron,game,js13kGames 2025,https://js13kgames.com/2025/games/black-cat-squadron,proxy,Desktop,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
+black-cat-squadron,Black Cat Squadron,game,js13kGames 2025,https://js13kgames.com/2025/games/black-cat-squadron,proxy,Desktop,local,proxy,2026-12-09,canvas-rendered,,no,third-party storage; not checked,.aether-6.0/shots/game-black-cat-squadron.png,,loaded-input-unverified
 black-cat-squadron,Black Cat Squadron,game,js13kGames 2025,https://js13kgames.com/2025/games/black-cat-squadron,proxy,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 catculus,Catculus,game,js13kGames 2025,https://js13kgames.com/2025/games/catculus,proxy,Desktop,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 catculus,Catculus,game,js13kGames 2025,https://js13kgames.com/2025/games/catculus,proxy,Desktop,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
@@ -1157,7 +1157,7 @@ kuro-neko-market,Kuro Neko Market,game,js13kGames 2025,https://js13kgames.com/20
 kuro-neko-market,Kuro Neko Market,game,js13kGames 2025,https://js13kgames.com/2025/games/kuro-neko-market,proxy,Desktop,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 kuro-neko-market,Kuro Neko Market,game,js13kGames 2025,https://js13kgames.com/2025/games/kuro-neko-market,proxy,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 ashes-of-ulthar,Ashes of Ulthar,game,js13kGames 2025,https://js13kgames.com/2025/games/ashes-of-ulthar,proxy,Desktop,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
-ashes-of-ulthar,Ashes of Ulthar,game,js13kGames 2025,https://js13kgames.com/2025/games/ashes-of-ulthar,proxy,Desktop,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
+ashes-of-ulthar,Ashes of Ulthar,game,js13kGames 2025,https://js13kgames.com/2025/games/ashes-of-ulthar,proxy,Desktop,local,proxy,2026-12-09,canvas-rendered,,no,third-party storage; not checked,.aether-6.0/shots/game-ashes-of-ulthar.png,,loaded-input-unverified
 ashes-of-ulthar,Ashes of Ulthar,game,js13kGames 2025,https://js13kgames.com/2025/games/ashes-of-ulthar,proxy,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 venge-io-official,Venge.io (Official),game,Venge.io official site,https://venge.io/,direct,Desktop,hosted,direct-embed,,unverified,,no,n/a,,,shipped-unverified
 venge-io-official,Venge.io (Official),game,Venge.io official site,https://venge.io/,direct,Desktop,hosted,external-link,,unverified,,no,n/a,,,shipped-unverified
