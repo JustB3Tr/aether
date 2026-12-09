@@ -77,7 +77,12 @@ Analytics are aggregate counters only. See [migration](docs/aether-6.0/MIGRATION
 npm test                 # node:test suites: accounts, profiles, catalog, HTTP authz, backup drill
 node tools/catalog-matrix.mjs   # regenerate the catalog compatibility matrix
 node tools/load-test.mjs http://127.0.0.1:15100 20 12
+node tools/browser-check.mjs   # dev-only: Chromium/Firefox/WebKit shell, axe, passkey
+node tools/game-check.mjs      # dev-only: local proxy game observations
 ```
+
+`browser-check` and `game-check` need the dev-only Playwright browsers
+(`npx playwright install chromium firefox webkit`); they are not part of the production image.
 
 The archived 5.x suites can be run after restoring the archive (see migration docs).
 

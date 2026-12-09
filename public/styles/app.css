@@ -410,7 +410,9 @@ main { display: block; min-height: calc(100vh - var(--header-height)); }
   width: 56px; height: 56px; border-radius: var(--radius-round); display: grid; place-items: center;
   background: var(--surface-3); font-size: 20px; font-weight: var(--weight-medium); text-transform: uppercase;
 }
-.identity-row { display: flex; align-items: center; gap: var(--space-4); }
+.identity-row { display: flex; align-items: center; gap: var(--space-4); flex-wrap: wrap; }
+.identity-row > div { min-width: 0; }
+.identity-row h2, .identity-row p { overflow-wrap: anywhere; }
 .identity-row h2 { font-size: var(--text-lg); }
 .identity-row p { color: var(--text-3); font-size: var(--text-sm); }
 .code-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--space-2); font-family: var(--font-mono); font-size: var(--text-sm); }

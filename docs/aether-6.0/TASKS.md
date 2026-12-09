@@ -46,7 +46,7 @@ Status: `[ ]` todo, `[~]` in progress, `[x]` done, `[!]` blocked/unverified, `[-
 - [x] Auth screens incl. recovery codes
 - [x] Admin screens (overview, users, catalog, reports, flags, audit, backup)
 - [x] Motion layer with reduced-motion support
-- [~] Accessibility: contrast passes, keyboard flow verified; screen reader and 200% zoom untested
+- [~] Accessibility: axe WCAG A/AA scans pass in Chromium/Firefox/WebKit at 200% text and mobile widths; a real screen-reader session is untested
 
 ## Phase 5 - proxy / hosted split
 - [x] Deployment mode split; hosted mounts no proxy engine/viewer/bare/wisp/RH

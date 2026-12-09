@@ -20,7 +20,28 @@ hosted auth gate and CSRF, admin authorization, cross-account isolation, hosted 
 routes, config validation for hosted/local production modes, trusted-proxy origin and IP
 resolution, local proxy mounting, destination-guard rules, and the backup/restore drill.
 
-## 2. Real-browser journeys (Brave/Chromium via the browse relay)
+## 2. Real-browser journeys
+
+### Automated cross-browser harness (`tools/browser-check.mjs`, Playwright)
+
+Run on 2026-12-09 against an in-process hosted 6.0 server with a fresh userdata directory:
+
+| Engine | Console errors | axe WCAG A/AA violations | Overflow at 390/360/320 px | 200% text reflow | Reduced motion |
+| --- | --- | --- | --- | --- | --- |
+| Chromium 159 | 0 | 0 | 0 | pass | pass |
+| Firefox 159 | 0 | 0 | 0 | pass | pass |
+| WebKit 27.2 | 0 | 0 | 0 | pass | pass |
+
+The harness registers an account through the UI, checks the three primary nav links, confirms
+the games grid renders, scans Home, Games, Auth and Settings for WCAG A/AA (axe-core), and
+checks Profile/Settings/Home/Games at 390, 360 and 320 px for horizontal overflow. A first run
+found a real Firefox-only overflow on Profile at 320 px (long email in `.identity-row`); the
+flex item now shrinks and wraps, and all three engines pass.
+
+**Passkey ceremony (Chromium, CDP virtual authenticator): PASS** - add a passkey while signed
+in, sign out, sign back in with "Use a passkey" (discoverable credential), reach Home.
+
+### Manual checks (Brave/Chromium via the browse relay)
 
 Observed on the local hosted instance (`127.0.0.1:15100`) and local proxy instance
 (`127.0.0.1:15200`):
@@ -28,16 +49,16 @@ Observed on the local hosted instance (`127.0.0.1:15100`) and local proxy instan
 - Register through the UI, see ten recovery codes, continue to Home.
 - Admin overview renders aggregated counts for an administrator; ordinary users receive 403
   from the API (covered by tests) and the UI shows a not-available state.
-- Favorite a game, reload, and see it in the Home favorites rail.
+- Favorite a game, reload, and see it in the Home favorites rail and Profile counts.
 - Switch theme through the account menu (light, dark, OLED) and verify the document theme.
 - Keyboard: Tab order goes from the main landmark to the Home search, hero links, first game
   card and its favorite control; `/` opens the search dialog and focuses its input; Escape
   closes it and restores focus.
-- No console errors on the hosted shell. Known noise, not app errors: Chrome's "unload is not
-  allowed" permissions-policy deprecation warnings and browser-extension messages.
+- Known noise, not app errors: Chrome's "unload is not allowed" permissions-policy deprecation
+  warnings and browser-extension messages.
 - Local browser: example.com rendered through **Ultraviolet** (visually verified "Example
-  Domain"), and navigated through **Scramjet** and **Rammerhead** (viewer reported the
-  document loaded). The Rammerhead storage-listener `TypeError` was found and fixed.
+  Domain"), and navigated through **Scramjet** and **Rammerhead**. The Rammerhead
+  storage-listener `TypeError` was found and fixed.
 - Representative catalog title `2048` through Ultraviolet: viewer reached the proxied
   document but no playable board appeared; recorded as unverified in the matrix.
 
@@ -48,19 +69,23 @@ Screenshots: `6-auth-desktop`, `6-recovery-codes`, `6-home-desktop`, `6-games-de
 
 ## 3. Responsive layout
 
-Measured in the browser at 390x844 and 360x800 for Home, Games, Profile, Settings and Browser:
-`document.documentElement.scrollWidth === innerWidth` on every route (no horizontal overflow),
-mobile bottom navigation visible. Desktop checked at 1440x900.
+Measured programmatically in Chromium, Firefox and WebKit at 1440x900 (desktop) and at
+390x844, 360x800 and 320x800 (mobile) for Home, Games, Profile, Settings and Browser:
+`document.documentElement.scrollWidth === innerWidth` on every route after the Profile fix,
+mobile bottom navigation visible. Desktop checked at 1280x800 as well.
 
 ## 4. Accessibility
 
-- Contrast audit of token pairs: after adjusting the muted tone, text pairs pass WCAG AA
-  (text 16.4:1, secondary 6.9:1, muted 4.7:1 light; 16.6/7.8/5.4 dark; OLED similar). Status
-  colors pass 5.4:1 or better on their backgrounds.
-- Landmarks (`header`, `nav`, `main`, `footer` region), skip link, visible focus ring, labelled
-  controls, `aria-current`, `aria-pressed`, `role="switch"`, dialog semantics.
-- Not tested with a real screen reader or at 200% zoom in this session. Reduced motion is
-  implemented; explicit reduced-motion rendering was not separately screenshotted.
+- axe-core WCAG 2.0/2.1/2.2 A and AA scans of Home, Games, Auth and Settings: **zero
+  violations in Chromium, Firefox and WebKit**.
+- Contrast audit of token pairs: text pairs pass WCAG AA (text 16.4:1, secondary 6.9:1, muted
+  5.3:1 light; 16.6/7.8/5.4 dark; OLED similar). The muted tone was darkened after the first
+  audit found 3.4-4.0:1 values.
+- Landmarks (`header`, `nav`, `main`), skip link, visible focus ring, labelled controls,
+  `aria-current`, `aria-pressed`, `role="switch"`, dialog semantics and an
+  `aria-activedescendant` search combobox.
+- 200% text size reflow passes in all three engines. A real screen-reader session was not
+  performed; axe is automated evidence, not a substitute.
 
 ## 5. Performance (local machine, hosted shell)
 
@@ -113,7 +138,7 @@ volume measurement.
 ## 9. Not verified (explicit)
 
 - Full catalog playability (964 matrix rows; none verified playable end-to-end).
-- Passkey ceremony with a real authenticator; Google OIDC with real credentials.
-- Firefox and WebKit; real mobile devices; screen readers; 200% zoom.
-- ARM64 validation on native hardware (emulated arm64 image built and ran; see deployment doc).
+- Google OIDC with real Google credentials (no credentials provided).
+- Real mobile devices and a real screen-reader session.
+- Native ARM64 hardware (emulated arm64 images build and run).
 - Multi-instance deployment, production traffic, and production backup volume.

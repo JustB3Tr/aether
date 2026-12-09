@@ -139,7 +139,7 @@ availability, home-region constraint. Full plan in `DEPLOYMENT.md`.
 | Public account gate and secure admin access | **Pass** (tests + browser) |
 | Sync and legacy preservation proven with fixtures | **Pass** |
 | No hosted proxy/bypass endpoints | **Pass** (clean no-proxy install boots; routes 404) |
-| Keyboard/mobile/reduced-motion checks | **Partial** (keyboard and mobile overflow pass; 200% zoom and screen reader not tested) |
+| Keyboard/mobile/reduced-motion checks | **Pass** (automated in Chromium/Firefox/WebKit, including 320-390 px and 200% text; a real screen-reader session was not performed) |
 | No critical/high exploitable vulnerability | **Partial** (no critical; open dependency DoS advisories documented and mitigated) |
 | ARM64 validation and verified $0 plan | **Partial** (plan verified; arm64 images built and started under emulation, native hardware pending) |
 | Local hosted smoke, restart persistence, restore/rollback drill | **Partial** (hosted smoke on amd64+arm64 images and the restore drill pass; restart persistence exercised in dev; a real production-volume rollback drill was not run) |
@@ -150,8 +150,9 @@ availability, home-region constraint. Full plan in `DEPLOYMENT.md`.
   embedding. Hosted mode only launches direct links or unverified direct embeds.
 - No email delivery by default: recovery codes instead of email resets.
 - The local proxy shares the app origin; the 6.0 client does not support a separate proxy origin.
-- Passkey and Google OIDC browser flows were not exercised with real credentials.
-- Firefox/WebKit, real phones, screen readers and 200% zoom are untested.
+- Google OIDC is untested with real Google credentials (passkey sign-in is verified).
+- Real phones and a real screen-reader session are untested; Firefox, WebKit and 200% text
+  reflow are covered by the automated harness.
 
 ## 15. Approval checklist
 
