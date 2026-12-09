@@ -1,5 +1,5 @@
 import express from 'express';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { isIP } from 'node:net';
 import { ROOT, VERSION } from './config.js';
@@ -205,6 +205,16 @@ export async function createAether(config, { createProxy } = {}) {
   });
 
   app.get('/api/artwork', (req, res, next) => artwork.handle(req, res).catch(next));
+
+  // Owner-only private sound manifest. In a hosted artifact (or without local private
+  // files) this is an empty module, so the client stays quiet and ships no private audio.
+  app.get('/sounds/private/manifest.js', (_req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    res.type('application/javascript');
+    const file = join(ROOT, 'public', 'sounds', 'private', 'manifest.js');
+    if (config.hosted || !existsSync(file)) return res.send('export default [];\n');
+    return res.send(readFileSync(file, 'utf8'));
+  });
 
   // ---- Profile and sync ----
   app.get('/api/profile', auth.requireAuth, async (req, res, next) => {

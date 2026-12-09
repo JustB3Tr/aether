@@ -7,14 +7,14 @@ audio shipped with Aether's soundboard.
 
 ## Private overlay (not shipped)
 
-`private/` is gitignored and intended for the owner's own licensed or personal-use audio on
-their own machine. To use it:
+`private/` is gitignored and excluded from Docker images, and is intended for the owner's
+own licensed or personal-use audio on their own machine. To use it:
 
-1. Put audio files you have the rights to in `public/sounds/private/`.
+1. Put audio files you have the rights to in `public/sounds/private/` (subfolders are fine).
 2. Run `node tools/private-sounds.mjs` to build `private/manifest.js`.
-3. In the browser console on the soundboard page, run
-   `localStorage.setItem("aether6_private_sounds", "1")` and reload.
+3. Reload the soundboard. A searchable Private section appears. A hosted deployment always
+   receives an empty manifest, so private audio is never served there.
 
-Personal-use media (for example a meme pack whose own README says "personal use only") must
+Personal-use media (for example a meme pack whose own index says "personal use only") must
 stay in this folder: it is never committed, never copied into the Docker image and never
 redistributed by Aether.

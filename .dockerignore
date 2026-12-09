@@ -15,5 +15,5 @@ design
 tools/*
 !tools/patch-hammerhead-tls.mjs
 !tools/restore-backup.mjs
-outputs
+public/sounds/private
 docs/research-catalog.json

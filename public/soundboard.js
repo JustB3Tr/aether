@@ -16,6 +16,7 @@ const state = {
   buffers: new Map(),
   recent: readJSON(RECENT_KEY, []),
   privateSounds: [],
+  privateQuery: '',
   filter: 'all',
   volume: Number.isFinite(Number(readJSON(VOLUME_KEY, null))) ? Number(readJSON(VOLUME_KEY, 0.3)) : 0.3,
   wired: false,
@@ -157,26 +158,40 @@ function applyFilter() {
 }
 
 // Owner-only overlay: personal-use audio in the gitignored /sounds/private folder is
-// loaded only when explicitly enabled, and is never part of a release.
+// loaded only on a local deployment and is never part of a release.
 async function loadPrivateSounds() {
   try {
-    if (localStorage.getItem('aether6_private_sounds') !== '1') return [];
     const module = await import('./sounds/private/manifest.js');
     return Array.isArray(module.default) ? module.default : [];
   } catch { return []; }
 }
 
+const PRIVATE_LIMIT = 120;
+
 function renderPrivateSounds() {
   const anchor = document.querySelector('[data-private-anchor]');
   if (!anchor || !state.privateSounds.length) return;
+  const query = state.privateQuery.trim().toLowerCase();
+  const matches = query ? state.privateSounds.filter(sound => sound.name.toLowerCase().includes(query)) : state.privateSounds;
+  const shown = matches.slice(0, PRIVATE_LIMIT);
   anchor.innerHTML = `<section class="sound-section" data-sound-section="Private" aria-labelledby="sound-private">
     <div class="row-between"><h2 id="sound-private">Private</h2><span class="muted sound-count">${state.privateSounds.length} local files · not shipped</span></div>
-    <div class="sound-grid">${state.privateSounds.map(sound => `<button type="button" class="sound-pad" data-sound="${escapeHTML(sound.id)}" aria-label="Play ${escapeHTML(sound.name)}">
+    <label class="visually-hidden" for="privateSearch">Search private sounds</label>
+    <input class="input" id="privateSearch" type="search" placeholder="Search private sounds" value="${escapeHTML(state.privateQuery)}" style="max-width:320px;margin-bottom:var(--space-3)">
+    <div class="sound-grid">${shown.map(sound => `<button type="button" class="sound-pad" data-sound="${escapeHTML(sound.id)}" aria-label="Play ${escapeHTML(sound.name)}">
       <span class="sound-wave" aria-hidden="true">${wave}</span>
       <span class="sound-name">${escapeHTML(sound.name)}</span>
       <span class="sound-group">Private</span>
     </button>`).join('')}</div>
+    ${matches.length > shown.length ? `<p class="form-note">Showing ${shown.length} of ${matches.length}. Refine the search to narrow it down.</p>` : ''}
   </section>`;
+  document.querySelector('#privateSearch')?.addEventListener('input', event => {
+    state.privateQuery = event.target.value;
+    renderPrivateSounds();
+    const next = document.querySelector('#privateSearch');
+    next?.focus();
+    next?.setSelectionRange(next.value.length, next.value.length);
+  });
 }
 
 export function wireSoundboard() {
