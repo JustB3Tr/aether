@@ -698,5 +698,165 @@
     "evidence_path": ".aether-6.0/shots/game-monkeytype.png",
     "failure_reason": "",
     "disposition": "loaded-input-unverified"
+  },
+  "bubble-shooter|proxy|Desktop|local": {
+    "date": "2026-12-09",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-bubble-shooter.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "checkers|proxy|Desktop|local": {
+    "date": "2026-12-09",
+    "load_outcome": "canvas-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-checkers.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "lichess|proxy|Desktop|local": {
+    "date": "2026-12-09",
+    "load_outcome": "challenge-page",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-lichess.png",
+    "failure_reason": "Cloudflare interstitial (recorded before the harness auto-classifier existed). Aether does not attempt to solve CAPTCHAs.",
+    "disposition": "blocked-by-challenge"
+  },
+  "skribbl-io|proxy|Desktop|local": {
+    "date": "2026-12-09",
+    "load_outcome": "canvas-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-skribbl-io.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "gartic-phone|proxy|Desktop|local": {
+    "date": "2026-12-09",
+    "load_outcome": "challenge-page",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-gartic-phone.png",
+    "failure_reason": "Cloudflare interstitial (recorded before the harness auto-classifier existed). Aether does not attempt to solve CAPTCHAs.",
+    "disposition": "blocked-by-challenge"
+  },
+  "codenames|proxy|Desktop|local": {
+    "date": "2026-12-09",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-codenames.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "kahoot|proxy|Desktop|local": {
+    "date": "2026-12-09",
+    "load_outcome": "empty-document",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-kahoot.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "jackbox|proxy|Desktop|local": {
+    "date": "2026-12-09",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-jackbox.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "geoguessr|proxy|Desktop|local": {
+    "date": "2026-12-09",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-geoguessr.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "typing-club|proxy|Desktop|local": {
+    "date": "2026-12-09",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-typing-club.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "chess-grandmaster|proxy|Desktop|local": {
+    "date": "2026-12-09",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-chess-grandmaster.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "pool-club|proxy|Desktop|local": {
+    "date": "2026-12-09",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-pool-club.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "golf-champions|proxy|Desktop|local": {
+    "date": "2026-12-09",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-golf-champions.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "penalty-shooters-2|proxy|Desktop|local": {
+    "date": "2026-12-09",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-penalty-shooters-2.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "water-color-sort|proxy|Desktop|local": {
+    "date": "2026-12-09",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-water-color-sort.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "unicycle-hero|proxy|Desktop|local": {
+    "date": "2026-12-09",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-unicycle-hero.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
   }
 }

@@ -66,13 +66,13 @@ Observed on the local hosted instance (`127.0.0.1:15100`) and local proxy instan
 
 ### Catalog sampling in the local proxy (Playwright Chromium)
 
-`tools/game-check.mjs` launches each game through its authorized route, inspects the real frame document with Playwright's frame API, clicks the game, and presses ArrowLeft/ArrowRight/Space. It records a change only when the page state actually changed. **70 entries** were sampled on 2026-12-09 (of 275):
+`tools/game-check.mjs` launches each game through its authorized route, inspects the real frame document with Playwright's frame API, clicks the game, and presses ArrowLeft/ArrowRight/Space. It records a change only when the page state actually changed. **86 entries** were sampled on 2026-12-09 (of 275):
 
 | Outcome | Count | Examples |
 | --- | --- | --- |
 | State changed after input | 11 | 2048, Slope, Wordle, Little Alchemy, Trimps, The Evolution of Trust, Kittens Game, Candy Box 2, Kirka.io, Starblast.io, Wings.io |
-| Rendered, input not verified | 49 | Tetris, Solitaire, Crossy Road, Q1K3, ZType, all sampled js13k entries, OvO, Paper.io, Slither.io, Diep.io, TagPro, MooMoo.io |
-| Blocked or no document | 10 | Cookie Clicker and Chess (Cloudflare challenge), Run 3, Duck Life 4 and Bloxorz (Coolmath error document), Fireboy & Watergirl and Table Tennis World Tour (blank frame), HaxBall, Slow Roads and TETR.IO (no frame appeared) |
+| Rendered, input not verified | 63 | Tetris, Solitaire, Crossy Road, Q1K3, ZType, all sampled js13k entries, OvO, Paper.io, Slither.io, Diep.io, TagPro, MooMoo.io |
+| Blocked or no document | 12 | Cookie Clicker and Chess (Cloudflare challenge), Run 3, Duck Life 4 and Bloxorz (Coolmath error document), Fireboy & Watergirl and Table Tennis World Tour (blank frame), HaxBall, Slow Roads and TETR.IO (no frame appeared) |
 
 This is not proof of a full playable session; it proves the page rendered and, for eleven titles, that input changed state. Every other entry stays `shipped-unverified`. The matrix has 1,346 rows.
 

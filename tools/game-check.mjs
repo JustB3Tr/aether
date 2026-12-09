@@ -13,7 +13,17 @@ import { loadConfig } from '../server/config.js';
 import { startAether } from '../server.js';
 
 const root = resolve(import.meta.dirname, '..');
-const games = process.argv.slice(2).filter(argument => !argument.startsWith('--'));
+const observationsPath = join(root, 'docs', 'aether-6.0', 'matrix-observations.json');
+let games = process.argv.slice(2).filter(argument => !argument.startsWith('--'));
+// --next N picks the next N launchable catalog entries that have no observation yet,
+// so coverage can be extended systematically rather than cherry-picked.
+const nextIndex = process.argv.indexOf('--next');
+if (nextIndex >= 0) {
+  const count = Math.max(1, Number(process.argv[nextIndex + 1]) || 16);
+  const sampled = new Set(existsSync(observationsPath) ? Object.keys(JSON.parse(readFileSync(observationsPath, 'utf8'))).map(key => key.split('|')[0]) : []);
+  const catalog = JSON.parse(readFileSync(join(root, 'data', 'games.json'), 'utf8'));
+  games = (catalog.games || []).filter(entry => !entry.local && !sampled.has(entry.id)).map(entry => entry.id).slice(0, count);
+}
 const gameList = games.length ? games : ['2048', 'tic-tac-toe', '13-steps-to-escape', 'slope', 'cookie-clicker', 'wordle', 'a-dark-room', 'hexgl'];
 const userdata = mkdtempSync(join(tmpdir(), 'aether-game-check-'));
 mkdirSync(join(root, '.aether-6.0', 'shots'), { recursive: true });

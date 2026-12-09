@@ -172,25 +172,25 @@ hole-io,Hole.io,game,Poki,https://poki.com/en/g/hole-io,proxy,Mobile,local,exter
 hole-io,Hole.io,game,Poki,https://poki.com/en/g/hole-io,proxy,Tablet,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 hole-io,Hole.io,game,Poki,https://poki.com/en/g/hole-io,proxy,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 skribbl-io,Skribbl.io,game,Skribbl.io official site,https://skribbl.io/,proxy,Desktop,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
-skribbl-io,Skribbl.io,game,Skribbl.io official site,https://skribbl.io/,proxy,Desktop,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
+skribbl-io,Skribbl.io,game,Skribbl.io official site,https://skribbl.io/,proxy,Desktop,local,proxy,2026-12-09,canvas-rendered,,no,third-party storage; not checked,.aether-6.0/shots/game-skribbl-io.png,,loaded-input-unverified
 skribbl-io,Skribbl.io,game,Skribbl.io official site,https://skribbl.io/,proxy,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 gartic-phone,Gartic Phone,game,Gartic Phone official site,https://garticphone.com/,proxy,Desktop,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
-gartic-phone,Gartic Phone,game,Gartic Phone official site,https://garticphone.com/,proxy,Desktop,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
+gartic-phone,Gartic Phone,game,Gartic Phone official site,https://garticphone.com/,proxy,Desktop,local,proxy,2026-12-09,challenge-page,,no,third-party storage; not checked,.aether-6.0/shots/game-gartic-phone.png,Cloudflare interstitial (recorded before the harness auto-classifier existed). Aether does not attempt to solve CAPTCHAs.,blocked-by-challenge
 gartic-phone,Gartic Phone,game,Gartic Phone official site,https://garticphone.com/,proxy,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 codenames,Codenames,game,Codenames official site,https://codenames.game/,proxy,Desktop,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
-codenames,Codenames,game,Codenames official site,https://codenames.game/,proxy,Desktop,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
+codenames,Codenames,game,Codenames official site,https://codenames.game/,proxy,Desktop,local,proxy,2026-12-09,dom-rendered,,no,third-party storage; not checked,.aether-6.0/shots/game-codenames.png,,loaded-input-unverified
 codenames,Codenames,game,Codenames official site,https://codenames.game/,proxy,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 kahoot,Kahoot!,game,Kahoot! official site,https://kahoot.it/,proxy,Desktop,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
-kahoot,Kahoot!,game,Kahoot! official site,https://kahoot.it/,proxy,Desktop,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
+kahoot,Kahoot!,game,Kahoot! official site,https://kahoot.it/,proxy,Desktop,local,proxy,2026-12-09,empty-document,,no,third-party storage; not checked,.aether-6.0/shots/game-kahoot.png,,loaded-input-unverified
 kahoot,Kahoot!,game,Kahoot! official site,https://kahoot.it/,proxy,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 jackbox,Jackbox,game,Jackbox official site,https://jackbox.tv/,proxy,Desktop,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
-jackbox,Jackbox,game,Jackbox official site,https://jackbox.tv/,proxy,Desktop,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
+jackbox,Jackbox,game,Jackbox official site,https://jackbox.tv/,proxy,Desktop,local,proxy,2026-12-09,dom-rendered,,no,third-party storage; not checked,.aether-6.0/shots/game-jackbox.png,,loaded-input-unverified
 jackbox,Jackbox,game,Jackbox official site,https://jackbox.tv/,proxy,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 geoguessr,GeoGuessr,game,GeoGuessr official site,https://www.geoguessr.com/,proxy,Desktop,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
-geoguessr,GeoGuessr,game,GeoGuessr official site,https://www.geoguessr.com/,proxy,Desktop,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
+geoguessr,GeoGuessr,game,GeoGuessr official site,https://www.geoguessr.com/,proxy,Desktop,local,proxy,2026-12-09,dom-rendered,,no,third-party storage; not checked,.aether-6.0/shots/game-geoguessr.png,,loaded-input-unverified
 geoguessr,GeoGuessr,game,GeoGuessr official site,https://www.geoguessr.com/,proxy,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 typing-club,Typing Club,game,Typing Club official site,https://www.typingclub.com/,proxy,Desktop,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
-typing-club,Typing Club,game,Typing Club official site,https://www.typingclub.com/,proxy,Desktop,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
+typing-club,Typing Club,game,Typing Club official site,https://www.typingclub.com/,proxy,Desktop,local,proxy,2026-12-09,dom-rendered,,no,third-party storage; not checked,.aether-6.0/shots/game-typing-club.png,,loaded-input-unverified
 typing-club,Typing Club,game,Typing Club official site,https://www.typingclub.com/,proxy,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 monkeytype,Monkeytype,game,Monkeytype official site,https://monkeytype.com/,proxy,Desktop,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 monkeytype,Monkeytype,game,Monkeytype official site,https://monkeytype.com/,proxy,Desktop,local,proxy,2026-12-09,empty-document,,no,third-party storage; not checked,.aether-6.0/shots/game-monkeytype.png,,loaded-input-unverified
@@ -205,16 +205,16 @@ solitaire,Solitaire,game,Solitaire official site,https://solitaired.com/,proxy,D
 solitaire,Solitaire,game,Solitaire official site,https://solitaired.com/,proxy,Desktop,local,proxy,2026-12-09,canvas-rendered,,no,third-party storage; not checked,.aether-6.0/shots/game-solitaire.png,,loaded-input-unverified
 solitaire,Solitaire,game,Solitaire official site,https://solitaired.com/,proxy,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 lichess,Lichess,game,Lichess official site,https://lichess.org/,proxy,Desktop,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
-lichess,Lichess,game,Lichess official site,https://lichess.org/,proxy,Desktop,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
+lichess,Lichess,game,Lichess official site,https://lichess.org/,proxy,Desktop,local,proxy,2026-12-09,challenge-page,,no,third-party storage; not checked,.aether-6.0/shots/game-lichess.png,Cloudflare interstitial (recorded before the harness auto-classifier existed). Aether does not attempt to solve CAPTCHAs.,blocked-by-challenge
 lichess,Lichess,game,Lichess official site,https://lichess.org/,proxy,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 checkers,Checkers,game,Checkers official site,https://www.247checkers.com/,proxy,Desktop,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
-checkers,Checkers,game,Checkers official site,https://www.247checkers.com/,proxy,Desktop,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
+checkers,Checkers,game,Checkers official site,https://www.247checkers.com/,proxy,Desktop,local,proxy,2026-12-09,canvas-rendered,,no,third-party storage; not checked,.aether-6.0/shots/game-checkers.png,,loaded-input-unverified
 checkers,Checkers,game,Checkers official site,https://www.247checkers.com/,proxy,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 tic-tac-toe,Tic Tac Toe,game,Tic Tac Toe official site,https://playtictactoe.org/,proxy,Desktop,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 tic-tac-toe,Tic Tac Toe,game,Tic Tac Toe official site,https://playtictactoe.org/,proxy,Desktop,local,proxy,2026-12-09,dom-rendered,,no,third-party storage; not checked,.aether-6.0/shots/game-tic-tac-toe.png,,loaded-input-unverified
 tic-tac-toe,Tic Tac Toe,game,Tic Tac Toe official site,https://playtictactoe.org/,proxy,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 bubble-shooter,Bubble Shooter,game,Bubble Shooter official site,https://www.bubbleshooter.net/,proxy,Desktop,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
-bubble-shooter,Bubble Shooter,game,Bubble Shooter official site,https://www.bubbleshooter.net/,proxy,Desktop,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
+bubble-shooter,Bubble Shooter,game,Bubble Shooter official site,https://www.bubbleshooter.net/,proxy,Desktop,local,proxy,2026-12-09,dom-rendered,,no,third-party storage; not checked,.aether-6.0/shots/game-bubble-shooter.png,,loaded-input-unverified
 bubble-shooter,Bubble Shooter,game,Bubble Shooter official site,https://www.bubbleshooter.net/,proxy,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 happy-wheels,Happy Wheels,game,Happy Wheels official site,https://www.totaljerkface.com/happy_wheels.tjf,proxy,Desktop,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 happy-wheels,Happy Wheels,game,Happy Wheels official site,https://www.totaljerkface.com/happy_wheels.tjf,proxy,Desktop,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
@@ -482,7 +482,7 @@ penalty-shooters-2,Penalty Shooters 2,game,Poki,https://poki.com/en/g/penalty-sh
 penalty-shooters-2,Penalty Shooters 2,game,Poki,https://poki.com/en/g/penalty-shooters-2,proxy,Desktop,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 penalty-shooters-2,Penalty Shooters 2,game,Poki,https://poki.com/en/g/penalty-shooters-2,proxy,Mobile,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 penalty-shooters-2,Penalty Shooters 2,game,Poki,https://poki.com/en/g/penalty-shooters-2,proxy,Tablet,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
-penalty-shooters-2,Penalty Shooters 2,game,Poki,https://poki.com/en/g/penalty-shooters-2,proxy,Desktop,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
+penalty-shooters-2,Penalty Shooters 2,game,Poki,https://poki.com/en/g/penalty-shooters-2,proxy,Desktop,local,proxy,2026-12-09,dom-rendered,,no,third-party storage; not checked,.aether-6.0/shots/game-penalty-shooters-2.png,,loaded-input-unverified
 penalty-shooters-2,Penalty Shooters 2,game,Poki,https://poki.com/en/g/penalty-shooters-2,proxy,Mobile,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 penalty-shooters-2,Penalty Shooters 2,game,Poki,https://poki.com/en/g/penalty-shooters-2,proxy,Tablet,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 penalty-shooters-2,Penalty Shooters 2,game,Poki,https://poki.com/en/g/penalty-shooters-2,proxy,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
@@ -500,7 +500,7 @@ golf-champions,Golf Champions,game,Poki,https://poki.com/en/g/golf-champions,pro
 golf-champions,Golf Champions,game,Poki,https://poki.com/en/g/golf-champions,proxy,Desktop,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 golf-champions,Golf Champions,game,Poki,https://poki.com/en/g/golf-champions,proxy,Mobile,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 golf-champions,Golf Champions,game,Poki,https://poki.com/en/g/golf-champions,proxy,Tablet,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
-golf-champions,Golf Champions,game,Poki,https://poki.com/en/g/golf-champions,proxy,Desktop,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
+golf-champions,Golf Champions,game,Poki,https://poki.com/en/g/golf-champions,proxy,Desktop,local,proxy,2026-12-09,dom-rendered,,no,third-party storage; not checked,.aether-6.0/shots/game-golf-champions.png,,loaded-input-unverified
 golf-champions,Golf Champions,game,Poki,https://poki.com/en/g/golf-champions,proxy,Mobile,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 golf-champions,Golf Champions,game,Poki,https://poki.com/en/g/golf-champions,proxy,Tablet,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 golf-champions,Golf Champions,game,Poki,https://poki.com/en/g/golf-champions,proxy,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
@@ -512,7 +512,7 @@ pool-club,Pool Club,game,Poki,https://poki.com/en/g/pool-club,proxy,Tablet,hoste
 pool-club,Pool Club,game,Poki,https://poki.com/en/g/pool-club,proxy,Desktop,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 pool-club,Pool Club,game,Poki,https://poki.com/en/g/pool-club,proxy,Mobile,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 pool-club,Pool Club,game,Poki,https://poki.com/en/g/pool-club,proxy,Tablet,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
-pool-club,Pool Club,game,Poki,https://poki.com/en/g/pool-club,proxy,Desktop,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
+pool-club,Pool Club,game,Poki,https://poki.com/en/g/pool-club,proxy,Desktop,local,proxy,2026-12-09,dom-rendered,,no,third-party storage; not checked,.aether-6.0/shots/game-pool-club.png,,loaded-input-unverified
 pool-club,Pool Club,game,Poki,https://poki.com/en/g/pool-club,proxy,Mobile,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 pool-club,Pool Club,game,Poki,https://poki.com/en/g/pool-club,proxy,Tablet,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 pool-club,Pool Club,game,Poki,https://poki.com/en/g/pool-club,proxy,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
@@ -785,7 +785,7 @@ unicycle-hero,Unicycle Hero,game,Poki,https://poki.com/en/g/unicycle-hero,proxy,
 unicycle-hero,Unicycle Hero,game,Poki,https://poki.com/en/g/unicycle-hero,proxy,Desktop,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 unicycle-hero,Unicycle Hero,game,Poki,https://poki.com/en/g/unicycle-hero,proxy,Mobile,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 unicycle-hero,Unicycle Hero,game,Poki,https://poki.com/en/g/unicycle-hero,proxy,Tablet,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
-unicycle-hero,Unicycle Hero,game,Poki,https://poki.com/en/g/unicycle-hero,proxy,Desktop,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
+unicycle-hero,Unicycle Hero,game,Poki,https://poki.com/en/g/unicycle-hero,proxy,Desktop,local,proxy,2026-12-09,dom-rendered,,no,third-party storage; not checked,.aether-6.0/shots/game-unicycle-hero.png,,loaded-input-unverified
 unicycle-hero,Unicycle Hero,game,Poki,https://poki.com/en/g/unicycle-hero,proxy,Mobile,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 unicycle-hero,Unicycle Hero,game,Poki,https://poki.com/en/g/unicycle-hero,proxy,Tablet,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 unicycle-hero,Unicycle Hero,game,Poki,https://poki.com/en/g/unicycle-hero,proxy,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
@@ -848,7 +848,7 @@ water-color-sort,Water Color Sort,game,Poki,https://poki.com/en/g/water-color-so
 water-color-sort,Water Color Sort,game,Poki,https://poki.com/en/g/water-color-sort,proxy,Desktop,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 water-color-sort,Water Color Sort,game,Poki,https://poki.com/en/g/water-color-sort,proxy,Mobile,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 water-color-sort,Water Color Sort,game,Poki,https://poki.com/en/g/water-color-sort,proxy,Tablet,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
-water-color-sort,Water Color Sort,game,Poki,https://poki.com/en/g/water-color-sort,proxy,Desktop,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
+water-color-sort,Water Color Sort,game,Poki,https://poki.com/en/g/water-color-sort,proxy,Desktop,local,proxy,2026-12-09,dom-rendered,,no,third-party storage; not checked,.aether-6.0/shots/game-water-color-sort.png,,loaded-input-unverified
 water-color-sort,Water Color Sort,game,Poki,https://poki.com/en/g/water-color-sort,proxy,Mobile,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 water-color-sort,Water Color Sort,game,Poki,https://poki.com/en/g/water-color-sort,proxy,Tablet,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 water-color-sort,Water Color Sort,game,Poki,https://poki.com/en/g/water-color-sort,proxy,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
@@ -1010,7 +1010,7 @@ chess-grandmaster,Chess Grandmaster,game,Poki,https://poki.com/en/g/chess-grandm
 chess-grandmaster,Chess Grandmaster,game,Poki,https://poki.com/en/g/chess-grandmaster,proxy,Desktop,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 chess-grandmaster,Chess Grandmaster,game,Poki,https://poki.com/en/g/chess-grandmaster,proxy,Mobile,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 chess-grandmaster,Chess Grandmaster,game,Poki,https://poki.com/en/g/chess-grandmaster,proxy,Tablet,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
-chess-grandmaster,Chess Grandmaster,game,Poki,https://poki.com/en/g/chess-grandmaster,proxy,Desktop,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
+chess-grandmaster,Chess Grandmaster,game,Poki,https://poki.com/en/g/chess-grandmaster,proxy,Desktop,local,proxy,2026-12-09,dom-rendered,,no,third-party storage; not checked,.aether-6.0/shots/game-chess-grandmaster.png,,loaded-input-unverified
 chess-grandmaster,Chess Grandmaster,game,Poki,https://poki.com/en/g/chess-grandmaster,proxy,Mobile,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 chess-grandmaster,Chess Grandmaster,game,Poki,https://poki.com/en/g/chess-grandmaster,proxy,Tablet,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 chess-grandmaster,Chess Grandmaster,game,Poki,https://poki.com/en/g/chess-grandmaster,proxy,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
