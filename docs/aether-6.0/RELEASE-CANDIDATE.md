@@ -12,7 +12,7 @@ infrastructure was provisioned, no DNS changed, nothing was published.
 | | |
 | --- | --- |
 | Baseline | `main` @ `d13efe8c7a5b8e9c5b2dfff77ea47b5e342a7b26`, version 5.5.2 |
-| Candidate | `aether-6.0` @ `b549240`, version 6.0.0 |
+| Candidate | `aether-6.0` @ `d8f8aa9` (code), version 6.0.0; this packet update is documentation only |
 | Working tree | clean at commit time |
 | Runtime | Node.js 22+ (verified on v24.14.1), Express 4, vanilla ES modules |
 
