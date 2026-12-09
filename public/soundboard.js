@@ -15,6 +15,7 @@ const state = {
   voices: new Map(),
   buffers: new Map(),
   recent: readJSON(RECENT_KEY, []),
+  privateSounds: [],
   filter: 'all',
   volume: Number.isFinite(Number(readJSON(VOLUME_KEY, null))) ? Number(readJSON(VOLUME_KEY, 0.3)) : 0.3,
   wired: false,
@@ -52,7 +53,7 @@ function beginVoice() {
 }
 
 async function playSound(id) {
-  const sound = SOUND_MANIFEST.find(item => item.id === id);
+  const sound = SOUND_MANIFEST.find(item => item.id === id) || state.privateSounds.find(item => item.id === id);
   if (!sound) return;
   const ctx = context();
   let buffer = state.buffers.get(id);
@@ -143,6 +144,7 @@ export function soundboardView() {
     </section>`).join('')}
 
     <p class="form-note">All effects are original synthesized audio bundled with Aether as local WAV files. Nothing is fetched from a third party.</p>
+    <div data-private-anchor></div>
   </div>`;
 }
 
@@ -150,12 +152,37 @@ function applyFilter() {
   document.querySelectorAll('[data-sound-section]').forEach(section => {
     section.hidden = state.filter !== 'all' && section.dataset.soundSection !== state.filter;
   });
+  document.querySelectorAll('[data-private-anchor]').forEach(anchor => { anchor.hidden = state.filter !== 'all'; });
   document.querySelectorAll('[data-filter]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.filter === state.filter)));
+}
+
+// Owner-only overlay: personal-use audio in the gitignored /sounds/private folder is
+// loaded only when explicitly enabled, and is never part of a release.
+async function loadPrivateSounds() {
+  try {
+    if (localStorage.getItem('aether6_private_sounds') !== '1') return [];
+    const module = await import('./sounds/private/manifest.js');
+    return Array.isArray(module.default) ? module.default : [];
+  } catch { return []; }
+}
+
+function renderPrivateSounds() {
+  const anchor = document.querySelector('[data-private-anchor]');
+  if (!anchor || !state.privateSounds.length) return;
+  anchor.innerHTML = `<section class="sound-section" data-sound-section="Private" aria-labelledby="sound-private">
+    <div class="row-between"><h2 id="sound-private">Private</h2><span class="muted sound-count">${state.privateSounds.length} local files · not shipped</span></div>
+    <div class="sound-grid">${state.privateSounds.map(sound => `<button type="button" class="sound-pad" data-sound="${escapeHTML(sound.id)}" aria-label="Play ${escapeHTML(sound.name)}">
+      <span class="sound-wave" aria-hidden="true">${wave}</span>
+      <span class="sound-name">${escapeHTML(sound.name)}</span>
+      <span class="sound-group">Private</span>
+    </button>`).join('')}</div>
+  </section>`;
 }
 
 export function wireSoundboard() {
   renderRecents();
   applyFilter();
+  void loadPrivateSounds().then(sounds => { state.privateSounds = sounds; renderPrivateSounds(); });
   if (state.wired) return;
   state.wired = true;
 

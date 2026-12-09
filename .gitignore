@@ -16,3 +16,6 @@ design/
 # Aether 6.0 local evidence and runtime data
 .aether-6.0/
 
+# Owner-only audio (personal-use packs). Never committed or shipped.
+public/sounds/private/
+
