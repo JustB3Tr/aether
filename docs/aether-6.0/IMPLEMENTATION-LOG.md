@@ -32,3 +32,12 @@ Still pending (resume here):
 - Full catalog playability matrix (rows generated, all unverified; only representative engine loads observed).
 - QA.md, RELEASE-CANDIDATE.md final packet.
 - Optional: address body-parser/qs/ws advisories; passkey end-to-end browser test; OIDC live test.
+
+## 2026-12-09 - Resumed session
+
+- Docker daemon started; built the hosted image for linux/amd64 and linux/arm64.
+- amd64 hosted image: runs as node, /health 200, /api/games 200, /proxy-viewer 404.
+- arm64 hosted image (QEMU): aarch64, uid 1000 node, /health 200, /api/games 200, /proxy-viewer 404.
+- Rejected IP-literal RP IDs for passkeys with a clear 400 (WebAuthn needs a domain or localhost).
+- Regenerated the catalog matrix with the single observed 2048 row; wrote QA.md and RELEASE-CANDIDATE.md (verdict NOT READY).
+- Apple Mac/ARM native validation still pending; emulation is preliminary only.

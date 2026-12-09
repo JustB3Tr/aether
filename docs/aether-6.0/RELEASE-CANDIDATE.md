@@ -31,6 +31,9 @@ verdict look better. No infrastructure was provisioned, no DNS changed, nothing 
 
 ## 3. Change summary
 
+Diff `d13efe8..HEAD`: **206 files changed, 10,792 insertions, 2,354 deletions** (including the
+5.x archive moves and the 6.0 server, client, tests and documentation).
+
 - New server architecture (`server/`): config, atomic JSON store, accounts/sessions, auth
   (password, passkeys, OIDC), legacy-compatible profile sync, catalog service with quarantine
   and admin overrides, admin API, reports, aggregate analytics, redacted audit log, feature
@@ -134,7 +137,7 @@ availability, home-region constraint. Full plan in `DEPLOYMENT.md`.
 | No hosted proxy/bypass endpoints | **Pass** (clean no-proxy install boots; routes 404) |
 | Keyboard/mobile/reduced-motion checks | **Partial** (keyboard and mobile overflow pass; 200% zoom and screen reader not tested) |
 | No critical/high exploitable vulnerability | **Partial** (no critical; open dependency DoS advisories documented) |
-| ARM64 validation and verified $0 plan | **Partial** (plan verified; ARM64 pending) |
+| ARM64 validation and verified $0 plan | **Partial** (plan verified; arm64 hosted image built and started under emulation, native hardware pending) |
 | Local hosted smoke, restart persistence, restore/rollback drill | **Partial** (smoke and restore drill pass; restart persistence exercised in dev, rollback drill not on a real volume) |
 
 ## 14. Known limitations

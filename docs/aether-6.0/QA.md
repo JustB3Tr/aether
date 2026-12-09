@@ -84,6 +84,14 @@ own shell/API only, no upstream games:
 
 ## 7. Hosted artifact separation
 
+Docker (amd64, hosted): the image built from the 6.0 Dockerfile and ran as the unprivileged
+`node` user. `/health` returned `{"ok":true,"version":"6.0.0","deployment":"hosted"}`,
+`/api/games` returned 200, and `/proxy-viewer` returned 404.
+
+Docker (arm64, hosted, QEMU emulation): image architecture `linux/arm64`; container `uname -m`
+= `aarch64`, uid 1000 `node`; `/health` 200, `/api/games` 200, `/proxy-viewer` 404. Native
+ARM64 hardware was not available, so this is preliminary evidence.
+
 A clean install with `npm ci --omit=dev --omit=optional` (outside the project tree) contained
 **0 `@mercuryworkshop` packages and no `ws`**, and booted: `/health` 200, `/api/games` 200,
 `/proxy-viewer` 404, `/uv/sw.js` 404. The in-repo HTTP tests also assert 404 for
@@ -103,5 +111,5 @@ volume measurement.
 - Full catalog playability (964 matrix rows; none verified playable end-to-end).
 - Passkey ceremony with a real authenticator; Google OIDC with real credentials.
 - Firefox and WebKit; real mobile devices; screen readers; 200% zoom.
-- ARM64 image build/start; Docker builds of any kind (daemon unavailable).
+- ARM64 validation on native hardware (emulated arm64 image built and ran; see deployment doc).
 - Multi-instance deployment, production traffic, and production backup volume.

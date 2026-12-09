@@ -85,15 +85,15 @@ Evidence gathered locally:
   serves `/health` and `/api/games` while `/proxy-viewer` and `/uv/sw.js` return 404.
 - Wasm assets (Scramjet) are architecture-independent.
 
-**Unverified:** no ARM64 image was built or started in this session because the Docker daemon was
-not running on the Windows host. ARM64 must be built and smoke-tested before deployment:
+**Verified 2026-12-09:** the hosted image was built for `linux/amd64` and for `linux/arm64`
+(under QEMU emulation). The arm64 container reported `uname -m` = `aarch64`, ran as the
+non-root `node` user (uid 1000), answered `/health` and `/api/games` with 200, and returned 404
+for `/proxy-viewer`. The amd64 hosted image passed the same smoke test. A `linux/arm64` local
+build including the proxy stack (which compiles `bufferutil`) is recorded separately in the
+release packet.
 
-```sh
-docker buildx build --platform linux/arm64 -t aether:6.0.0-arm64 .
-docker run --rm --platform linux/arm64 -p 127.0.0.1:15101:3000 -e NODE_ENV=development -e AETHER_DEPLOYMENT=hosted aether:6.0.0-arm64
-```
-
-`ARM64 VALIDATION: PENDING` remains an acceptance gate.
+**Still pending:** validation on native ARM64 hardware. Emulation is preliminary evidence
+only, as the brief requires. Do not deploy on the strength of emulation alone.
 
 ## 6. Build and run
 

@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { createHash, randomBytes } from 'node:crypto';
+import { isIP } from 'node:net';
 import { join } from 'node:path';
 import { writeFile, mkdir } from 'node:fs/promises';
 import {
@@ -173,6 +174,8 @@ export function createAuth({ config, accounts, profiles, audit, analytics, now =
   function rpID(req) {
     const origin = config.appOrigin || requestOrigin(req);
     const host = new URL(origin).hostname;
+    // WebAuthn RP IDs are domains (or localhost for development), never IP literals.
+    if (isIP(host)) throw apiError(400, 'Passkeys require a domain name or localhost, not an IP address');
     return host;
   }
 
