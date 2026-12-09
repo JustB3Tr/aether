@@ -85,19 +85,19 @@ moto-x3m,Moto X3M,game,Poki,https://poki.com/en/g/moto-x3m,proxy,Mobile,local,ex
 moto-x3m,Moto X3M,game,Poki,https://poki.com/en/g/moto-x3m,proxy,Tablet,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 moto-x3m,Moto X3M,game,Poki,https://poki.com/en/g/moto-x3m,proxy,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 diep-io,Diep.io,game,Diep.io official site,https://diep.io/,proxy,Desktop,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
-diep-io,Diep.io,game,Diep.io official site,https://diep.io/,proxy,Desktop,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
+diep-io,Diep.io,game,Diep.io official site,https://diep.io/,proxy,Desktop,local,proxy,2026-12-09,canvas-rendered,,no,third-party storage; not checked,.aether-6.0/shots/game-diep-io.png,,loaded-input-unverified
 diep-io,Diep.io,game,Diep.io official site,https://diep.io/,proxy,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 agar-io,Agar.io,game,Agar.io official site,https://agar.io/,proxy,Desktop,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 agar-io,Agar.io,game,Agar.io official site,https://agar.io/,proxy,Desktop,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 agar-io,Agar.io,game,Agar.io official site,https://agar.io/,proxy,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 slither-io,Slither.io,game,Slither.io official site,https://slither.io/,proxy,Desktop,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
-slither-io,Slither.io,game,Slither.io official site,https://slither.io/,proxy,Desktop,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
+slither-io,Slither.io,game,Slither.io official site,https://slither.io/,proxy,Desktop,local,proxy,2026-12-09,canvas-rendered,,no,third-party storage; not checked,.aether-6.0/shots/game-slither-io.png,,loaded-input-unverified
 slither-io,Slither.io,game,Slither.io official site,https://slither.io/,proxy,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 paper-io,Paper.io,game,CrazyGames,https://www.crazygames.com/game/paper-io-2,proxy,Desktop,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
-paper-io,Paper.io,game,CrazyGames,https://www.crazygames.com/game/paper-io-2,proxy,Desktop,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
+paper-io,Paper.io,game,CrazyGames,https://www.crazygames.com/game/paper-io-2,proxy,Desktop,local,proxy,2026-12-09,dom-rendered,,no,third-party storage; not checked,.aether-6.0/shots/game-paper-io.png,,loaded-input-unverified
 paper-io,Paper.io,game,CrazyGames,https://www.crazygames.com/game/paper-io-2,proxy,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 moomoo-io,MooMoo.io,game,MooMoo.io official site,https://moomoo.io/,proxy,Desktop,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
-moomoo-io,MooMoo.io,game,MooMoo.io official site,https://moomoo.io/,proxy,Desktop,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
+moomoo-io,MooMoo.io,game,MooMoo.io official site,https://moomoo.io/,proxy,Desktop,local,proxy,2026-12-09,canvas-rendered,,no,third-party storage; not checked,.aether-6.0/shots/game-moomoo-io.png,,loaded-input-unverified
 moomoo-io,MooMoo.io,game,MooMoo.io official site,https://moomoo.io/,proxy,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 little-alchemy-2,Little Alchemy 2,game,Little Alchemy,https://littlealchemy2.com/,proxy,Desktop,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 little-alchemy-2,Little Alchemy 2,game,Little Alchemy,https://littlealchemy2.com/,proxy,Desktop,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
@@ -119,7 +119,7 @@ bloons-td,Bloons TD,game,CrazyGames,https://www.crazygames.com/game/bloons-tower
 bloons-td,Bloons TD,game,CrazyGames,https://www.crazygames.com/game/bloons-tower-defense,proxy,Desktop,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 bloons-td,Bloons TD,game,CrazyGames,https://www.crazygames.com/game/bloons-tower-defense,proxy,Mobile,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 bloons-td,Bloons TD,game,CrazyGames,https://www.crazygames.com/game/bloons-tower-defense,proxy,Tablet,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
-bloons-td,Bloons TD,game,CrazyGames,https://www.crazygames.com/game/bloons-tower-defense,proxy,Desktop,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
+bloons-td,Bloons TD,game,CrazyGames,https://www.crazygames.com/game/bloons-tower-defense,proxy,Desktop,local,proxy,2026-12-09,dom-rendered,,no,third-party storage; not checked,.aether-6.0/shots/game-bloons-td.png,,loaded-input-unverified
 bloons-td,Bloons TD,game,CrazyGames,https://www.crazygames.com/game/bloons-tower-defense,proxy,Mobile,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 bloons-td,Bloons TD,game,CrazyGames,https://www.crazygames.com/game/bloons-tower-defense,proxy,Tablet,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 bloons-td,Bloons TD,game,CrazyGames,https://www.crazygames.com/game/bloons-tower-defense,proxy,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
@@ -224,7 +224,7 @@ fireboy-watergirl,Fireboy & Watergirl,game,CrazyGames,https://www.crazygames.com
 fireboy-watergirl,Fireboy & Watergirl,game,CrazyGames,https://www.crazygames.com/game/fireboy-and-watergirl-the-forest-temple,proxy,Desktop,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 fireboy-watergirl,Fireboy & Watergirl,game,CrazyGames,https://www.crazygames.com/game/fireboy-and-watergirl-the-forest-temple,proxy,Mobile,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 fireboy-watergirl,Fireboy & Watergirl,game,CrazyGames,https://www.crazygames.com/game/fireboy-and-watergirl-the-forest-temple,proxy,Tablet,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
-fireboy-watergirl,Fireboy & Watergirl,game,CrazyGames,https://www.crazygames.com/game/fireboy-and-watergirl-the-forest-temple,proxy,Desktop,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
+fireboy-watergirl,Fireboy & Watergirl,game,CrazyGames,https://www.crazygames.com/game/fireboy-and-watergirl-the-forest-temple,proxy,Desktop,local,proxy,2026-12-09,no-document,,no,third-party storage; not checked,.aether-6.0/shots/game-fireboy-watergirl.png,Frame ended at about:blank,unverified
 fireboy-watergirl,Fireboy & Watergirl,game,CrazyGames,https://www.crazygames.com/game/fireboy-and-watergirl-the-forest-temple,proxy,Mobile,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 fireboy-watergirl,Fireboy & Watergirl,game,CrazyGames,https://www.crazygames.com/game/fireboy-and-watergirl-the-forest-temple,proxy,Tablet,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 fireboy-watergirl,Fireboy & Watergirl,game,CrazyGames,https://www.crazygames.com/game/fireboy-and-watergirl-the-forest-temple,proxy,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
@@ -236,7 +236,7 @@ ovo,OvO,game,CrazyGames,https://www.crazygames.com/game/ovo,proxy,Tablet,hosted,
 ovo,OvO,game,CrazyGames,https://www.crazygames.com/game/ovo,proxy,Desktop,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 ovo,OvO,game,CrazyGames,https://www.crazygames.com/game/ovo,proxy,Mobile,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 ovo,OvO,game,CrazyGames,https://www.crazygames.com/game/ovo,proxy,Tablet,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
-ovo,OvO,game,CrazyGames,https://www.crazygames.com/game/ovo,proxy,Desktop,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
+ovo,OvO,game,CrazyGames,https://www.crazygames.com/game/ovo,proxy,Desktop,local,proxy,2026-12-09,dom-rendered,,no,third-party storage; not checked,.aether-6.0/shots/game-ovo.png,,loaded-input-unverified
 ovo,OvO,game,CrazyGames,https://www.crazygames.com/game/ovo,proxy,Mobile,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 ovo,OvO,game,CrazyGames,https://www.crazygames.com/game/ovo,proxy,Tablet,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 ovo,OvO,game,CrazyGames,https://www.crazygames.com/game/ovo,proxy,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
@@ -521,7 +521,7 @@ table-tennis-world-tour,Table Tennis World Tour,game,CrazyGames,https://www.craz
 table-tennis-world-tour,Table Tennis World Tour,game,CrazyGames,https://www.crazygames.com/game/table-tennis-world-tour,proxy,Desktop,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 table-tennis-world-tour,Table Tennis World Tour,game,CrazyGames,https://www.crazygames.com/game/table-tennis-world-tour,proxy,Mobile,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 table-tennis-world-tour,Table Tennis World Tour,game,CrazyGames,https://www.crazygames.com/game/table-tennis-world-tour,proxy,Tablet,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
-table-tennis-world-tour,Table Tennis World Tour,game,CrazyGames,https://www.crazygames.com/game/table-tennis-world-tour,proxy,Desktop,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
+table-tennis-world-tour,Table Tennis World Tour,game,CrazyGames,https://www.crazygames.com/game/table-tennis-world-tour,proxy,Desktop,local,proxy,2026-12-09,no-document,,no,third-party storage; not checked,.aether-6.0/shots/game-table-tennis-world-tour.png,Frame ended at about:blank,unverified
 table-tennis-world-tour,Table Tennis World Tour,game,CrazyGames,https://www.crazygames.com/game/table-tennis-world-tour,proxy,Mobile,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 table-tennis-world-tour,Table Tennis World Tour,game,CrazyGames,https://www.crazygames.com/game/table-tennis-world-tour,proxy,Tablet,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 table-tennis-world-tour,Table Tennis World Tour,game,CrazyGames,https://www.crazygames.com/game/table-tennis-world-tour,proxy,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
@@ -1048,7 +1048,7 @@ candy-box,Candy Box,game,aniwey,https://candybox2.github.io/candybox/,direct,Des
 candy-box,Candy Box,game,aniwey,https://candybox2.github.io/candybox/,direct,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 candy-box-2,Candy Box 2,game,aniwey,https://candybox2.github.io/,direct,Desktop,hosted,direct-embed,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 candy-box-2,Candy Box 2,game,aniwey,https://candybox2.github.io/,direct,Desktop,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
-candy-box-2,Candy Box 2,game,aniwey,https://candybox2.github.io/,direct,Desktop,local,direct-embed,2026-10-08,unverified,,no,n/a,,,shipped-unverified
+candy-box-2,Candy Box 2,game,aniwey,https://candybox2.github.io/,direct,Desktop,local,direct-embed,2026-12-09,dom-rendered,,yes,third-party storage; not checked,.aether-6.0/shots/game-candy-box-2.png,,observed-input-change
 candy-box-2,Candy Box 2,game,aniwey,https://candybox2.github.io/,direct,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 the-evolution-of-trust,The Evolution of Trust,game,Nicky Case,https://ncase.me/trust/,direct,Desktop,hosted,direct-embed,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 the-evolution-of-trust,The Evolution of Trust,game,Nicky Case,https://ncase.me/trust/,direct,Desktop,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
@@ -1181,7 +1181,7 @@ war-brokers,War Brokers,game,War Brokers official site,https://warbrokers.io/,di
 war-brokers,War Brokers,game,War Brokers official site,https://warbrokers.io/,direct,Desktop,local,external-link,,unverified,,no,n/a,,,shipped-unverified
 kirka-io,Kirka.io,game,Kirka.io official site,https://kirka.io/,direct,Desktop,hosted,direct-embed,2026-10-09,unverified,,no,n/a,,,shipped-unverified
 kirka-io,Kirka.io,game,Kirka.io official site,https://kirka.io/,direct,Desktop,hosted,external-link,2026-10-09,unverified,,no,n/a,,,shipped-unverified
-kirka-io,Kirka.io,game,Kirka.io official site,https://kirka.io/,direct,Desktop,local,direct-embed,2026-10-09,unverified,,no,n/a,,,shipped-unverified
+kirka-io,Kirka.io,game,Kirka.io official site,https://kirka.io/,direct,Desktop,local,direct-embed,2026-12-09,canvas-rendered,,yes,third-party storage; not checked,.aether-6.0/shots/game-kirka-io.png,,observed-input-change
 kirka-io,Kirka.io,game,Kirka.io official site,https://kirka.io/,direct,Desktop,local,external-link,2026-10-09,unverified,,no,n/a,,,shipped-unverified
 lurkers-io,Lurkers.io,game,Lurkers.io official site and wiki,https://lurkers.io/wiki/about.html,direct,Desktop,hosted,direct-embed,2026-10-09,unverified,,no,n/a,,,shipped-unverified
 lurkers-io,Lurkers.io,game,Lurkers.io official site and wiki,https://lurkers.io/wiki/about.html,direct,Desktop,hosted,external-link,2026-10-09,unverified,,no,n/a,,,shipped-unverified
@@ -1189,11 +1189,11 @@ lurkers-io,Lurkers.io,game,Lurkers.io official site and wiki,https://lurkers.io/
 lurkers-io,Lurkers.io,game,Lurkers.io official site and wiki,https://lurkers.io/wiki/about.html,direct,Desktop,local,external-link,2026-10-09,unverified,,no,n/a,,,shipped-unverified
 wings-io,Wings.io,game,Wings.io official site,https://wings.io/more_info,direct,Desktop,hosted,direct-embed,2026-10-09,unverified,,no,n/a,,,shipped-unverified
 wings-io,Wings.io,game,Wings.io official site,https://wings.io/more_info,direct,Desktop,hosted,external-link,2026-10-09,unverified,,no,n/a,,,shipped-unverified
-wings-io,Wings.io,game,Wings.io official site,https://wings.io/more_info,direct,Desktop,local,direct-embed,2026-10-09,unverified,,no,n/a,,,shipped-unverified
+wings-io,Wings.io,game,Wings.io official site,https://wings.io/more_info,direct,Desktop,local,direct-embed,2026-12-09,canvas-rendered,,yes,third-party storage; not checked,.aether-6.0/shots/game-wings-io.png,,observed-input-change
 wings-io,Wings.io,game,Wings.io official site,https://wings.io/more_info,direct,Desktop,local,external-link,2026-10-09,unverified,,no,n/a,,,shipped-unverified
 starblast-io,Starblast.io,game,Starblast.io official site,https://starblast.io/,direct,Desktop,hosted,direct-embed,2026-10-09,unverified,,no,n/a,,,shipped-unverified
 starblast-io,Starblast.io,game,Starblast.io official site,https://starblast.io/,direct,Desktop,hosted,external-link,2026-10-09,unverified,,no,n/a,,,shipped-unverified
-starblast-io,Starblast.io,game,Starblast.io official site,https://starblast.io/,direct,Desktop,local,direct-embed,2026-10-09,unverified,,no,n/a,,,shipped-unverified
+starblast-io,Starblast.io,game,Starblast.io official site,https://starblast.io/,direct,Desktop,local,direct-embed,2026-12-09,canvas-rendered,,yes,third-party storage; not checked,.aether-6.0/shots/game-starblast-io.png,,observed-input-change
 starblast-io,Starblast.io,game,Starblast.io official site,https://starblast.io/,direct,Desktop,local,external-link,2026-10-09,unverified,,no,n/a,,,shipped-unverified
 kart-bros,Kart Bros,game,Kart Bros official site,https://kartbros.io/,direct,Desktop,hosted,direct-embed,2026-10-09,unverified,,no,n/a,,,shipped-unverified
 kart-bros,Kart Bros,game,Kart Bros official site,https://kartbros.io/,direct,Desktop,hosted,external-link,2026-10-09,unverified,,no,n/a,,,shipped-unverified
@@ -1201,15 +1201,15 @@ kart-bros,Kart Bros,game,Kart Bros official site,https://kartbros.io/,direct,Des
 kart-bros,Kart Bros,game,Kart Bros official site,https://kartbros.io/,direct,Desktop,local,external-link,2026-10-09,unverified,,no,n/a,,,shipped-unverified
 haxball,HaxBall,game,HaxBall official site,https://www.haxball.com/about,direct,Desktop,hosted,direct-embed,2026-10-09,unverified,,no,n/a,,,shipped-unverified
 haxball,HaxBall,game,HaxBall official site,https://www.haxball.com/about,direct,Desktop,hosted,external-link,2026-10-09,unverified,,no,n/a,,,shipped-unverified
-haxball,HaxBall,game,HaxBall official site,https://www.haxball.com/about,direct,Desktop,local,direct-embed,2026-10-09,unverified,,no,n/a,,,shipped-unverified
+haxball,HaxBall,game,HaxBall official site,https://www.haxball.com/about,direct,Desktop,local,direct-embed,2026-12-09,no-document,,no,third-party storage; not checked,.aether-6.0/shots/game-haxball.png,No game frame appeared,unverified
 haxball,HaxBall,game,HaxBall official site,https://www.haxball.com/about,direct,Desktop,local,external-link,2026-10-09,unverified,,no,n/a,,,shipped-unverified
 tagpro,TagPro,game,TagPro official site,https://tagpro.koalabeast.com/,direct,Desktop,hosted,direct-embed,2026-10-09,unverified,,no,n/a,,,shipped-unverified
 tagpro,TagPro,game,TagPro official site,https://tagpro.koalabeast.com/,direct,Desktop,hosted,external-link,2026-10-09,unverified,,no,n/a,,,shipped-unverified
-tagpro,TagPro,game,TagPro official site,https://tagpro.koalabeast.com/,direct,Desktop,local,direct-embed,2026-10-09,unverified,,no,n/a,,,shipped-unverified
+tagpro,TagPro,game,TagPro official site,https://tagpro.koalabeast.com/,direct,Desktop,local,direct-embed,2026-12-09,dom-rendered,,no,third-party storage; not checked,.aether-6.0/shots/game-tagpro.png,,loaded-input-unverified
 tagpro,TagPro,game,TagPro official site,https://tagpro.koalabeast.com/,direct,Desktop,local,external-link,2026-10-09,unverified,,no,n/a,,,shipped-unverified
 tetr-io,TETR.IO,game,TETR.IO official site,https://tetr.io/about/,direct,Desktop,hosted,direct-embed,2026-10-09,unverified,,no,n/a,,,shipped-unverified
 tetr-io,TETR.IO,game,TETR.IO official site,https://tetr.io/about/,direct,Desktop,hosted,external-link,2026-10-09,unverified,,no,n/a,,,shipped-unverified
-tetr-io,TETR.IO,game,TETR.IO official site,https://tetr.io/about/,direct,Desktop,local,direct-embed,2026-10-09,unverified,,no,n/a,,,shipped-unverified
+tetr-io,TETR.IO,game,TETR.IO official site,https://tetr.io/about/,direct,Desktop,local,direct-embed,2026-12-09,no-document,,no,third-party storage; not checked,.aether-6.0/shots/game-tetr-io.png,No game frame appeared,unverified
 tetr-io,TETR.IO,game,TETR.IO official site,https://tetr.io/about/,direct,Desktop,local,external-link,2026-10-09,unverified,,no,n/a,,,shipped-unverified
 soccer-bros,Soccer Bros,game,Soccer Bros official site,https://soccerbros.gg/,direct,Desktop,hosted,direct-embed,2026-10-09,unverified,,no,n/a,,,shipped-unverified
 soccer-bros,Soccer Bros,game,Soccer Bros official site,https://soccerbros.gg/,direct,Desktop,hosted,external-link,2026-10-09,unverified,,no,n/a,,,shipped-unverified
@@ -1221,7 +1221,7 @@ baseball-bros,Baseball Bros,game,Baseball Bros official site,https://baseballbro
 baseball-bros,Baseball Bros,game,Baseball Bros official site,https://baseballbros.io/,direct,Desktop,local,external-link,2026-10-09,unverified,,no,n/a,,,shipped-unverified
 slow-roads,Slow Roads,game,Slow Roads official site,https://slowroads.io/,direct,Desktop,hosted,direct-embed,2026-10-09,unverified,,no,n/a,,,shipped-unverified
 slow-roads,Slow Roads,game,Slow Roads official site,https://slowroads.io/,direct,Desktop,hosted,external-link,2026-10-09,unverified,,no,n/a,,,shipped-unverified
-slow-roads,Slow Roads,game,Slow Roads official site,https://slowroads.io/,direct,Desktop,local,direct-embed,2026-10-09,unverified,,no,n/a,,,shipped-unverified
+slow-roads,Slow Roads,game,Slow Roads official site,https://slowroads.io/,direct,Desktop,local,direct-embed,2026-12-09,no-document,,no,third-party storage; not checked,.aether-6.0/shots/game-slow-roads.png,No game frame appeared,unverified
 slow-roads,Slow Roads,game,Slow Roads official site,https://slowroads.io/,direct,Desktop,local,external-link,2026-10-09,unverified,,no,n/a,,,shipped-unverified
 basket-bros,Basket Bros,game,Basket Bros official site,https://basketbros.io/,direct,Desktop,hosted,direct-embed,2026-10-09,unverified,,no,n/a,,,shipped-unverified
 basket-bros,Basket Bros,game,Basket Bros official site,https://basketbros.io/,direct,Desktop,hosted,external-link,2026-10-09,unverified,,no,n/a,,,shipped-unverified

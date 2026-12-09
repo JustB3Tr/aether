@@ -378,5 +378,165 @@
     "evidence_path": ".aether-6.0/shots/game-adventures-with-anxiety.png",
     "failure_reason": "",
     "disposition": "loaded-input-unverified"
+  },
+  "candy-box-2|direct-embed|Desktop|local": {
+    "date": "2026-12-09",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "yes",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-candy-box-2.png",
+    "failure_reason": "",
+    "disposition": "observed-input-change"
+  },
+  "ovo|proxy|Desktop|local": {
+    "date": "2026-12-09",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-ovo.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "fireboy-watergirl|proxy|Desktop|local": {
+    "date": "2026-12-09",
+    "load_outcome": "no-document",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-fireboy-watergirl.png",
+    "failure_reason": "Frame ended at about:blank",
+    "disposition": "unverified"
+  },
+  "paper-io|proxy|Desktop|local": {
+    "date": "2026-12-09",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-paper-io.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "bloons-td|proxy|Desktop|local": {
+    "date": "2026-12-09",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-bloons-td.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "table-tennis-world-tour|proxy|Desktop|local": {
+    "date": "2026-12-09",
+    "load_outcome": "no-document",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-table-tennis-world-tour.png",
+    "failure_reason": "Frame ended at about:blank",
+    "disposition": "unverified"
+  },
+  "slither-io|proxy|Desktop|local": {
+    "date": "2026-12-09",
+    "load_outcome": "canvas-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-slither-io.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "diep-io|proxy|Desktop|local": {
+    "date": "2026-12-09",
+    "load_outcome": "canvas-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-diep-io.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "haxball|direct-embed|Desktop|local": {
+    "date": "2026-12-09",
+    "load_outcome": "no-document",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-haxball.png",
+    "failure_reason": "No game frame appeared",
+    "disposition": "unverified"
+  },
+  "slow-roads|direct-embed|Desktop|local": {
+    "date": "2026-12-09",
+    "load_outcome": "no-document",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-slow-roads.png",
+    "failure_reason": "No game frame appeared",
+    "disposition": "unverified"
+  },
+  "kirka-io|direct-embed|Desktop|local": {
+    "date": "2026-12-09",
+    "load_outcome": "canvas-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "yes",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-kirka-io.png",
+    "failure_reason": "",
+    "disposition": "observed-input-change"
+  },
+  "starblast-io|direct-embed|Desktop|local": {
+    "date": "2026-12-09",
+    "load_outcome": "canvas-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "yes",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-starblast-io.png",
+    "failure_reason": "",
+    "disposition": "observed-input-change"
+  },
+  "tetr-io|direct-embed|Desktop|local": {
+    "date": "2026-12-09",
+    "load_outcome": "no-document",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-tetr-io.png",
+    "failure_reason": "No game frame appeared",
+    "disposition": "unverified"
+  },
+  "wings-io|direct-embed|Desktop|local": {
+    "date": "2026-12-09",
+    "load_outcome": "canvas-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "yes",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-wings-io.png",
+    "failure_reason": "",
+    "disposition": "observed-input-change"
+  },
+  "tagpro|direct-embed|Desktop|local": {
+    "date": "2026-12-09",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-tagpro.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "moomoo-io|proxy|Desktop|local": {
+    "date": "2026-12-09",
+    "load_outcome": "canvas-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-moomoo-io.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
   }
 }
