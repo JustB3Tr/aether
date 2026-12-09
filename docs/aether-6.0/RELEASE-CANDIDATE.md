@@ -1,0 +1,161 @@
+# Aether 6.0 release candidate packet
+
+**Verdict: NOT READY.** The local release candidate is coherent and tested in the areas
+listed below, but three acceptance gates are explicitly unmet: full catalog playability,
+ARM64 image validation, and cross-browser/device verification. Nothing was hidden to make the
+verdict look better. No infrastructure was provisioned, no DNS changed, nothing was published.
+
+## 1. Baseline and candidate
+
+| | |
+| --- | --- |
+| Baseline | `main` @ `d13efe8c7a5b8e9c5b2dfff77ea47b5e342a7b26`, version 5.5.2 |
+| Candidate | `aether-6.0` @ `7d23c95`, version 6.0.0 (this packet adds documentation only) |
+| Working tree | clean at commit time |
+| Runtime | Node.js 22+ (verified on v24.14.1), Express 4, vanilla ES modules |
+
+## 2. Route and archive inventory
+
+- 6.0 routes: `#home`, `#games`, `#play/<id>`, `#browser`, `#profile`, `#settings`, `#auth`,
+  `#admin`.
+- API: `/health`, `/aether-config.js`, `/api/auth/*`, `/api/admin/*`, `/api/games`,
+  `/api/games/:id`, `/api/artwork`, `/api/profile`, `/api/profile/sync`, `/api/profile/import`,
+  `/api/profile/export`, `/api/profile` (DELETE), `/api/reports`, `/api/events/launch`.
+- Local-only proxy routes (absent in hosted): `/proxy-viewer`, `/aether-proxy-config.js`,
+  `/uv/*`, `/bare/*`, `/baremux/*`, `/epoxy/*`, `/epoxy-v3/*`, `/scramjet/*`, `/controller/*`,
+  `/utils/*`, `/libcurl/*`, `/wisp/*`, Rammerhead routes, `/rammerhead.js`, `/scramjet-sw.js`.
+- Archived to `archive/5.x/`: 26 Aether Originals (`arcade/`), the tools shelf (`tools/`),
+  the Focus workspace and all old shell pages (`shell/`), legacy logos (`logos/`), and the
+  5.5.2 server reference (`server-5.5.2.js`). Restoration is documented in `MIGRATION.md`.
+- Aether AI did not exist in the 5.5.2 repository, so nothing was archived for it.
+
+## 3. Change summary
+
+- New server architecture (`server/`): config, atomic JSON store, accounts/sessions, auth
+  (password, passkeys, OIDC), legacy-compatible profile sync, catalog service with quarantine
+  and admin overrides, admin API, reports, aggregate analytics, redacted audit log, feature
+  flags, SSRF-safe artwork, static delivery, and the local-only proxy.
+- New frontend (`public/`): monochrome token system with light/dark/OLED themes, Home, Games,
+  Player, Browser, Profile, Settings, Auth and Admin views, keyboard search, mobile bottom nav,
+  reduced-motion support.
+- Hosted/local deployment split; hosted installs omit proxy packages entirely.
+- Accounts, server-side authorization, CSRF, admin roles and audit trail replace the 5.x
+  bearer-UUID profile model.
+- Originals/Focus/tools archived; remote catalog preserved with explicit availability states.
+
+## 4. Screenshot index
+
+Local evidence in `.aether-6.0/shots/` (git-ignored):
+
+| Before (5.5.2) | After (6.0) |
+| --- | --- |
+| `baseline/home-desktop.png` | `6-home-desktop.png` |
+| `baseline/games-desktop.png` | `6-games-desktop.png` |
+| `baseline/proxies-desktop.png` | `6-browser-desktop.png` |
+| `baseline/profile-desktop.png` | `6-profile-desktop.png` |
+| `baseline/settings-desktop.png` | `6-settings-desktop.png` |
+| `baseline/focus-desktop.png`, `baseline/apps-desktop.png`, `baseline/multiplayer-desktop.png` | archived features, no 6.0 route |
+| `baseline/*-mobile.png` (8 routes) | `6-home-mobile.png`, `6-games-mobile.png` |
+
+Additional: `6-auth-desktop.png`, `6-recovery-codes.png`, `6-player-desktop.png`,
+`6-admin-overview.png`, `6-browser-local-loaded.png`, `2048-before.png`, `2048-after-wait.png`.
+
+## 5. Game matrix
+
+`docs/aether-6.0/game-matrix.csv` has **964 rows** covering all 275 catalog entries across
+deployment mode, authorized method and supported platform. Every shipped entry is marked
+`shipped-unverified` except one observed row (`2048` via Ultraviolet: document loaded, no
+playable board, unverified). 58 entries are quarantined with reasons (archived Originals,
+duplicates, invalid URLs). **No game is claimed playable end-to-end.** This gate fails.
+
+## 6. Tests
+
+```powershell
+npm test
+node tools/catalog-matrix.mjs
+node tools/load-test.mjs http://127.0.0.1:15100 20 12
+```
+
+15/15 6.0 tests pass; the 5.x baseline was 70/70 JS and 30/30 updater before archiving. Details
+in `QA.md`.
+
+## 7. Security
+
+Reviewed in `SECURITY.md`: auth bypass, CSRF, session rotation, admin escalation and
+cross-account access are covered by tests. Open items: dependency DoS advisories (proxy chain
+in local builds; `body-parser`/`qs` in hosted), email verification requiring SMTP, unverified
+third-party embeds, and same-origin proxy exposure in local mode when no separate proxy origin
+is configured. No critical issue was found; no external penetration test was performed.
+
+## 8. Performance and load
+
+Local hosted shell: LCP 284 ms, CLS 0.001, FCP 116 ms; 34.7 KB gzip total shell. INP not
+measured. Synthetic load: ~4,783 req/s, static p95 5-12 ms; `/api/games` is limited to 20 req/s
+per IP by design (13,890 429 responses under a single-IP flood).
+
+## 9. Data compatibility
+
+Legacy `userdata/<uuid>.json` v2 profiles are read in place and never rewritten on read.
+Importing a recovery key is dry-runnable, idempotent, source-preserving and cross-account safe.
+Sync uses per-key newest-timestamp-wins with server-wins ties. Details in `MIGRATION.md`.
+
+## 10. ARM64 evidence
+
+Multi-arch base image and a Dockerfile that builds `bufferutil` for arm64; hosted builds omit
+the proxy stack entirely. **No ARM64 image was built or started** because the Docker daemon was
+not running in this session. `ARM64 VALIDATION: PENDING`.
+
+## 11. Oracle Always Free plan
+
+Verified 2026-12-08 from docs.oracle.com: A1.Flex 2 OCPU/12 GB (1,500 OCPU-h and 9,000 GB-h per
+month), 200 GB block storage, 5 volume backups, 20 GB object storage, 10 TB egress, 3,000 free
+emails/month, 1 flexible load balancer, 2 VCNs. The itemized plan is **$0** with no trial
+credits. Risks: idle reclamation (p95 CPU/network/memory < 20% over 7 days), A1 capacity
+availability, home-region constraint. Full plan in `DEPLOYMENT.md`.
+
+## 12. Runbooks
+
+- Deployment, TLS, DNS, ingress, secrets: `docs/aether-6.0/DEPLOYMENT.md`
+- Backup / restore / rollback: `DEPLOYMENT.md` section 10 and `tools/restore-backup.mjs`
+- Migration / archive restoration: `docs/aether-6.0/MIGRATION.md`
+- Local startup: `README.md`
+
+## 13. Acceptance gates
+
+| Gate | Result |
+| --- | --- |
+| Coherent monochrome UI in light/dark/OLED | **Pass** (visually checked; light/OLED screenshots not all captured) |
+| Uncluttered Home | **Pass** |
+| Navigation matches scope | **Pass** (desktop + mobile) |
+| Archived features absent but recoverable | **Pass** (404 in both modes; source in `archive/5.x`) |
+| All shipped games verified playable | **Fail** (none verified end-to-end; 964-row matrix) |
+| Public account gate and secure admin access | **Pass** (tests + browser) |
+| Sync and legacy preservation proven with fixtures | **Pass** |
+| No hosted proxy/bypass endpoints | **Pass** (clean no-proxy install boots; routes 404) |
+| Keyboard/mobile/reduced-motion checks | **Partial** (keyboard and mobile overflow pass; 200% zoom and screen reader not tested) |
+| No critical/high exploitable vulnerability | **Partial** (no critical; open dependency DoS advisories documented) |
+| ARM64 validation and verified $0 plan | **Partial** (plan verified; ARM64 pending) |
+| Local hosted smoke, restart persistence, restore/rollback drill | **Partial** (smoke and restore drill pass; restart persistence exercised in dev, rollback drill not on a real volume) |
+
+## 14. Known limitations
+
+- Catalog gameplay is unverified; Poki/CrazyGames and other publishers may block proxying or
+  embedding. Hosted mode only launches direct links or unverified direct embeds.
+- No email delivery by default: recovery codes instead of email resets.
+- Passkey and Google OIDC browser flows were not exercised with real credentials.
+- Firefox/WebKit, real phones, screen readers and 200% zoom are untested.
+- Docker (amd64 or arm64) could not be built in this session.
+- The local proxy shares the app origin unless `AETHER_PROXY_ORIGIN` is configured.
+
+## 15. Approval checklist
+
+- [ ] Accept the release candidate as the 6.0 scope
+- [ ] Approve remaining catalog verification plan
+- [ ] Approve ARM64 build validation
+- [ ] Provision Oracle instance / volumes
+- [ ] Change production DNS
+- [ ] Configure production secrets and admin account
+- [ ] Migrate any real user data
+- [ ] Publish / deploy / go live
+
+Each line is a separate owner decision. Until then this is a local release candidate.

@@ -1,0 +1,107 @@
+# Aether 6.0 QA evidence
+
+All results below were produced in this repository. Screenshots are local evidence in
+`.aether-6.0/shots/` (git-ignored) unless copied into a release packet.
+
+## 1. Automated suites
+
+| Suite | Command | Result |
+| --- | --- | --- |
+| 6.0 tests | `npm test` (`node --test --test-force-exit test/*.test.mjs`) | **15 tests, 15 pass, 0 fail** |
+| 5.x baseline (before archive) | `node --test public/arcade/tests/*.test.mjs public/tests/*.test.mjs` | 70 tests, 70 pass, 0 fail |
+| Updater (before archive) | `python tools/test-updater.py` | 30 tests, OK |
+| Syntax | `node --check server.js`, `node --check public/app.js` | pass |
+
+6.0 coverage: password hashing/policy, account creation, duplicate email, session
+validation/rotation/revocation/expiry, single-use recovery codes, passkey add/remove, role
+change, legacy profile read without rewrite, per-key LWW conflicts, legacy import dry-run and
+idempotency and cross-account rejection, save limits, catalog quarantine/dedupe/overrides,
+hosted auth gate and CSRF, admin authorization, cross-account isolation, hosted fail-closed
+routes, local proxy mounting, and the backup/restore drill.
+
+## 2. Real-browser journeys (Brave/Chromium via the browse relay)
+
+Observed on the local hosted instance (`127.0.0.1:15100`) and local proxy instance
+(`127.0.0.1:15200`):
+
+- Register through the UI, see ten recovery codes, continue to Home.
+- Admin overview renders aggregated counts for an administrator; ordinary users receive 403
+  from the API (covered by tests) and the UI shows a not-available state.
+- Favorite a game, reload, and see it in the Home favorites rail.
+- Switch theme through the account menu (light, dark, OLED) and verify the document theme.
+- Keyboard: Tab order goes from the main landmark to the Home search, hero links, first game
+  card and its favorite control; `/` opens the search dialog and focuses its input; Escape
+  closes it and restores focus.
+- No console errors on the hosted shell. Known noise, not app errors: Chrome's "unload is not
+  allowed" permissions-policy deprecation warnings and browser-extension messages.
+- Local browser: example.com rendered through **Ultraviolet** (visually verified "Example
+  Domain"), and navigated through **Scramjet** and **Rammerhead** (viewer reported the
+  document loaded). The Rammerhead storage-listener `TypeError` was found and fixed.
+- Representative catalog title `2048` through Ultraviolet: viewer reached the proxied
+  document but no playable board appeared; recorded as unverified in the matrix.
+
+Screenshots: `6-auth-desktop`, `6-recovery-codes`, `6-home-desktop`, `6-games-desktop`,
+`6-player-desktop`, `6-browser-desktop`, `6-profile-desktop`, `6-settings-desktop`,
+`6-admin-overview`, `6-browser-local-loaded`, `6-home-mobile`, `6-games-mobile`, plus the
+16 `baseline/` 5.5.2 captures.
+
+## 3. Responsive layout
+
+Measured in the browser at 390x844 and 360x800 for Home, Games, Profile, Settings and Browser:
+`document.documentElement.scrollWidth === innerWidth` on every route (no horizontal overflow),
+mobile bottom navigation visible. Desktop checked at 1440x900.
+
+## 4. Accessibility
+
+- Contrast audit of token pairs: after adjusting the muted tone, text pairs pass WCAG AA
+  (text 16.4:1, secondary 6.9:1, muted 4.7:1 light; 16.6/7.8/5.4 dark; OLED similar). Status
+  colors pass 5.4:1 or better on their backgrounds.
+- Landmarks (`header`, `nav`, `main`, `footer` region), skip link, visible focus ring, labelled
+  controls, `aria-current`, `aria-pressed`, `role="switch"`, dialog semantics.
+- Not tested with a real screen reader or at 200% zoom in this session. Reduced motion is
+  implemented; explicit reduced-motion rendering was not separately screenshotted.
+
+## 5. Performance (local machine, hosted shell)
+
+Navigation timing on Home: DOMContentLoaded 105 ms, load 141 ms, FCP 116 ms, **LCP 284 ms**,
+**CLS 0.001**. Targets are LCP <= 2.5 s and CLS <= 0.1; both pass locally. **INP was not
+measured** (no field interaction data) and mobile-throttled conditions were not emulated.
+
+Bundle: 140.8 KB raw / **34.7 KB gzip** for the entire shell (HTML, app JS, three CSS files,
+theme init). No runtime framework or third-party client dependency.
+
+## 6. Controlled load test
+
+`node tools/load-test.mjs http://127.0.0.1:15100 20 12` - synthetic clients against Aether's
+own shell/API only, no upstream games:
+
+- 57,398 requests in 12 s (~4,783 req/s).
+- `/` p50 2.5 ms, p95 5.4 ms, p99 14.3 ms, 0 errors.
+- `/styles/app.css` p95 8.5 ms; `/app.js` p95 12.1 ms; 0 errors.
+- `/api/games` p95 2.9 ms but **13,890 of 14,429 requests returned 429**: the per-IP API token
+  bucket (300 burst, 20/s) intentionally throttles a single-IP flood. This measures the
+  limiter, not multi-IP capacity. No upstream load testing was performed.
+
+## 7. Hosted artifact separation
+
+A clean install with `npm ci --omit=dev --omit=optional` (outside the project tree) contained
+**0 `@mercuryworkshop` packages and no `ws`**, and booted: `/health` 200, `/api/games` 200,
+`/proxy-viewer` 404, `/uv/sw.js` 404. The in-repo HTTP tests also assert 404 for
+`/aether-proxy-config.js`, `/bare/`, `/wisp/`, `/rammerhead.js`, `/scramjet-sw.js`,
+`/arcade/index.html` and `/tools/index.html`.
+
+## 8. Backup/restore drill
+
+Automated in `test/backup.test.mjs`: create a snapshot through the admin API, restore it
+offline into a fresh directory, verify profile content, then tamper with a file and confirm
+the restore aborts with `Checksum mismatch` and leaves the target unchanged. Measured drill
+RTO for the small fixture: under one second. This is a synthetic drill, not a production
+volume measurement.
+
+## 9. Not verified (explicit)
+
+- Full catalog playability (964 matrix rows; none verified playable end-to-end).
+- Passkey ceremony with a real authenticator; Google OIDC with real credentials.
+- Firefox and WebKit; real mobile devices; screen readers; 200% zoom.
+- ARM64 image build/start; Docker builds of any kind (daemon unavailable).
+- Multi-instance deployment, production traffic, and production backup volume.

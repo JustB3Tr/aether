@@ -1,0 +1,12 @@
+{
+  "2048|proxy|Desktop|local": {
+    "date": "2026-12-09",
+    "load_outcome": "document-loaded-no-board",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "not tested",
+    "evidence_path": ".aether-6.0/shots/2048-before.png, .aether-6.0/shots/2048-after-wait.png",
+    "failure_reason": "Ultraviolet viewer reached the proxied document (status hidden) but no playable 2048 board was observed after ~30 seconds; inner document text was empty.",
+    "disposition": "unverified"
+  }
+}
