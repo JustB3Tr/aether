@@ -64,7 +64,7 @@ retro-bowl,Retro Bowl,game,Poki,https://poki.com/en/g/retro-bowl,proxy,Mobile,lo
 retro-bowl,Retro Bowl,game,Poki,https://poki.com/en/g/retro-bowl,proxy,Tablet,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 retro-bowl,Retro Bowl,game,Poki,https://poki.com/en/g/retro-bowl,proxy,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 run-3,Run 3,game,Coolmath Games,https://www.coolmathgames.com/0-run-3,proxy,Desktop,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
-run-3,Run 3,game,Coolmath Games,https://www.coolmathgames.com/0-run-3,proxy,Desktop,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
+run-3,Run 3,game,Coolmath Games,https://www.coolmathgames.com/0-run-3,proxy,Desktop,local,proxy,2026-12-09,error-page,,no,not tested,.aether-6.0/shots/game-run-3.png,"Coolmath Games returned an error document through the proxy (page title ""Error""); no game content rendered.",blocked-by-error-page
 run-3,Run 3,game,Coolmath Games,https://www.coolmathgames.com/0-run-3,proxy,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 tunnel-rush,Tunnel Rush,game,Poki,https://poki.com/en/g/tunnel-rush,proxy,Mobile,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 tunnel-rush,Tunnel Rush,game,Poki,https://poki.com/en/g/tunnel-rush,proxy,Tablet,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
@@ -109,7 +109,7 @@ chess,Chess,game,Chess official site,https://www.chess.com/play/computer,proxy,D
 chess,Chess,game,Chess official site,https://www.chess.com/play/computer,proxy,Desktop,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 chess,Chess,game,Chess official site,https://www.chess.com/play/computer,proxy,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 tetris,Tetris,game,Tetris official site,https://tetris.com/play-tetris,proxy,Desktop,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
-tetris,Tetris,game,Tetris official site,https://tetris.com/play-tetris,proxy,Desktop,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
+tetris,Tetris,game,Tetris official site,https://tetris.com/play-tetris,proxy,Desktop,local,proxy,2026-12-09,dom-rendered,,no,third-party storage; not checked,.aether-6.0/shots/game-tetris.png,,loaded-input-unverified
 tetris,Tetris,game,Tetris official site,https://tetris.com/play-tetris,proxy,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 wordle,Wordle,game,Wordle official site,https://www.nytimes.com/games/wordle/,proxy,Desktop,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 wordle,Wordle,game,Wordle official site,https://www.nytimes.com/games/wordle/,proxy,Desktop,local,proxy,2026-12-09,dom-rendered,,yes,third-party storage; not checked,.aether-6.0/shots/game-wordle.png,,observed-input-change
@@ -136,7 +136,7 @@ minecraft-classic,Minecraft Classic,game,Mojang,https://classic.minecraft.net/,p
 minecraft-classic,Minecraft Classic,game,Mojang,https://classic.minecraft.net/,proxy,Desktop,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 minecraft-classic,Minecraft Classic,game,Mojang,https://classic.minecraft.net/,proxy,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 crossy-road,Crossy Road,game,Poki,https://poki.com/en/g/crossy-road,proxy,Desktop,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
-crossy-road,Crossy Road,game,Poki,https://poki.com/en/g/crossy-road,proxy,Desktop,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
+crossy-road,Crossy Road,game,Poki,https://poki.com/en/g/crossy-road,proxy,Desktop,local,proxy,2026-12-09,dom-rendered,,no,third-party storage; not checked,.aether-6.0/shots/game-crossy-road.png,,loaded-input-unverified
 crossy-road,Crossy Road,game,Poki,https://poki.com/en/g/crossy-road,proxy,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 basketball-stars,Basketball Stars,game,Poki,https://poki.com/en/g/basketball-stars,proxy,Mobile,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 basketball-stars,Basketball Stars,game,Poki,https://poki.com/en/g/basketball-stars,proxy,Tablet,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
@@ -199,10 +199,10 @@ sudoku,Sudoku,game,Sudoku official site,https://sudoku.com/,proxy,Desktop,hosted
 sudoku,Sudoku,game,Sudoku official site,https://sudoku.com/,proxy,Desktop,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 sudoku,Sudoku,game,Sudoku official site,https://sudoku.com/,proxy,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 minesweeper,Minesweeper,game,Minesweeper official site,https://minesweeper.online/,proxy,Desktop,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
-minesweeper,Minesweeper,game,Minesweeper official site,https://minesweeper.online/,proxy,Desktop,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
+minesweeper,Minesweeper,game,Minesweeper official site,https://minesweeper.online/,proxy,Desktop,local,proxy,2026-12-09,dom-rendered,,no,third-party storage; not checked,.aether-6.0/shots/game-minesweeper.png,,loaded-input-unverified
 minesweeper,Minesweeper,game,Minesweeper official site,https://minesweeper.online/,proxy,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 solitaire,Solitaire,game,Solitaire official site,https://solitaired.com/,proxy,Desktop,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
-solitaire,Solitaire,game,Solitaire official site,https://solitaired.com/,proxy,Desktop,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
+solitaire,Solitaire,game,Solitaire official site,https://solitaired.com/,proxy,Desktop,local,proxy,2026-12-09,canvas-rendered,,no,third-party storage; not checked,.aether-6.0/shots/game-solitaire.png,,loaded-input-unverified
 solitaire,Solitaire,game,Solitaire official site,https://solitaired.com/,proxy,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 lichess,Lichess,game,Lichess official site,https://lichess.org/,proxy,Desktop,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 lichess,Lichess,game,Lichess official site,https://lichess.org/,proxy,Desktop,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
@@ -526,7 +526,7 @@ table-tennis-world-tour,Table Tennis World Tour,game,CrazyGames,https://www.craz
 table-tennis-world-tour,Table Tennis World Tour,game,CrazyGames,https://www.crazygames.com/game/table-tennis-world-tour,proxy,Tablet,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 table-tennis-world-tour,Table Tennis World Tour,game,CrazyGames,https://www.crazygames.com/game/table-tennis-world-tour,proxy,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 duck-life-4,Duck Life 4,game,Coolmath Games,https://www.coolmathgames.com/0-duck-life-4,proxy,Desktop,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
-duck-life-4,Duck Life 4,game,Coolmath Games,https://www.coolmathgames.com/0-duck-life-4,proxy,Desktop,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
+duck-life-4,Duck Life 4,game,Coolmath Games,https://www.coolmathgames.com/0-duck-life-4,proxy,Desktop,local,proxy,2026-12-09,error-page,,no,not tested,.aether-6.0/shots/game-duck-life-4.png,"Coolmath Games returned an error document through the proxy (page title ""Error""); no game content rendered.",blocked-by-error-page
 duck-life-4,Duck Life 4,game,Coolmath Games,https://www.coolmathgames.com/0-duck-life-4,proxy,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 papa-s-freezeria,Papa's Freezeria,game,Poki,https://poki.com/en/g/papas-freezeria,proxy,Mobile,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 papa-s-freezeria,Papa's Freezeria,game,Poki,https://poki.com/en/g/papas-freezeria,proxy,Tablet,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
@@ -1020,15 +1020,15 @@ a-dark-room,A Dark Room,game,doublespeak games,https://adarkroom.doublespeakgame
 a-dark-room,A Dark Room,game,doublespeak games,https://adarkroom.doublespeakgames.com/,direct,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 gridland,Gridland,game,doublespeak games,https://gridland.doublespeakgames.com/,direct,Desktop,hosted,direct-embed,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 gridland,Gridland,game,doublespeak games,https://gridland.doublespeakgames.com/,direct,Desktop,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
-gridland,Gridland,game,doublespeak games,https://gridland.doublespeakgames.com/,direct,Desktop,local,direct-embed,2026-10-08,unverified,,no,n/a,,,shipped-unverified
+gridland,Gridland,game,doublespeak games,https://gridland.doublespeakgames.com/,direct,Desktop,local,direct-embed,2026-12-09,empty-document,,no,third-party storage; not checked,.aether-6.0/shots/game-gridland.png,,loaded-input-unverified
 gridland,Gridland,game,doublespeak games,https://gridland.doublespeakgames.com/,direct,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 universal-paperclips,Universal Paperclips,game,Frank Lantz,https://www.decisionproblem.com/paperclips/index2.html,direct,Desktop,hosted,direct-embed,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 universal-paperclips,Universal Paperclips,game,Frank Lantz,https://www.decisionproblem.com/paperclips/index2.html,direct,Desktop,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
-universal-paperclips,Universal Paperclips,game,Frank Lantz,https://www.decisionproblem.com/paperclips/index2.html,direct,Desktop,local,direct-embed,2026-10-08,unverified,,no,n/a,,,shipped-unverified
+universal-paperclips,Universal Paperclips,game,Frank Lantz,https://www.decisionproblem.com/paperclips/index2.html,direct,Desktop,local,direct-embed,2026-12-09,canvas-rendered,,no,third-party storage; not checked,.aether-6.0/shots/game-universal-paperclips.png,,loaded-input-unverified
 universal-paperclips,Universal Paperclips,game,Frank Lantz,https://www.decisionproblem.com/paperclips/index2.html,direct,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 little-alchemy,Little Alchemy,game,Jakub Koziol,https://littlealchemy.com/,direct,Desktop,hosted,direct-embed,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 little-alchemy,Little Alchemy,game,Jakub Koziol,https://littlealchemy.com/,direct,Desktop,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
-little-alchemy,Little Alchemy,game,Jakub Koziol,https://littlealchemy.com/,direct,Desktop,local,direct-embed,2026-10-08,unverified,,no,n/a,,,shipped-unverified
+little-alchemy,Little Alchemy,game,Jakub Koziol,https://littlealchemy.com/,direct,Desktop,local,direct-embed,2026-12-09,dom-rendered,,yes,third-party storage; not checked,.aether-6.0/shots/game-little-alchemy.png,,observed-input-change
 little-alchemy,Little Alchemy,game,Jakub Koziol,https://littlealchemy.com/,direct,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 kittens-game,Kittens Game,game,bloodrizer,https://kittensgame.com/web/,direct,Desktop,hosted,direct-embed,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 kittens-game,Kittens Game,game,bloodrizer,https://kittensgame.com/web/,direct,Desktop,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
@@ -1036,7 +1036,7 @@ kittens-game,Kittens Game,game,bloodrizer,https://kittensgame.com/web/,direct,De
 kittens-game,Kittens Game,game,bloodrizer,https://kittensgame.com/web/,direct,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 trimps,Trimps,game,GreenSatellite,https://trimps.github.io/,direct,Desktop,hosted,direct-embed,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 trimps,Trimps,game,GreenSatellite,https://trimps.github.io/,direct,Desktop,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
-trimps,Trimps,game,GreenSatellite,https://trimps.github.io/,direct,Desktop,local,direct-embed,2026-10-08,unverified,,no,n/a,,,shipped-unverified
+trimps,Trimps,game,GreenSatellite,https://trimps.github.io/,direct,Desktop,local,direct-embed,2026-12-09,dom-rendered,,yes,third-party storage; not checked,.aether-6.0/shots/game-trimps.png,,observed-input-change
 trimps,Trimps,game,GreenSatellite,https://trimps.github.io/,direct,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 antimatter-dimensions,Antimatter Dimensions,game,Hevipelle,https://ivark.github.io/,direct,Desktop,hosted,direct-embed,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 antimatter-dimensions,Antimatter Dimensions,game,Hevipelle,https://ivark.github.io/,direct,Desktop,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
@@ -1044,7 +1044,7 @@ antimatter-dimensions,Antimatter Dimensions,game,Hevipelle,https://ivark.github.
 antimatter-dimensions,Antimatter Dimensions,game,Hevipelle,https://ivark.github.io/,direct,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 candy-box,Candy Box,game,aniwey,https://candybox2.github.io/candybox/,direct,Desktop,hosted,direct-embed,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 candy-box,Candy Box,game,aniwey,https://candybox2.github.io/candybox/,direct,Desktop,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
-candy-box,Candy Box,game,aniwey,https://candybox2.github.io/candybox/,direct,Desktop,local,direct-embed,2026-10-08,unverified,,no,n/a,,,shipped-unverified
+candy-box,Candy Box,game,aniwey,https://candybox2.github.io/candybox/,direct,Desktop,local,direct-embed,2026-12-09,dom-rendered,,no,third-party storage; not checked,.aether-6.0/shots/game-candy-box.png,,loaded-input-unverified
 candy-box,Candy Box,game,aniwey,https://candybox2.github.io/candybox/,direct,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 candy-box-2,Candy Box 2,game,aniwey,https://candybox2.github.io/,direct,Desktop,hosted,direct-embed,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 candy-box-2,Candy Box 2,game,aniwey,https://candybox2.github.io/,direct,Desktop,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
@@ -1052,7 +1052,7 @@ candy-box-2,Candy Box 2,game,aniwey,https://candybox2.github.io/,direct,Desktop,
 candy-box-2,Candy Box 2,game,aniwey,https://candybox2.github.io/,direct,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 the-evolution-of-trust,The Evolution of Trust,game,Nicky Case,https://ncase.me/trust/,direct,Desktop,hosted,direct-embed,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 the-evolution-of-trust,The Evolution of Trust,game,Nicky Case,https://ncase.me/trust/,direct,Desktop,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
-the-evolution-of-trust,The Evolution of Trust,game,Nicky Case,https://ncase.me/trust/,direct,Desktop,local,direct-embed,2026-10-08,unverified,,no,n/a,,,shipped-unverified
+the-evolution-of-trust,The Evolution of Trust,game,Nicky Case,https://ncase.me/trust/,direct,Desktop,local,direct-embed,2026-12-09,dom-rendered,,yes,third-party storage; not checked,.aether-6.0/shots/game-the-evolution-of-trust.png,,observed-input-change
 the-evolution-of-trust,The Evolution of Trust,game,Nicky Case,https://ncase.me/trust/,direct,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 adventures-with-anxiety,Adventures with Anxiety,game,Nicky Case,https://ncase.me/anxiety/,direct,Desktop,hosted,direct-embed,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 adventures-with-anxiety,Adventures with Anxiety,game,Nicky Case,https://ncase.me/anxiety/,direct,Desktop,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
@@ -1068,7 +1068,7 @@ astray,Astray,game,Rye Terrell,https://wwwtyro.github.io/Astray/,direct,Desktop,
 astray,Astray,game,Rye Terrell,https://wwwtyro.github.io/Astray/,direct,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 space-huggers,Space Huggers,game,Frank Force,https://killedbyapixel.github.io/SpaceHuggers/,direct,Desktop,hosted,direct-embed,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 space-huggers,Space Huggers,game,Frank Force,https://killedbyapixel.github.io/SpaceHuggers/,direct,Desktop,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
-space-huggers,Space Huggers,game,Frank Force,https://killedbyapixel.github.io/SpaceHuggers/,direct,Desktop,local,direct-embed,2026-10-08,unverified,,no,n/a,,,shipped-unverified
+space-huggers,Space Huggers,game,Frank Force,https://killedbyapixel.github.io/SpaceHuggers/,direct,Desktop,local,direct-embed,2026-12-09,canvas-rendered,,no,third-party storage; not checked,.aether-6.0/shots/game-space-huggers.png,,loaded-input-unverified
 space-huggers,Space Huggers,game,Frank Force,https://killedbyapixel.github.io/SpaceHuggers/,direct,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 bounce-back,Bounce Back,game,Frank Force,https://killedbyapixel.github.io/BounceBack/,direct,Desktop,hosted,direct-embed,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 bounce-back,Bounce Back,game,Frank Force,https://killedbyapixel.github.io/BounceBack/,direct,Desktop,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
@@ -1076,7 +1076,7 @@ bounce-back,Bounce Back,game,Frank Force,https://killedbyapixel.github.io/Bounce
 bounce-back,Bounce Back,game,Frank Force,https://killedbyapixel.github.io/BounceBack/,direct,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 q1k3,Q1K3,game,Dominic Szablewski,https://phoboslab.org/q1k3/,direct,Desktop,hosted,direct-embed,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 q1k3,Q1K3,game,Dominic Szablewski,https://phoboslab.org/q1k3/,direct,Desktop,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
-q1k3,Q1K3,game,Dominic Szablewski,https://phoboslab.org/q1k3/,direct,Desktop,local,direct-embed,2026-10-08,unverified,,no,n/a,,,shipped-unverified
+q1k3,Q1K3,game,Dominic Szablewski,https://phoboslab.org/q1k3/,direct,Desktop,local,direct-embed,2026-12-09,canvas-rendered,,no,third-party storage; not checked,.aether-6.0/shots/game-q1k3.png,,loaded-input-unverified
 q1k3,Q1K3,game,Dominic Szablewski,https://phoboslab.org/q1k3/,direct,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 underrun,Underrun,game,Dominic Szablewski,https://phoboslab.org/underrun/,direct,Desktop,hosted,direct-embed,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 underrun,Underrun,game,Dominic Szablewski,https://phoboslab.org/underrun/,direct,Desktop,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified

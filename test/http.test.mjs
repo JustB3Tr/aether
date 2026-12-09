@@ -127,6 +127,24 @@ test('Google OIDC start builds a PKCE request and a forged callback is rejected'
   assert.match(forged.headers.get('location'), /#auth\?error=/);
 });
 
+test('admin bootstrap happens once and is not repeated after demotion', async t => {
+  const app = await bootAether({ AETHER_DEPLOYMENT: 'hosted', AETHER_ADMIN_EMAIL: 'owner@example.test' });
+  t.after(() => app.close());
+  const call = client(app.base);
+  const registered = await call('/api/auth/register', { method: 'POST', body: { email: 'owner@example.test', password: PASSWORD } });
+  assert.equal(registered.status, 201);
+  assert.ok(registered.json.account.roles.includes('admin'));
+  assert.ok(!registered.json.account.roles.includes('superuser'));
+  const ownerId = registered.json.account.id;
+  await app.aether.accounts.updateRoles(ownerId, ['user']);
+  const csrf = registered.json.csrf;
+  await call('/api/auth/logout', { method: 'POST', headers: { 'x-aether-csrf': csrf } });
+  const login = await call('/api/auth/login', { method: 'POST', body: { email: 'owner@example.test', password: PASSWORD } });
+  assert.equal(login.status, 200);
+  assert.deepEqual(login.json.account.roles, ['user'], 'a demoted bootstrap admin is not promoted again on login');
+  assert.equal((await call('/api/admin/overview')).status, 403);
+});
+
 test('local HTTP: proxy stack is mounted and requires an account', async t => {
   const app = await bootAether({ AETHER_DEPLOYMENT: 'local' });
   t.after(() => app.close());

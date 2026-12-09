@@ -65,20 +65,15 @@ Observed on the local hosted instance (`127.0.0.1:15100`) and local proxy instan
 
 ### Catalog sampling in the local proxy (Playwright Chromium)
 
-`tools/game-check.mjs` launches each game through Ultraviolet, inspects the real frame document with Playwright's frame API, clicks the game, and presses ArrowLeft/ArrowRight/Space. It records a change only when the page state actually changed. Eight entries were sampled on 2026-12-09:
+`tools/game-check.mjs` launches each game through its authorized route, inspects the real frame document with Playwright's frame API, clicks the game, and presses ArrowLeft/ArrowRight/Space. It records a change only when the page state actually changed. **22 entries** were sampled on 2026-12-09:
 
-| Game | Method | Rendered | Input change observed |
-| --- | --- | --- | --- |
-| 2048 | proxy (UV) | canvas | **yes** |
-| Slope | proxy (UV) | DOM | **yes** |
-| Wordle | proxy (UV) | DOM | **yes** |
-| Tic Tac Toe | proxy (UV) | DOM | no |
-| 13 Steps to Escape | proxy (UV) | canvas | no |
-| A Dark Room | direct embed | DOM | no |
-| HexGL | direct embed | DOM | no |
-| Cookie Clicker | proxy (UV) | Cloudflare "Just a moment..." challenge | blocked (no CAPTCHA attempt) |
+| Outcome | Games |
+| --- | --- |
+| State changed after input | 2048, Slope, Wordle, Little Alchemy, Trimps, The Evolution of Trust |
+| Rendered, input not verified | Tic Tac Toe, 13 Steps to Escape, A Dark Room, HexGL, Minesweeper, Tetris, Solitaire, Crossy Road, Candy Box, Universal Paperclips, Space Huggers, Q1K3, Gridland |
+| Blocked | Cookie Clicker (Cloudflare challenge), Run 3 and Duck Life 4 (Coolmath error document) |
 
-This is not proof of a full playable session; it proves the page rendered and, for three titles, that input changed state. Every other entry stays `shipped-unverified`. The matrix has 1,346 rows.
+This is not proof of a full playable session; it proves the page rendered and, for six titles, that input changed state. Every other entry stays `shipped-unverified`. The matrix has 1,346 rows.
 
 Two harness-level bugs were found and fixed along the way: reading `contentDocument` from the parent cannot see cross-origin frames (Playwright's frame API is used instead), and the new shell CSP was initially attached to worker scripts, blocking `/baremux/worker.js` (CSP is now limited to HTML documents).
 

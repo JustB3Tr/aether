@@ -78,5 +78,145 @@
     "evidence_path": ".aether-6.0/shots/game-hexgl.png",
     "failure_reason": "",
     "disposition": "loaded-input-unverified"
+  },
+  "minesweeper|proxy|Desktop|local": {
+    "date": "2026-12-09",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-minesweeper.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "tetris|proxy|Desktop|local": {
+    "date": "2026-12-09",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-tetris.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "solitaire|proxy|Desktop|local": {
+    "date": "2026-12-09",
+    "load_outcome": "canvas-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-solitaire.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "run-3|proxy|Desktop|local": {
+    "date": "2026-12-09",
+    "load_outcome": "error-page",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "not tested",
+    "evidence_path": ".aether-6.0/shots/game-run-3.png",
+    "failure_reason": "Coolmath Games returned an error document through the proxy (page title \"Error\"); no game content rendered.",
+    "disposition": "blocked-by-error-page"
+  },
+  "duck-life-4|proxy|Desktop|local": {
+    "date": "2026-12-09",
+    "load_outcome": "error-page",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "not tested",
+    "evidence_path": ".aether-6.0/shots/game-duck-life-4.png",
+    "failure_reason": "Coolmath Games returned an error document through the proxy (page title \"Error\"); no game content rendered.",
+    "disposition": "blocked-by-error-page"
+  },
+  "crossy-road|proxy|Desktop|local": {
+    "date": "2026-12-09",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-crossy-road.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "little-alchemy|direct-embed|Desktop|local": {
+    "date": "2026-12-09",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "yes",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-little-alchemy.png",
+    "failure_reason": "",
+    "disposition": "observed-input-change"
+  },
+  "candy-box|direct-embed|Desktop|local": {
+    "date": "2026-12-09",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-candy-box.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "universal-paperclips|direct-embed|Desktop|local": {
+    "date": "2026-12-09",
+    "load_outcome": "canvas-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-universal-paperclips.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "space-huggers|direct-embed|Desktop|local": {
+    "date": "2026-12-09",
+    "load_outcome": "canvas-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-space-huggers.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "q1k3|direct-embed|Desktop|local": {
+    "date": "2026-12-09",
+    "load_outcome": "canvas-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-q1k3.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "trimps|direct-embed|Desktop|local": {
+    "date": "2026-12-09",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "yes",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-trimps.png",
+    "failure_reason": "",
+    "disposition": "observed-input-change"
+  },
+  "the-evolution-of-trust|direct-embed|Desktop|local": {
+    "date": "2026-12-09",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "yes",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-the-evolution-of-trust.png",
+    "failure_reason": "",
+    "disposition": "observed-input-change"
+  },
+  "gridland|direct-embed|Desktop|local": {
+    "date": "2026-12-09",
+    "load_outcome": "empty-document",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-gridland.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
   }
 }

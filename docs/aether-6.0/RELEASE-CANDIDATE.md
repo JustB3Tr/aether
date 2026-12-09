@@ -72,12 +72,13 @@ Additional: `6-auth-desktop.png`, `6-recovery-codes.png`, `6-player-desktop.png`
 ## 5. Game matrix
 
 `docs/aether-6.0/game-matrix.csv` has **1,346 rows** covering all 275 catalog entries across
-deployment mode, authorized method and supported platform. Every shipped entry is marked
-`shipped-unverified` except eight sampled entries: 2048, Slope and Wordle rendered and showed a
-state change after input; Tic Tac Toe, 13 Steps to Escape, A Dark Room and HexGL rendered with
-input not verified; Cookie Clicker hit a Cloudflare challenge and is marked blocked. 29 entries
-are quarantined with reasons (archived Originals and local tools). **No game is verified
-playable end-to-end.** This gate fails, though coverage is no longer zero.
+deployment mode, authorized method and supported platform. 22 entries were sampled: six showed
+a state change after input (2048, Slope, Wordle, Little Alchemy, Trimps, The Evolution of Trust),
+thirteen rendered without verified input, and three were blocked (Cookie Clicker by a Cloudflare
+challenge, Run 3 and Duck Life 4 by a Coolmath error document). The rest remain
+`shipped-unverified`. 29 entries are quarantined with reasons (archived Originals and local
+tools). **No game is verified playable end-to-end.** This gate fails, though coverage is no
+longer zero.
 
 ## 6. Tests
 
