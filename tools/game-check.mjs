@@ -85,6 +85,17 @@ try {
           observation.text_sample = info.text.slice(0, 160).replace(/\s+/g, ' ');
           observation.load_outcome = info.canvases ? 'canvas-rendered' : info.text.length ? 'dom-rendered' : 'empty-document';
 
+          const challenge = /just a moment|attention required|checking your browser|cloudflare/i.test(info.title);
+          const errorPage = /^(error|404|403|500|not found)$/i.test(info.title.trim());
+          if (challenge || errorPage) {
+            observation.load_outcome = challenge ? 'challenge-page' : 'error-page';
+            observation.disposition = challenge ? 'blocked-by-challenge' : 'blocked-by-error-page';
+            observation.failure_reason = challenge
+              ? 'Cloudflare or bot interstitial. Aether does not attempt to solve CAPTCHAs.'
+              : `Upstream returned an error document (title "${info.title}").`;
+            observation.input_verified = 'no';
+          } else {
+
           // Real input: focus the game, press keys, click a start control if present.
           await frame.locator('body').click({ position: { x: 12, y: 12 }, timeout: 4000 }).catch(() => {});
           const before = await snapshot(frame);
@@ -101,6 +112,7 @@ try {
           observation.input_verified = observation.input.text_changed || observation.input.controls_changed ? 'yes' : 'no';
           observation.time_to_playable_s = observation.input_verified === 'yes' ? Number(((Date.now() - launchedAt) / 1000).toFixed(1)) : null;
           observation.disposition = observation.input_verified === 'yes' ? 'observed-input-change' : 'loaded-input-unverified';
+          }
         }
       }
       await page.screenshot({ path: join(root, '.aether-6.0', 'shots', `game-${id}.png`) }).catch(() => {});
