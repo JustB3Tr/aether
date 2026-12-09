@@ -91,10 +91,10 @@ Reviewed in `SECURITY.md`. An independent reviewer audit found one critical conf
 admin bootstrap) and several medium issues (passkey reauth, OIDC linking, sync retry loop,
 legacy metadata, missing catalog ids, hosted viewer files, ineffective flags, missing CSP,
 async error paths, import races). All were fixed and the affected suites re-run. Remaining
-open/accepted items: dependency DoS advisories (proxy chain in local builds;
-`body-parser`/`qs` in hosted), email verification requiring SMTP, unverified third-party
-embeds, and same-origin proxy exposure in local mode. No external penetration test was
-performed.
+open/accepted items: local proxy-chain advisories (the hosted dependency audit is now clean:
+`npm audit --omit=optional` reports 0 vulnerabilities), email verification requiring SMTP,
+unverified third-party embeds, and same-origin proxy exposure in local mode. No external
+penetration test was performed.
 
 ## 8. Performance and load
 
@@ -140,7 +140,7 @@ availability, home-region constraint. Full plan in `DEPLOYMENT.md`.
 | Sync and legacy preservation proven with fixtures | **Pass** |
 | No hosted proxy/bypass endpoints | **Pass** (clean no-proxy install boots; routes 404) |
 | Keyboard/mobile/reduced-motion checks | **Pass** (automated in Chromium/Firefox/WebKit, including 320-390 px and 200% text; a real screen-reader session was not performed) |
-| No critical/high exploitable vulnerability | **Partial** (no critical; open dependency DoS advisories documented and mitigated) |
+| No critical/high exploitable vulnerability | **Partial** (no critical; hosted dependency audit is now clean, the local proxy chain still has 8 documented advisories) |
 | ARM64 validation and verified $0 plan | **Partial** (plan verified; arm64 images built and started under emulation, native hardware pending) |
 | Local hosted smoke, restart persistence, restore/rollback drill | **Partial** (hosted smoke on amd64+arm64 images and the restore drill pass; restart persistence exercised in dev; a real production-volume rollback drill was not run) |
 

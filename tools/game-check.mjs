@@ -21,8 +21,10 @@ const browser = await chromium.launch({ headless: true });
 const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
 const page = await context.newPage();
 const observations = {};
+const log = (...args) => { console.log(new Date().toISOString(), ...args); };
 
 try {
+  log('registering');
   await page.goto(`${base}/#auth?mode=register`);
   await page.fill('#registerEmail', `game-${Date.now()}@example.test`);
   await page.fill('#registerPassword', 'correct horse battery staple');
@@ -33,6 +35,7 @@ try {
   await page.waitForSelector('.hero-title');
 
   for (const id of gameList) {
+    log('game', id, 'starting');
     const observation = { id, date: new Date().toISOString().slice(0, 10), load_outcome: 'not-launched', evidence_path: '', disposition: 'unverified' };
     try {
       await page.goto(`${base}/#play/${encodeURIComponent(id)}`);
@@ -94,12 +97,14 @@ try {
       observation.failure_reason = error.message.split('\n')[0];
     }
     observations[id] = observation;
-    console.log(id, JSON.stringify({ load_outcome: observation.load_outcome, disposition: observation.disposition, input: observation.input, title: observation.frame?.title, reason: observation.failure_reason }));
+    log('game', id, 'done', JSON.stringify({ load_outcome: observation.load_outcome, disposition: observation.disposition, input: observation.input, title: observation.frame?.title, reason: observation.failure_reason }));
   }
 } finally {
+  log('closing');
   await browser.close();
   await started.close();
   rmSync(userdata, { recursive: true, force: true });
+  log('closed');
 }
 
 const path = join(root, 'docs', 'aether-6.0', 'matrix-observations.json');
@@ -119,3 +124,5 @@ for (const [id, observation] of Object.entries(observations)) {
 }
 writeFileSync(path, JSON.stringify(existing, null, 2) + '\n');
 console.log(`Observations saved to ${path}`);
+
+process.exit(0);

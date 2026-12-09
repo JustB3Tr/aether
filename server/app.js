@@ -82,7 +82,11 @@ export async function createAether(config, { createProxy } = {}) {
     res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=(), usb=()');
     res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
     res.setHeader('Cross-Origin-Resource-Policy', 'same-origin');
-    if (!req.path.startsWith('/api/') && req.path !== '/health') {
+    if (!req.path.startsWith('/api/') && req.path !== '/health' &&
+        req.method === 'GET' && req.accepts('html') && !req.path.includes('.')) {
+      // Only HTML documents get the shell CSP. Worker scripts (for example
+      // /baremux/worker.js) enforce their own response CSP and legitimately need eval,
+      // so attaching this policy to every asset would break the local browser.
       // The proxy viewer route replaces this with its own frame-ancestors policy.
       res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: http: data: blob:; font-src 'self'; connect-src 'self'; frame-src 'self' https: http: blob:; media-src 'self' https: http:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'");
     }
