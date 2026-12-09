@@ -32,13 +32,13 @@ for (const item of items) {
     continue;
   }
   const platforms = Array.isArray(item.devices) && item.devices.length ? item.devices : ['Desktop'];
-  const methods = [];
-  if (item.canEmbed) methods.push('direct-embed');
-  if (item.canProxy) methods.push('proxy');
-  if (item.directLink) methods.push('external-link');
   for (const mode of ['hosted', 'local']) {
+    // Methods are derived per deployment: proxy launches only exist in local mode.
+    const methods = [];
+    if (item.canEmbed) methods.push('direct-embed');
+    if (mode === 'local' && ['proxy', 'rammer'].includes(item.launch)) methods.push('proxy');
+    if (item.directLink) methods.push('external-link');
     for (const method of methods) {
-      if (mode === 'hosted' && method === 'proxy') continue;
       for (const platform of platforms) {
         const key = `${item.id}|${method}|${platform}|${mode}`;
         const observed = observations[key];

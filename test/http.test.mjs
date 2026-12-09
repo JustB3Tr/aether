@@ -106,6 +106,27 @@ test('admin flags gate new registration', async t => {
   assert.equal((await other('/api/auth/register', { method: 'POST', body: { email: 'second@example.test', password: PASSWORD } })).status, 201);
 });
 
+test('Google OIDC start builds a PKCE request and a forged callback is rejected', async t => {
+  const app = await bootAether({ AETHER_DEPLOYMENT: 'hosted', AETHER_GOOGLE_CLIENT_ID: 'test-client', AETHER_GOOGLE_CLIENT_SECRET: 'test-secret' });
+  t.after(() => app.close());
+  const call = client(app.base);
+  const response = await call('/api/auth/oidc/google/start');
+  assert.equal(response.status, 302);
+  const location = new URL(response.headers.get('location'));
+  assert.equal(location.origin, 'https://accounts.google.com');
+  assert.equal(location.searchParams.get('client_id'), 'test-client');
+  assert.equal(location.searchParams.get('code_challenge_method'), 'S256');
+  assert.ok(location.searchParams.get('code_challenge'));
+  assert.ok(location.searchParams.get('state'));
+  assert.ok(location.searchParams.get('nonce'));
+  assert.match(location.searchParams.get('redirect_uri'), /\/api\/auth\/oidc\/google\/callback$/);
+  const stateCookie = (response.headers.getSetCookie?.() || []).find(value => value.startsWith('aether_oidc_state='));
+  assert.ok(stateCookie, 'state is bound to this browser');
+  const forged = await call('/api/auth/oidc/google/callback?state=forged&code=attacker');
+  assert.equal(forged.status, 302);
+  assert.match(forged.headers.get('location'), /#auth\?error=/);
+});
+
 test('local HTTP: proxy stack is mounted and requires an account', async t => {
   const app = await bootAether({ AETHER_DEPLOYMENT: 'local' });
   t.after(() => app.close());

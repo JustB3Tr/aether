@@ -1,12 +1,42 @@
 {
   "2048|proxy|Desktop|local": {
     "date": "2026-12-09",
-    "load_outcome": "document-loaded-no-board",
+    "load_outcome": "empty-document",
     "time_to_playable_s": null,
     "input_verified": "no",
-    "save_behavior": "not tested",
-    "evidence_path": ".aether-6.0/shots/2048-before.png, .aether-6.0/shots/2048-after-wait.png",
-    "failure_reason": "Ultraviolet viewer reached the proxied document (status hidden) but no playable 2048 board was observed after ~30 seconds; inner document text was empty.",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/2048-before.png, .aether-6.0/shots/2048-after-wait.png, .aether-6.0/shots/game-2048.png",
+    "failure_reason": "Two runs (Brave manual, Playwright Chromium): the Ultraviolet viewer reached the proxied document and opened an upstream Wisp stream to play2048.co, but no playable board was observed after ~30 s and the inspected document had no text or canvas. An empty inspected document can be an intermediate frame, so this is not proof the game is broken - only that playability was not verified.",
+    "disposition": "unverified"
+  },
+  "tic-tac-toe|proxy|Desktop|local": {
+    "date": "2026-12-09",
+    "load_outcome": "empty-document",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-tic-tac-toe.png",
+    "failure_reason": "Viewer navigated and opened an upstream stream to playtictactoe.org, but the inspected document had no text or canvas after 30 s; may be an intermediate document. Playability not verified.",
+    "disposition": "unverified"
+  },
+  "13-steps-to-escape|proxy|Desktop|local": {
+    "date": "2026-12-09",
+    "load_outcome": "empty-document",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-13-steps-to-escape.png",
+    "failure_reason": "Viewer navigated and opened an upstream stream to play.js13kgames.com, but the inspected document had no text or canvas after 30 s; may be an intermediate document. Playability not verified.",
+    "disposition": "unverified"
+  },
+  "slope|proxy|Desktop|local": {
+    "date": "2026-12-09",
+    "load_outcome": "empty-document",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-slope.png",
+    "failure_reason": "Viewer navigated and opened an upstream stream to www.y8.com, but the inspected document had no text or canvas after 30 s; may be an intermediate document. Playability not verified.",
     "disposition": "unverified"
   }
 }

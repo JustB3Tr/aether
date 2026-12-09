@@ -7,7 +7,7 @@ All results below were produced in this repository. Screenshots are local eviden
 
 | Suite | Command | Result |
 | --- | --- | --- |
-| 6.0 tests | `npm test` (`node --test --test-force-exit test/*.test.mjs security/*.test.mjs`) | **31 tests, 31 pass, 0 fail** |
+| 6.0 tests | `npm test` (`node --test --test-force-exit test/*.test.mjs security/*.test.mjs`) | **32 tests, 32 pass, 0 fail** |
 | 5.x baseline (before archive) | `node --test public/arcade/tests/*.test.mjs public/tests/*.test.mjs` | 70 tests, 70 pass, 0 fail |
 | Updater (before archive) | `python tools/test-updater.py` | 30 tests, OK |
 | Syntax | `node --check server.js`, `node --check public/app.js` | pass |
@@ -18,7 +18,8 @@ change, legacy profile read without rewrite, per-key LWW conflicts, legacy impor
 idempotency and cross-account rejection, save limits, catalog quarantine/dedupe/overrides,
 hosted auth gate and CSRF, admin authorization, cross-account isolation, hosted fail-closed
 routes, config validation for hosted/local production modes, trusted-proxy origin and IP
-resolution, local proxy mounting, destination-guard rules, and the backup/restore drill.
+resolution, local proxy mounting, destination-guard rules, Google OIDC request wiring and
+forged-state rejection, and the backup/restore drill.
 
 ## 2. Real-browser journeys
 
@@ -61,6 +62,18 @@ Observed on the local hosted instance (`127.0.0.1:15100`) and local proxy instan
   storage-listener `TypeError` was found and fixed.
 - Representative catalog title `2048` through Ultraviolet: viewer reached the proxied
   document but no playable board appeared; recorded as unverified in the matrix.
+
+### Catalog sampling in the local proxy (Playwright Chromium)
+
+`tools/game-check.mjs` launched 2048, Tic Tac Toe, 13 Steps to Escape and Slope through
+Ultraviolet. Every launch reached its upstream host over Wisp, but none produced an inspectable
+playable document within 30 s. They are recorded as `unverified` in the matrix - not passes.
+The matrix now has 1,346 rows (one per entry x method x platform x mode).
+
+The harness also caught a real regression: the new shell CSP was attached to worker scripts,
+so `/baremux/worker.js` (which needs eval) was blocked and every proxy launch failed. The CSP
+is now limited to HTML documents and launches proceed. This is why the browser harness matters
+even when the unit tests are green.
 
 Screenshots: `6-auth-desktop`, `6-recovery-codes`, `6-home-desktop`, `6-games-desktop`,
 `6-player-desktop`, `6-browser-desktop`, `6-profile-desktop`, `6-settings-desktop`,

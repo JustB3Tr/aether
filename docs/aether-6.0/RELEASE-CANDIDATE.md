@@ -67,11 +67,12 @@ Additional: `6-auth-desktop.png`, `6-recovery-codes.png`, `6-player-desktop.png`
 
 ## 5. Game matrix
 
-`docs/aether-6.0/game-matrix.csv` has **964 rows** covering all 275 catalog entries across
+`docs/aether-6.0/game-matrix.csv` has **1,346 rows** covering all 275 catalog entries across
 deployment mode, authorized method and supported platform. Every shipped entry is marked
-`shipped-unverified` except one observed row (`2048` via Ultraviolet: document loaded, no
-playable board, unverified). 58 entries are quarantined with reasons (archived Originals,
-duplicates, invalid URLs). **No game is claimed playable end-to-end.** This gate fails.
+`shipped-unverified` except four sampled proxy launches (2048, Tic Tac Toe, 13 Steps to Escape,
+Slope), each recorded as `unverified` with an empty inspectable document - not as passes.
+29 entries are quarantined with reasons (archived Originals and local tools). **No game is
+claimed playable end-to-end.** This gate fails.
 
 ## 6. Tests
 
@@ -81,7 +82,7 @@ node tools/catalog-matrix.mjs
 node tools/load-test.mjs http://127.0.0.1:15100 20 12
 ```
 
-31/31 tests pass (`node --test` across `test/` and `security/`); the 5.x baseline was 70/70 JS
+32/32 tests pass (`node --test` across `test/` and `security/`); the 5.x baseline was 70/70 JS
 and 30/30 updater before archiving. Details in `QA.md`.
 
 ## 7. Security
