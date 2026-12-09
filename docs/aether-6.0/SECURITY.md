@@ -1,0 +1,66 @@
+# Aether 6.0 security review
+
+Scope: the 6.0 source in this repository, reviewed while implementing it. This is an
+engineering review with tests, not an external penetration test.
+
+## 1. Assets and trust boundaries
+
+| Asset | Where | Boundary |
+| --- | --- | --- |
+| Account credentials, sessions, passkeys | `userdata/accounts`, `userdata/system/sessions.json` | Only the auth API touches them; cookies are HttpOnly |
+| Profile saves | `userdata/<uuid>.json` | Every route checks the session account owns the profile |
+| Admin controls | `/api/admin/*`, `#admin` | Role checked server-side on every request; UI hiding is not the control |
+| Local browser proxy | `server/proxy.js`, only in local deployment | Account session required; destination guard; never mounted hosted |
+| Third-party game content | iframes from remote origins | Sandboxed, isolated origin, no Aether cookies expected (credentialless where supported) |
+
+## 2. Threat model and controls
+
+| Threat | Control | Evidence |
+| --- | --- | --- |
+| Credential theft from DB | Memory-hard scrypt (N=65536, r=8, p=1), per-user salt, constant-time compare; no plaintext passwords or tokens stored | `test/accounts.test.mjs` |
+| Session hijack/replay | 256-bit random token, only SHA-256 stored, HttpOnly SameSite=Lax cookie (`__Host-` on HTTPS), rotation on login/password change, revocation and session epoch | `test/accounts.test.mjs`, `test/http.test.mjs` |
+| CSRF | Per-session token required in `x-aether-csrf` for every authenticated mutation, plus Origin and Sec-Fetch-Site checks and `x-aether-request` for all mutations | `test/http.test.mjs` (missing and wrong token both 403) |
+| Account takeover via email linking | OIDC auto-links only when no account has that email; otherwise the user must sign in and link from Settings. Recovery codes are single use. No password recovery email without a verified token. | `server/auth.js` |
+| Privilege escalation | Roles are server-side; ordinary users get 403 on every admin route; an admin cannot remove their own admin role | `test/http.test.mjs` |
+| Cross-account data access | Profile is always `req.auth.account.profileId`; there is no client-supplied profile id on 6.0 routes | `test/http.test.mjs` (Alice/Bob isolation) |
+| XSS in the shell | No `innerHTML` with untrusted values without `esc()`; CSP `script-src 'self'`, `object-src 'none'`, `base-uri 'none'`, no inline scripts | `server/app.js`, `public/app.js` |
+| Malicious game embed | iframe `sandbox` without top-navigation or same-origin escape to Aether, `credentialless` for direct embeds, `postMessage` accepted only from the exact viewer window/origin/launch id | `public/app.js` message handler |
+| SSRF via artwork | Only catalog URLs accepted; DNS resolved once and pinned; only public unicast addresses; bounded size, redirects and timeout; MIME/signature check | `server/artwork.js` |
+| Proxy abuse | Destination guard blocks private/loopback/external-proxy chaining; port 80/443 only; per-IP request, connection and byte budgets; account session required; hosted build has no proxy | `server/proxy.js`, `security/public-guard.js`, `test/http.test.mjs` |
+| Open redirect | OAuth callback is fixed; no user-supplied redirect target | `server/auth.js` |
+| Passkey phishing | Exact `expectedOrigin` and RP ID from the configured origin; user verification required; counter checked | `server/auth.js` |
+| OAuth forgery | PKCE S256, state, nonce, ID token signature via Google JWKS, issuer and audience checks | `server/auth.js` |
+| DoS | Body limit 9 MiB, per-IP token buckets on API/auth/report/proxy paths, bounded queues and caches, timeouts | `server/*.js` |
+| Supply chain | Exact dependency versions, lockfile, no secrets in the bundle; optional proxy deps omitted from hosted installs | `package.json`, `package-lock.json` |
+
+## 3. Findings
+
+Severity reflects exploitability in the 6.0 configuration.
+
+| # | Severity | Finding | Status |
+| --- | --- | --- | --- |
+| S1 | High (5.5.2) | No account authentication; profile UUID was a bearer capability | **Fixed** in 6.0 (accounts + server-side authorization) |
+| S2 | High | Dependency advisories in the proxy chain (`ws` pong DoS, `ip` SSRF classification, Hammerhead/RH chain) | **Open** - local deployment only; mitigated by bounded buffers, rate limits and account gating. `ws` fix available via `npm audit fix`; upgrade requires proxy regression tests. |
+| S3 | High | `body-parser` DoS via trailing bytes after a compressed body (Express 4) | **Open** - mitigated by the 9 MiB body limit and per-IP rate limits. No patched Express 4 release applied yet. |
+| S4 | Moderate | `qs` array `toString` DoS (Express query parser) | **Open** - mitigated by request rate limits; no data compromise. |
+| S5 | Moderate | Email verification needs SMTP; without it accounts are not email-verified | **Open / documented** - recovery codes provide safe password recovery. A hosted launch that requires verified email must configure SMTP (OCI Email Delivery has a free monthly allowance). |
+| S6 | Moderate | Third-party game embeds are unverified; a site can refuse framing or behave maliciously | **Open / by design** - sandbox, credentialless frames, external fallback, no Aether saves exposed to them. Not claimed playable until tested. |
+| S7 | Moderate (local only) | When the proxy shares the app origin, proxied content is same-origin with the API. It cannot read the HttpOnly session cookie or the CSRF token from the cookie, but it could read same-origin GET responses. | **Open / documented** - set `AETHER_PROXY_ORIGIN` to a separate origin for untrusted browsing; hosted mode has no proxy at all. |
+| S8 | Low | In-memory rate limits and sessions reset on restart | **Accepted** - single-instance design; sessions are persisted, rate buckets are not. |
+| S9 | Low | Legacy local artwork had unrecorded provenance | **Mitigated** - legacy logos are not served in 6.0; monogram covers are generated instead, files preserved in the archive. |
+
+## 4. Verification performed
+
+- `npm audit --omit=dev`: 11 advisories (5 high, 6 moderate, 0 critical), mostly proxy chain.
+- Hosted install (`--omit=optional`): 2 advisories (body-parser high, qs moderate).
+- Automated tests cover auth, CSRF, admin authorization, cross-account isolation, hosted
+  fail-closed routes and backup checksum/tamper refusal.
+- Browser check: hosted shell has no console errors; local proxy loaded example.com through
+  Ultraviolet, Scramjet and Rammerhead.
+
+## 5. Launch blockers
+
+1. Address S2/S3 or formally accept them with the mitigations above.
+2. Configure SMTP if verified email is required (S5).
+3. ARM64 image build/start validation is still pending.
+4. A real independent review must confirm this table before launch.

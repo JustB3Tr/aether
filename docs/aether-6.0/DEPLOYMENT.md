@@ -1,0 +1,167 @@
+# Aether 6.0 deployment readiness (no provisioning performed)
+
+Status: **planning and local validation only**. Nothing was provisioned, purchased, deployed,
+or changed in DNS. This document is part of the release-candidate packet and requires owner
+approval before any infrastructure action.
+
+## 1. Deployment modes
+
+| Mode | `AETHER_DEPLOYMENT` | Browser | Proxy engines | Intended use |
+| --- | --- | --- | --- | --- |
+| Hosted | `hosted` | Direct-link launcher only | Not mounted | Public instance |
+| Local | `local` | Full local proxy browser | Ultraviolet, Scramjet, Rammerhead, Bare, Wisp | Owner's machine only |
+
+The hosted artifact does not import or mount the proxy stack. Verified in `test/http.test.mjs`:
+`/proxy-viewer`, `/aether-proxy-config.js`, `/uv/sw.js`, `/bare/`, `/wisp/`, `/rammerhead.js`,
+`/scramjet-sw.js`, `/arcade/index.html` and `/tools/index.html` all return 404 in hosted mode.
+
+## 2. Oracle Always Free facts (verified 2026-12-08)
+
+Sources, fetched at planning time:
+
+- https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier.htm (fetched 2026-12-08)
+- https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm (fetched 2026-12-08)
+- https://www.oracle.com/cloud/free/ returned HTTP 403 to the automated fetch on 2026-12-08;
+  no marketing-page claim is used here.
+
+Verified limits:
+
+- **Compute:** Always Free tenancies receive 1,500 OCPU hours and 9,000 GB hours per month of
+  `VM.Standard.A1.Flex` (Ampere ARM), equivalent to **2 OCPUs and 12 GB memory** running
+  continuously. Alternatively up to **two `VM.Standard.E2.1.Micro`** AMD instances
+  (1/8 OCPU, 1 GB each).
+- **Block storage:** 200 GB total boot + block volume, and five volume backups, in the home region.
+- **Object storage:** 20 GB combined tiers and 50,000 API requests/month on an Always Free account.
+- **Networking:** 2 VCNs for a free tenancy, one flexible 10 Mbps load balancer, one network load
+  balancer, 10 TB/month outbound data transfer.
+- **Email:** OCI Email Delivery includes 3,000 free emails/month; Notifications includes 1,000
+  email notifications/month.
+- **Certificates:** five CAs and 150 certificates included.
+- **Idle reclamation (A1):** Oracle may reclaim an Always Free instance if, over 7 days, p95 CPU
+  is below 20%, network is below 20%, and memory is below 20%.
+- **Regional constraint:** Always Free resources exist only in the tenancy's home region, and A1
+  capacity can be temporarily unavailable ("out of host capacity").
+
+## 3. Itemized $0 resource plan
+
+| Need | Resource | Cost | Notes |
+| --- | --- | --- | --- |
+| Compute | A1.Flex, 2 OCPU / 12 GB | $0 | Fits 1,500 OCPU-h and 9,000 GB-h/month with tiny headroom; 1 OCPU / 6 GB leaves more headroom |
+| OS disk | 50 GB boot volume | $0 | Part of the 200 GB allowance |
+| Data | 32 GB block volume | $0 | Part of the 200 GB allowance; leaves room for boot + backups |
+| Snapshots | up to 3 of 5 volume backups | $0 | Rotate; never exceed five |
+| Off-instance backup | Object Storage, ≤20 GB | $0 | Optional second copy |
+| DNS | Existing domain / free DNS plan | $0 | **No DNS edits made** |
+| TLS | Let's Encrypt via Caddy ACME | $0 | Automatic renewal |
+| Email | Recovery codes (built in) or OCI Email Delivery | $0 | SMTP is optional |
+| Monitoring | `/health`, admin health panel, OCI Monitoring | $0 | No paid APM |
+| Load balancer | Not needed for one instance | $0 | Caddy on the instance |
+
+Total planned infrastructure cost: **$0**, using no trial credits and no upgrade.
+
+## 4. Risks and contingencies
+
+1. **Idle reclamation.** A quiet Aether instance may meet Oracle's idle definition (especially
+   memory below 20% on a 12 GB shape). Do not fake load to avoid it. Keep tested backups and be
+   ready to redeploy from the saved image and userdata. This is a policy risk, not a cost risk.
+2. **Capacity.** If A1 is unavailable, retry later or use an AMD micro for a hosted-only instance
+   with tightly bounded memory. Do not upgrade the account.
+3. **Home region.** All resources must live in the home region; moving regions would require a
+   new account decision.
+4. **No trial credits.** The plan never depends on the $300/30-day trial.
+
+## 5. ARM64 readiness
+
+Evidence gathered locally:
+
+- The official `node:22-alpine` image is published for `linux/amd64` and `linux/arm64`.
+- Aether's own runtime has no native addons: passwords use Node's built-in `scrypt`; Express,
+  `ws`, `jose`, `nodemailer` and `@simplewebauthn/*` are JavaScript.
+- One transitive dependency of the local proxy stack, `bufferutil@4.1.0` (a `ws` performance
+  helper), ships prebuilds for darwin-arm64/x64, linux-x64 and win32 but **not linux-arm64**.
+  The Dockerfile installs `python3 make g++` only during `npm ci` and removes them afterwards.
+- The hosted artifact omits proxy packages entirely (`npm ci --omit=optional`). Verified in a
+  clean directory: 0 `@mercuryworkshop` packages, no `ws`, and the hosted server boots and
+  serves `/health` and `/api/games` while `/proxy-viewer` and `/uv/sw.js` return 404.
+- Wasm assets (Scramjet) are architecture-independent.
+
+**Unverified:** no ARM64 image was built or started in this session because the Docker daemon was
+not running on the Windows host. ARM64 must be built and smoke-tested before deployment:
+
+```sh
+docker buildx build --platform linux/arm64 -t aether:6.0.0-arm64 .
+docker run --rm --platform linux/arm64 -p 127.0.0.1:15101:3000 -e NODE_ENV=development -e AETHER_DEPLOYMENT=hosted aether:6.0.0-arm64
+```
+
+`ARM64 VALIDATION: PENDING` remains an acceptance gate.
+
+## 6. Build and run
+
+Hosted (public artifact):
+
+```powershell
+docker build --build-arg AETHER_VERSION=6.0.0 -t aether:6.0.0 .
+docker run -d --name aether -e NODE_ENV=production -e AETHER_DEPLOYMENT=hosted `
+  -e AETHER_APP_ORIGIN=https://aether.example.com -e AETHER_ADMIN_EMAIL=owner@example.com `
+  -p 127.0.0.1:3000:3000 -v aether-data:/app/userdata aether:6.0.0
+```
+
+Local (owner's machine, full browser):
+
+```powershell
+$env:AETHER_DEPLOYMENT='local'; $env:PORT='15000'; $env:USERS_DIR='.aether-6.0\local-userdata'; npm start
+```
+
+## 7. Ingress, TLS and DNS (plan only)
+
+- Public ingress: 80/443 to Caddy, forwarded to Aether on loopback `127.0.0.1:3000`.
+- Restrict SSH (22) to the owner's IP; never expose 3000 directly.
+- Caddy obtains a free ACME certificate. DNS A/AAAA records for the app hostname must point at
+  the instance before Caddy can validate. **No DNS change is authorized yet.**
+- HSTS is sent only in production over HTTPS after validation.
+- OAuth redirect URI: `https://<app-origin>/api/auth/oidc/google/callback`.
+- Passkeys rely on the exact RP ID/domain; changing domains invalidates passkeys.
+
+## 8. Secrets and least privilege
+
+- Secrets come from a private env file (`deploy/aether.env.example` has placeholders, no real
+  secrets). Never commit them.
+- The container runs as the unprivileged `node` user with dropped capabilities and
+  `no-new-privileges` (see `deploy/docker-compose.yml`).
+- The application needs no cloud credentials and no Docker socket.
+- Bootstrap admin by setting `AETHER_ADMIN_EMAIL` before creating that account; there are no
+  default credentials.
+
+## 9. Persistence
+
+`/app/userdata` is the only durable path: legacy-compatible profiles (`<uuid>.json`), account
+records (`accounts/`), sessions, audit log, catalog overrides, flags, reports, analytics and
+backups (`system/`, `backups/`). Mount it explicitly. Container replacement must keep it.
+
+## 10. Backup, restore, rollback
+
+- In-admin snapshots: `POST /api/admin/backup/create` writes `userdata/backups/<timestamp>/` with
+  a SHA-256 manifest (profiles, system documents and account records).
+- Restore is deliberately offline: stop Aether, then
+  `node tools/restore-backup.mjs <backup-name> --confirm [--target <userdata-dir>]`.
+  It verifies the manifest before copying and refuses a tampered snapshot.
+- **Drill evidence (synthetic data, this session):** backup created through the admin API,
+  restored to a fresh directory, profile content verified, then a file was tampered with and the
+  restore aborted with `Checksum mismatch` leaving the target unchanged. Measured drill RTO for
+  the small fixture: under one second. Production RTO is minutes for a small userdata volume;
+  RPO depends on snapshot frequency (propose hourly local snapshot + daily off-instance copy).
+- Rollback: keep the previous image tag and a userdata snapshot taken while stopped. Restore the
+  snapshot, run the previous image, check `/health` before serving.
+- No arbitrary shell commands or untrusted production restores are exposed over HTTP.
+
+## 11. Approval checklist (each requires explicit owner approval)
+
+- [ ] Provision the Oracle instance and volumes
+- [ ] Point production DNS at the instance
+- [ ] Open ingress ports / configure the tunnel
+- [ ] Create the production admin account and configure secrets
+- [ ] Copy any real user data
+- [ ] Publish the image or release
+- [ ] Go live
+
+Until then the deliverable is a local release candidate only.

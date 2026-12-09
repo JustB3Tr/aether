@@ -1,0 +1,34 @@
+# Aether 6.0 implementation log
+
+Append-only record. Each entry: date, phase, what changed, evidence, next step.
+
+## 2026-12-08 - Phase 0 baseline
+
+- Confirmed clean tree at `d13efe8` on `main`, version 5.5.2; created `aether-6.0`.
+- Read the Gigaprompt (`C:\Users\brady\Downloads\AETHER_GIGAPROMPT.md`).
+- Validated Unslop: local adaptation, upstream CC BY 4.0, pinned `8091f22`.
+- `npm ci` succeeded; baseline JS suite 70/70 pass; updater suite 30/30 pass.
+- Captured 16 baseline screenshots (8 routes x desktop/mobile) into `.aether-6.0/shots/baseline/`.
+- Docker daemon unavailable in this session; ARM64 image build is a documented blocker, not a
+  claimed success.
+- Wrote `BASELINE.md`, `TASKS.md`, `PLAN.md`.
+- Next: Phase 1 archiving and foundation.
+
+## 2026-12-08 - Session checkpoint (owner shutdown)
+
+Completed this session:
+- 6.0 foundation: server/config.js, store.js, accounts.js (scrypt, sessions, recovery codes, passkeys, OIDC helpers), profile.js (legacy-compatible schema 3, LWW sync, import), catalog.js (quarantine/provenance/overrides), audit.js, analytics.js, reports.js, flags.js, admin.js, auth.js, proxy.js (local-only), static.js, artwork.js, app.js, new server.js entry.
+- 6.0 frontend: public/index.html, app.js, theme-init.js, styles/tokens.css, app.css, motion.css (Home, Games, Player, Browser, Profile, Settings, Auth, Admin).
+- 5.x Originals, Focus shell, tools, legacy logos archived to archive/5.x/.
+- Proxy dependencies moved to optionalDependencies; hosted install verified to boot with 0 proxy packages and proxy routes returning 404.
+- Tests: test/accounts, profile, catalog, http, backup (+helpers); npm test = 15 tests passing (last full run), node:test with --test-force-exit.
+- Real-browser evidence: hosted auth/admin/favorites/themes with no console errors; local proxy loaded example.com via UV, Scramjet and Rammerhead (Rammerhead listener TypeError fixed by routing /rammerhead.js to the patched client).
+- Docs: BASELINE.md, PLAN.md, TASKS.md, MIGRATION.md, SECURITY.md, DEPLOYMENT.md (Oracle limits verified 2026-12-08, $0 plan, ARM64 analysis), game-matrix.csv (964 rows).
+- deploy/: docker-compose.yml, Caddyfile, aether.env.example. Dockerfile 6.0 multi-mode. tools/: catalog-matrix.mjs, load-test.mjs, restore-backup.mjs.
+
+Still pending (resume here):
+- Independent subagent review of diff/security/UX/data/tests; fix findings.
+- ARM64 image build/start validation (Docker daemon was unavailable).
+- Full catalog playability matrix (rows generated, all unverified; only representative engine loads observed).
+- QA.md, RELEASE-CANDIDATE.md final packet.
+- Optional: address body-parser/qs/ws advisories; passkey end-to-end browser test; OIDC live test.

@@ -1,0 +1,314 @@
+import express from 'express';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { isIP } from 'node:net';
+import { ROOT, VERSION } from './config.js';
+import { createAccounts } from './accounts.js';
+import { createProfileService } from './profile.js';
+import { createCatalog } from './catalog.js';
+import { createAuth } from './auth.js';
+import { createAdminService } from './admin.js';
+import { createReportService } from './reports.js';
+import { createAnalytics } from './analytics.js';
+import { createAuditLog } from './audit.js';
+import { createFlags } from './flags.js';
+import { createArtworkService } from './artwork.js';
+import { staticFiles } from './static.js';
+import { TokenBuckets } from '../security/public-guard.js';
+import { verifyAccessAssertion } from '../security/cloudflare-access.js';
+
+const normalizeIP = value => String(value || '').replace(/^::ffff:/, '');
+
+export async function createAether(config, { createProxy } = {}) {
+  const gamesData = JSON.parse(readFileSync(join(ROOT, 'data', 'games.json'), 'utf8'));
+  const audit = createAuditLog({ usersDir: config.usersDir });
+  const accounts = createAccounts({ usersDir: config.usersDir, sessionDays: config.sessionDays, audit: audit.record });
+  await accounts.initialize();
+  const profiles = createProfileService({ usersDir: config.usersDir });
+  await profiles.initialize();
+  const catalog = createCatalog({ gamesData, usersDir: config.usersDir, deployment: config.deployment });
+  await catalog.initialize();
+  const analytics = createAnalytics({ usersDir: config.usersDir });
+  await analytics.initialize();
+  const reports = createReportService({ usersDir: config.usersDir });
+  await reports.initialize();
+  const flags = createFlags({ usersDir: config.usersDir });
+  await flags.initialize();
+  const auth = createAuth({ config, accounts, profiles, audit: audit.record, analytics });
+  const admin = createAdminService({
+    config, accounts, profiles, catalog, reports, analytics, audit, flags,
+    requireAdmin: auth.requireAdmin, requireCsrf: auth.requireCsrf, requireReauth: auth.requireReauth,
+  });
+  const artwork = createArtworkService({
+    allowedURLs: new Set(catalog.allItems().flatMap(item => {
+      if (typeof item.logo !== 'string' || !/^https?:\/\//i.test(item.logo)) return [];
+      try { const url = new URL(item.logo); if (url.username || url.password) return []; url.hash = ''; return [url.href]; } catch { return []; }
+    })),
+  });
+
+  const trustedProxyIPs = new Set(['127.0.0.1', '::1', ...config.trustedProxyIPs].map(normalizeIP));
+  for (const address of trustedProxyIPs) if (!isIP(address)) throw new Error('AETHER_TRUSTED_PROXY_IPS must contain exact IP addresses');
+  const trustedPeer = req => trustedProxyIPs.has(normalizeIP(req.socket.remoteAddress));
+  const clientIP = req => trustedPeer(req) && isIP(String(req.headers['cf-connecting-ip'] || ''))
+    ? normalizeIP(req.headers['cf-connecting-ip']) : normalizeIP(req.socket.remoteAddress) || 'unknown';
+  const requestOrigin = req => {
+    const host = req.headers.host;
+    if (!host || /[\s\\/?#]/.test(host)) throw new Error('Invalid request host');
+    const forwardedProto = String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim().toLowerCase();
+    const protocol = (trustedPeer(req) && forwardedProto === 'https') || req.socket.encrypted ? 'https:' : 'http:';
+    return new URL(`${protocol}//${host}`);
+  };
+  const localHealthRequest = req => {
+    const address = req.socket.remoteAddress || '';
+    return ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(address) &&
+      ['localhost', '127.0.0.1', '[::1]'].includes(String(req.headers.host || '').split(':')[0].replace(/^\[|\]$/g, '').toLowerCase());
+  };
+
+  const app = express();
+  app.disable('x-powered-by');
+  const apiLimits = new TokenBuckets({ capacity: 300, perSecond: 20 });
+  const writeLimits = new TokenBuckets({ capacity: 60, perSecond: 2 });
+  const reportLimits = new TokenBuckets({ capacity: 6, perSecond: 6 / 3600 });
+
+  let proxy = null;
+  if (createProxy && !config.hosted) {
+    proxy = createProxy({ config, accounts, version: VERSION, security: { clientIP, trustedPeer, requestOrigin } });
+  }
+
+  app.use((req, res, next) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Referrer-Policy', 'same-origin');
+    res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=(), usb=()');
+    res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
+    res.setHeader('Cross-Origin-Resource-Policy', 'same-origin');
+    if (config.production && (req.socket.encrypted || String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim() === 'https')) {
+      res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+    }
+    next();
+  });
+
+  // Origin enforcement. In hosted mode only the application origin is valid.
+  app.use((req, res, next) => {
+    if (localHealthRequest(req)) return next();
+    let origin;
+    try { origin = requestOrigin(req).origin; } catch { return res.status(400).send('Invalid request host'); }
+    if (config.appOrigin && origin !== config.appOrigin && !proxy) return res.status(421).send('Unknown Aether origin');
+    if (proxy && config.proxyOrigin) {
+      const pathname = req.path;
+      const isProxy = proxy.owns(pathname) || proxy.bareShouldRoute(req) || proxy.rammerheadShouldRoute(req);
+      if (isProxy && origin !== config.proxyOrigin) return res.status(421).send('Unknown Aether proxy origin');
+      if (!isProxy && origin !== config.appOrigin) return res.status(421).send('Unknown Aether origin');
+    }
+    next();
+  });
+
+  if (config.accessMode === 'access') {
+    app.use(async (req, res, next) => {
+      if (localHealthRequest(req)) return next();
+      const assertion = req.headers['cf-access-jwt-assertion'];
+      const audience = config.proxyOrigin && new URL(requestOrigin(req).origin).origin === config.proxyOrigin ? config.proxyAccessAudience : config.appAccessAudience;
+      if (!await verifyAccessAssertion(assertion, { teamDomain: config.accessTeamDomain, audience })) {
+        res.statusCode = 401;
+        res.setHeader('Cache-Control', 'no-store');
+        return res.end('Cloudflare Access authorization required');
+      }
+      next();
+    });
+  }
+
+  app.use(auth.attachSession);
+
+  // Maintenance mode blocks everyone except administrators and the endpoints needed
+  // to sign in and read health.
+  app.use((req, res, next) => {
+    if (!flags.get().maintenance) return next();
+    if (req.auth?.account?.roles?.includes('admin')) return next();
+    if (req.path === '/health' || req.path.startsWith('/api/auth/') || req.path.startsWith('/api/admin/')) return next();
+    if (req.path.startsWith('/styles/') || req.path.startsWith('/assets/') || req.path.startsWith('/fonts/')) return next();
+    if (req.path.startsWith('/api/')) return res.status(503).json({ error: 'Aether is in maintenance mode', maintenance: true });
+    if (req.method === 'GET' && !req.path.startsWith('/api/')) {
+      res.status(503).type('html').send('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Aether maintenance</title><style>html{color-scheme:dark}body{background:#0b0b0c;color:#e8e8ea;font:16px/1.6 system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;margin:0}main{max-width:34rem;padding:2rem}h1{font-weight:500;letter-spacing:-.02em}p{color:#9a9aa0}</style><main><h1>Aether is undergoing maintenance</h1><p>The library and player will return shortly. Administrators can sign in to manage the instance.</p><p><a href="/#auth" style="color:inherit">Sign in</a></p></main></html>');
+      return;
+    }
+    next();
+  });
+
+  app.get('/health', async (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    const local = localHealthRequest(req);
+    const body = { ok: true, version: VERSION, deployment: config.deployment, uptime: Math.round(process.uptime()) };
+    if (local) {
+      const storage = await profiles.storageStats().catch(() => null);
+      body.accounts = await accounts.countAccounts().catch(() => null);
+      body.profiles = storage?.profiles ?? null;
+      body.maintenance = flags.get().maintenance;
+    }
+    res.json(body);
+  });
+
+  app.get('/aether-config.js', (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    const payload = {
+      version: VERSION,
+      deployment: config.deployment,
+      hosted: config.hosted,
+      proxyEnabled: Boolean(proxy),
+      googleEnabled: Boolean(config.googleClientId && config.googleClientSecret),
+      emailDelivery: Boolean(config.smtpUrl),
+      maintenance: flags.get().maintenance,
+      browserEnabled: flags.get().browser,
+      registrationsEnabled: flags.get().registrations,
+    };
+    res.type('application/javascript').send(`window.AETHER_CONFIG=${JSON.stringify(payload)};`);
+  });
+
+  // ---- API gate ----
+  app.use('/api', (req, res, next) => {
+    res.setHeader('Cache-Control', 'no-store');
+    if (!auth.sameOrigin(req)) return res.status(403).json({ error: 'API requests must come from this Aether origin' });
+    if (req.headers['sec-fetch-site'] === 'cross-site') return res.status(403).json({ error: 'Cross-site API requests are blocked' });
+    const ip = clientIP(req);
+    if (!apiLimits.take(ip)) return res.status(429).json({ error: 'Request limit reached. Try again shortly' });
+    if (!['GET', 'HEAD', 'OPTIONS'].includes(req.method)) {
+      if (req.headers['x-aether-request'] !== '1') return res.status(403).json({ error: 'Aether request header is required' });
+      if (!writeLimits.take(ip)) return res.status(429).json({ error: 'Write limit reached. Try again shortly' });
+    }
+    if (req.method === 'OPTIONS') { res.setHeader('Allow', 'GET,HEAD,POST,PATCH,DELETE,OPTIONS'); return res.sendStatus(204); }
+    next();
+  }, express.json({ limit: '9mb' }));
+
+  app.use('/api/auth', auth.router);
+  app.use('/api/admin', admin.router);
+
+  app.get('/api/games', (req, res) => {
+    const kind = req.query.kind === 'app' ? 'app' : req.query.kind === 'game' ? 'game' : undefined;
+    res.setHeader('Cache-Control', 'public, max-age=60, stale-while-revalidate=600');
+    res.json({ version: VERSION, deployment: config.deployment, summary: catalog.summary(), games: catalog.publicItems({ kind }) });
+  });
+
+  app.get('/api/games/:id', (req, res) => {
+    const item = catalog.get(req.params.id);
+    if (!item || item.availability === 'quarantined') return res.status(404).json({ error: 'Game not found' });
+    res.json({ game: item });
+  });
+
+  app.get('/api/artwork', (req, res, next) => artwork.handle(req, res).catch(next));
+
+  // ---- Profile and sync ----
+  app.get('/api/profile', auth.requireAuth, async (req, res, next) => {
+    try {
+      const profile = await profiles.ensureProfile(req.auth.account);
+      res.json({ profile: { ...profile, saves: profile.saves }, account: accounts.publicAccount(req.auth.account) });
+    } catch (error) { next(error); }
+  });
+
+  app.post('/api/profile/sync', auth.requireAuth, auth.requireCsrf, async (req, res, next) => {
+    try {
+      const { changes, clientId } = req.body || {};
+      const result = await profiles.applyChanges(req.auth.account.profileId, changes, clientId);
+      res.json({
+        ok: true,
+        applied: result.applied,
+        rejected: result.rejected,
+        saves: result.profile.saves,
+        saveMeta: result.profile.saveMeta,
+        updated: result.profile.updated,
+        conflictRule: 'newest per-key updatedAt wins; equal timestamps keep the server value',
+      });
+    } catch (error) { next(error); }
+  });
+
+  app.post('/api/profile/import', auth.requireAuth, auth.requireCsrf, async (req, res, next) => {
+    try {
+      const summary = await profiles.claimLegacy(req.auth.account, req.body?.recoveryKey, { dryRun: Boolean(req.body?.dryRun) });
+      if (!req.body?.dryRun) audit.record({ action: 'profile.legacy_imported', actor: req.auth.account.id, target: req.auth.account.profileId, detail: { imported: summary.imported, skipped: summary.skipped } });
+      res.json(summary);
+    } catch (error) { next(error); }
+  });
+
+  app.get('/api/profile/export', auth.requireAuth, async (req, res, next) => {
+    try {
+      const profile = await profiles.ensureProfile(req.auth.account);
+      res.setHeader('Content-Disposition', `attachment; filename="aether-profile-${profile.uuid}.json"`);
+      res.setHeader('Cache-Control', 'no-store');
+      res.json({ exportedAt: new Date().toISOString(), schemaVersion: profile.schemaVersion || 3, profile });
+    } catch (error) { next(error); }
+  });
+
+  app.delete('/api/profile', auth.requireAuth, auth.requireCsrf, auth.requireReauth, async (req, res, next) => {
+    try {
+      if (req.body?.confirm !== 'CLEAR') throw Object.assign(new Error('Type CLEAR to confirm'), { status: 400, expose: true });
+      await profiles.clearProfile(req.auth.account.profileId);
+      audit.record({ action: 'profile.cleared', actor: req.auth.account.id, target: req.auth.account.profileId });
+      res.json({ ok: true });
+    } catch (error) { next(error); }
+  });
+
+  // ---- Reports and aggregate events ----
+  app.post('/api/reports', auth.requireAuth, auth.requireCsrf, async (req, res, next) => {
+    try {
+      if (!reportLimits.take(clientIP(req))) return res.status(429).json({ error: 'Report limit reached. Try again later' });
+      const report = await reports.add({ gameId: req.body?.gameId, reason: req.body?.reason, details: req.body?.details, accountId: req.auth.account.id });
+      audit.record({ action: 'report.created', actor: req.auth.account.id, target: report.gameId, detail: { reportId: report.id, reason: report.reason } });
+      res.status(201).json({ ok: true, report: { id: report.id, status: report.status } });
+    } catch (error) { next(error); }
+  });
+
+  app.post('/api/events/launch', auth.requireAuth, auth.requireCsrf, (req, res) => {
+    analytics.gameLaunch(String(req.body?.gameId || '').slice(0, 120));
+    res.json({ ok: true });
+  });
+
+  if (proxy) app.use(proxy.app);
+
+  app.use((req, res, next) => {
+    // Hosted artifacts must not serve proxy engine or viewer assets that still exist
+    // in the repository for local deployment.
+    if (config.hosted && /^\/(?:uv|bare|baremux|epoxy|epoxy-v3|scramjet|controller|utils|libcurl|service|service-sj|wisp)(?:\/|$)/.test(req.path)) {
+      return res.status(404).type('text').send('Not found');
+    }
+    next();
+  });
+
+  app.use(staticFiles(join(ROOT, 'public'), { version: VERSION }));
+
+  app.use('/api', (_req, res) => res.status(404).json({ error: 'Unknown API route' }));
+
+  // Paths that belong to archived features or the local-only proxy must fail closed on
+  // the hosted artifact instead of being answered by the single-page fallback.
+  const failClosed = pathname => {
+    if (/^\/(?:arcade|tools)(?:\/|$)/.test(pathname)) return true;
+    if (/^\/(?:proxy-viewer|aether-proxy-config\.js)(?:\/|$)/.test(pathname)) return true;
+    if (!config.hosted) return false;
+    return /^\/(?:uv|bare|baremux|epoxy|epoxy-v3|scramjet|controller|utils|libcurl|service|service-sj|wisp)(?:\/|$)/.test(pathname) ||
+      ['/rammerhead.js', '/scramjet-sw.js', '/newsession', '/editsession', '/sessionexists', '/deletesession', '/needpassword', '/syncLocalStorage', '/mainport'].includes(pathname) ||
+      /^\/[a-f0-9]{32}(?:\/|$)/i.test(pathname);
+  };
+
+  app.use((req, res, next) => {
+    if (req.method !== 'GET' || !req.accepts('html') || req.path.includes('.') || failClosed(req.path)) return next();
+    res.sendFile(join(ROOT, 'public', 'index.html'));
+  });
+
+  app.use((req, res) => {
+    if (req.path.startsWith('/api/')) return res.status(404).json({ error: 'Unknown API route' });
+    res.status(404).type('html').send('<!doctype html><html lang="en"><meta charset="utf-8"><title>Not found</title><body style="font:16px system-ui;padding:2rem"><h1>Not found</h1><p>This address does not exist in Aether.</p><p><a href="/">Return to Aether</a></p></body></html>');
+  });
+
+  app.use((error, req, res, next) => {
+    if (res.headersSent) return next(error);
+    const status = Number(error.status) || 500;
+    let message = error.expose ? error.message : 'The request could not be completed';
+    if (error.type === 'entity.too.large') message = 'Request body exceeds the 9 MiB limit';
+    if (error.type === 'entity.parse.failed') message = 'Request body must contain valid JSON';
+    if (status >= 500 && !error.expose) console.error('[request]', error.code || error.message);
+    if (req.path.startsWith('/api/')) return res.status(status >= 400 && status < 600 ? status : 500).json({ error: message });
+    if (proxy && proxy.owns(req.path)) return res.status(status).type('text').send(message);
+    res.status(status >= 400 && status < 600 ? status : 500).type('html').send(`<!doctype html><html lang="en"><meta charset="utf-8"><title>Aether error</title><body style="font:16px system-ui;padding:2rem"><h1>${status === 404 ? 'Not found' : 'Something went wrong'}</h1><p>${message.replace(/[<>&]/g, '')}</p><p><a href="/">Return to Aether</a></p></body></html>`);
+  });
+
+  return {
+    app, accounts, profiles, catalog, analytics, reports, flags, audit, proxy, auth,
+    security: { clientIP, trustedPeer, requestOrigin, localHealthRequest },
+  };
+}

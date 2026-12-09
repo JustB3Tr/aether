@@ -1,0 +1,97 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { bootAether, client, PASSWORD } from './helpers.mjs';
+
+test('hosted HTTP: auth gate, CSRF, admin authorization and fail-closed routes', async t => {
+  const app = await bootAether({ AETHER_DEPLOYMENT: 'hosted', AETHER_ADMIN_EMAIL: 'admin@example.test' });
+  t.after(() => app.close());
+  const call = client(app.base);
+
+  assert.equal((await call('/health')).status, 200);
+  assert.equal((await call('/api/profile')).status, 401);
+  assert.equal((await call('/api/admin/overview')).status, 401);
+
+  const registered = await call('/api/auth/register', { method: 'POST', body: { email: 'admin@example.test', password: PASSWORD } });
+  assert.equal(registered.status, 201);
+  const csrf = registered.json.csrf;
+  assert.ok(csrf);
+  assert.equal(registered.json.account.roles.includes('admin'), true, 'AETHER_ADMIN_EMAIL bootstraps the first matching account');
+  assert.equal((await call('/api/admin/overview')).status, 200);
+
+  assert.equal((await call('/api/profile')).status, 200);
+  const noCsrf = await call('/api/profile/sync', { method: 'POST', body: { changes: { key: { value: 1, updatedAt: 1 } } } });
+  assert.equal(noCsrf.status, 403);
+  const badCsrf = await call('/api/profile/sync', { method: 'POST', headers: { 'x-aether-csrf': 'wrong' }, body: { changes: { key: { value: 1, updatedAt: 1 } } } });
+  assert.equal(badCsrf.status, 403);
+  const synced = await call('/api/profile/sync', { method: 'POST', headers: { 'x-aether-csrf': csrf }, body: { changes: { '__meta__settings': { value: { theme: 'oled' }, updatedAt: Date.now() } } } });
+  assert.equal(synced.status, 200);
+  assert.equal(synced.json.saves.__meta__settings.theme, 'oled');
+
+  // Hosted artifact exposes no proxy, bypass, or archived route.
+  for (const path of ['/proxy-viewer', '/aether-proxy-config.js', '/uv/sw.js', '/bare/', '/wisp/', '/rammerhead.js', '/scramjet-sw.js', '/arcade/index.html', '/tools/index.html']) {
+    const response = await call(path);
+    assert.equal(response.status, 404, `${path} must fail closed`);
+  }
+
+  const games = await call('/api/games');
+  assert.equal(games.status, 200);
+  assert.ok(Array.isArray(games.json.games));
+  assert.ok(games.json.games.every(item => item.availability !== 'proxy' && item.availability !== 'archived'));
+
+  const loggedOut = await call('/api/auth/logout', { method: 'POST', headers: { 'x-aether-csrf': csrf } });
+  assert.equal(loggedOut.status, 200);
+  assert.equal((await call('/api/profile')).status, 401);
+
+  const login = await call('/api/auth/login', { method: 'POST', body: { email: 'admin@example.test', password: 'wrong password' } });
+  assert.equal(login.status, 401);
+  assert.match(login.json.error, /incorrect/i);
+});
+
+test('hosted HTTP: ordinary users cannot reach admin routes or other profiles', async t => {
+  const app = await bootAether({ AETHER_DEPLOYMENT: 'hosted', AETHER_ADMIN_EMAIL: 'admin@example.test' });
+  t.after(() => app.close());
+  const admin = client(app.base);
+  const alice = client(app.base);
+  const bob = client(app.base);
+
+  await admin('/api/auth/register', { method: 'POST', body: { email: 'admin@example.test', password: PASSWORD } });
+  const aliceReg = await alice('/api/auth/register', { method: 'POST', body: { email: 'alice@example.test', password: PASSWORD } });
+  const bobReg = await bob('/api/auth/register', { method: 'POST', body: { email: 'bob@example.test', password: PASSWORD } });
+  assert.equal(aliceReg.status, 201);
+  assert.equal(bobReg.status, 201);
+  assert.equal(aliceReg.json.account.roles.includes('admin'), false);
+
+  const aliceCsrf = aliceReg.json.csrf;
+  const bobCsrf = bobReg.json.csrf;
+  await alice('/api/profile/sync', { method: 'POST', headers: { 'x-aether-csrf': aliceCsrf }, body: { changes: { aliceOnly: { value: 'private-a', updatedAt: Date.now() } } } });
+  const bobProfile = await bob('/api/profile');
+  assert.equal(bobProfile.json.profile.saves.aliceOnly, undefined, 'profiles are isolated per account');
+  assert.equal((await alice('/api/profile')).json.profile.saves.aliceOnly, 'private-a');
+  assert.equal((await bob('/api/admin/overview')).status, 403);
+  assert.equal((await bob('/api/admin/users')).status, 403);
+  assert.equal((await bob('/api/admin/audit')).status, 403);
+  assert.equal((await bob(`/api/admin/catalog/kept`, { method: 'PATCH', headers: { 'x-aether-csrf': bobCsrf }, body: { quarantined: true } })).status, 403);
+
+  // Admin cannot change their own role away from admin.
+  const adminStatus = await admin('/api/auth/status');
+  const adminId = adminStatus.json.account.id;
+  const adminCsrf = adminStatus.json.csrf;
+  await admin('/api/auth/reauth', { method: 'POST', headers: { 'x-aether-csrf': adminCsrf }, body: { password: PASSWORD } });
+  const demote = await admin(`/api/admin/users/${adminId}/roles`, { method: 'PATCH', headers: { 'x-aether-csrf': adminCsrf }, body: { roles: ['user'], confirm: adminId } });
+  assert.equal(demote.status, 400);
+});
+
+test('local HTTP: proxy stack is mounted and requires an account', async t => {
+  const app = await bootAether({ AETHER_DEPLOYMENT: 'local' });
+  t.after(() => app.close());
+  const call = client(app.base);
+  assert.equal((await call('/aether-config.js')).status, 200);
+  assert.equal((await call('/proxy-viewer')).status, 401);
+  assert.equal((await call('/uv/sw.js')).status, 401);
+  const registered = await call('/api/auth/register', { method: 'POST', body: { email: 'local@example.test', password: PASSWORD } });
+  assert.equal(registered.status, 201);
+  assert.equal((await call('/proxy-viewer')).status, 200);
+  assert.equal((await call('/uv/sw.js')).status, 200);
+  // Archived Originals are not served even in local mode.
+  assert.equal((await call('/arcade/index.html')).status, 404);
+});

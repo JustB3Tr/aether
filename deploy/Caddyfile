@@ -1,0 +1,16 @@
+# Aether 6.0 hosted TLS. Caddy obtains and renews free ACME certificates.
+# Replace the domain only after the owner approves DNS changes.
+aether.example.com {
+	encode zstd gzip
+	reverse_proxy aether:3000
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		-Server
+	}
+}
+
+# Local deployment only: the proxy needs its own origin and must never be exposed
+# by the hosted artifact. Uncomment in a local/owner deployment.
+# proxy.aether.example.com {
+# 	reverse_proxy aether:3000
+# }

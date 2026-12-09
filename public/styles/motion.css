@@ -1,0 +1,48 @@
+/* Aether 6.0 motion layer. Every effect is optional, pauses offscreen, and respects
+   both the system preference and the explicit in-app Motion setting. */
+
+@keyframes spin { to { rotate: 360deg; } }
+@keyframes orbit-spin { to { rotate: 360deg; } }
+@keyframes menu-in { from { opacity: 0; translate: 0 -4px; } }
+@keyframes toast-in { from { opacity: 0; translate: 0 8px; } }
+@keyframes skeleton-pulse { 50% { opacity: 0.5; } }
+@keyframes rise-in { from { opacity: 0; translate: 0 12px; } }
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes orbit-drift { 50% { rotate: 3deg; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-title { animation: rise-in var(--duration-reveal) var(--ease) both; }
+  .hero-lede { animation: rise-in var(--duration-reveal) var(--ease) 80ms both; }
+  .hero .search-field { animation: rise-in var(--duration-reveal) var(--ease) 140ms both; }
+  .hero-links { animation: rise-in var(--duration-reveal) var(--ease) 200ms both; }
+  .hero-figure .orbit-figure { animation: fade-in 1.2s var(--ease) both; }
+  .orbit-figure .orbit-spin { animation: orbit-spin 90s linear infinite; }
+  .orbit-figure .orbit-spin-reverse { animation: orbit-spin 140s linear infinite reverse; }
+  .orbit-figure .orbit-drift { animation: orbit-drift 16s ease-in-out infinite; transform-origin: 220px 220px; }
+  .view-enter > * { animation: rise-in var(--duration-slow) var(--ease) both; }
+  .view-enter > *:nth-child(2) { animation-delay: 40ms; }
+  .view-enter > *:nth-child(3) { animation-delay: 80ms; }
+  .view-enter > *:nth-child(4) { animation-delay: 120ms; }
+  .game-cover img { transition: scale var(--duration-slow) var(--ease), opacity var(--duration-base) var(--ease); }
+  .game-cover:hover img { scale: 1.025; }
+  .panel { animation: fade-in var(--duration-base) var(--ease) both; }
+}
+
+:root[data-motion='reduced'] *,
+:root[data-motion='reduced'] *::before,
+:root[data-motion='reduced'] *::after {
+  animation-duration: 1ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 1ms !important;
+  scroll-behavior: auto !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+  .orbit-figure .orbit-spin, .orbit-figure .orbit-spin-reverse, .orbit-figure .orbit-drift { animation: none !important; }
+}

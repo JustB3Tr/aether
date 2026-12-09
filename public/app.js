@@ -1,633 +1,1502 @@
-/* Aether 5.5.2: isolated routes, blank launch and explicit recovery. */
-(() => {
-'use strict';
+/* Aether 6.0 client. Vanilla ES module, no build step, no third-party runtime. */
+
+const config = window.AETHER_CONFIG || { version: 'dev', deployment: 'local', hosted: false, proxyEnabled: false };
 const $ = id => document.getElementById(id);
-const $$ = selector => [...document.querySelectorAll(selector)];
-const AETHER_CONFIG = window.AETHER_CONFIG || {};
-const launchHealth = window.AetherLaunchHealth;
-const isolatedProxyOrigin = AETHER_CONFIG.proxyOrigin && AETHER_CONFIG.appOrigin && AETHER_CONFIG.proxyOrigin !== AETHER_CONFIG.appOrigin ? AETHER_CONFIG.proxyOrigin : '';
-const engineAsset = path => `${path}?v=${encodeURIComponent(AETHER_CONFIG.version || 'dev')}`;
-const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const icon = name => `<svg class="icon" aria-hidden="true"><use href="#i-${name}"></use></svg>`;
-const put = (id, text) => { if ($(id)) $(id).textContent = text; };
-const motionEvent = (name, detail) => { if (typeof document.dispatchEvent === 'function' && typeof CustomEvent === 'function') document.dispatchEvent(new CustomEvent(name,{detail})); };
-const visible = (id, yes) => { const el = $(id); if (!el || el.hidden === !yes) return; el.hidden = !yes; if (['palette','moreMenu','overlay'].includes(id)) el.inert = !yes; motionEvent('aether:visibility',{id,visible:yes}); };
-const on = (id, type, fn) => $(id)?.addEventListener(type, fn);
-const readLocal = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } };
-const readText = (key, fallback = '') => { try { return localStorage.getItem(key) ?? fallback; } catch { return fallback; } };
-const writeLocal = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch { return false; } };
-const decode = value => { let text = String(value ?? ''); for (let i = 0; i < 2; i++) { try { const next = decodeURIComponent(text); if (next === text) break; text = next; } catch { break; } } return text; };
-const jsonValue = (value, fallback) => { if (typeof value === 'string') { try { return JSON.parse(value); } catch { return value; } } return value ?? fallback; };
-const delay = (fn, ms = 140) => { let timer; return (...args) => { clearTimeout(timer); timer = setTimeout(() => fn(...args), ms); }; };
-const timeout = (promise, ms, message) => new Promise((resolve, reject) => { const timer = setTimeout(() => reject(new Error(message)), ms); Promise.resolve(promise).then(v => { clearTimeout(timer); resolve(v); }, e => { clearTimeout(timer); reject(e); }); });
-async function api(path, method = 'GET', body, ms = 15000) {
-  const controller = new AbortController(); const timer = setTimeout(() => controller.abort(), ms);
-  try {
-    const response = await fetch(path, { method, credentials: 'same-origin', signal: controller.signal, headers: {'X-Aether-Request':'1',...(body === undefined ? {} : {'Content-Type':'application/json'})}, body: body === undefined ? undefined : JSON.stringify(body) });
-    let result; try { result = await response.json(); } catch { throw new Error(`Unexpected response (${response.status})`); }
-    if (!response.ok || result?.ok === false) throw new Error(result?.error || result?.message || `Request failed (${response.status})`);
-    return result;
-  } catch (error) { if (error.name === 'AbortError') throw new Error('The server took too long to respond. Try again.'); throw error; }
-  finally { clearTimeout(timer); }
-}
-let toastTimer;
-function toast(message) { put('toast', message); $('toast')?.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast')?.classList.remove('show'), 4500); }
-const PAGE_META = {home:['Home','Find your next favorite.'],games:['Games','Small worlds. Big possibilities.'],apps:['Apps','Your useful corner of the web.'],focus:['Focus','Make room for one good thing.'],multiplayer:['Party','A room for your people.'],proxies:['Browser','The web, through Aether.'],profile:['Profile','Your progress travels with you.'],settings:['Settings','Make Aether feel like you.']};
-const defaults = {scramjetTransport:'libcurl',motion:'system',density:'comfortable',newTab:false,focusDefault:false,timerLen:25,confirmLeave:true};
-const legacySettings = readLocal('aether_settings',{});
-let settings = {...defaults,...legacySettings,newTab:Boolean(legacySettings.newTab ?? legacySettings.aboutBlank),...readLocal('aether_v5_settings',{})};
-let games = [], apps = [], items = [], byId = new Map(), canonical = new Map();
-function cookieProfileUUID() { const value = (document.cookie || '').split(';').map(part => part.trim()).find(part => part.startsWith('gp_uid='))?.slice(7) || readLocal('aether_v5_active_profile',''); return /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(value) ? value : ''; }
-let user = {uuid:cookieProfileUUID(),saves:{}}, favorites = new Set(), recents = [], notes = '', todos = [], profileReady = false;
-let currentPage = '', active = null, launchSerial = 0, frameTimer, overlayInvoker, paletteInvoker;
-let profileGate = Promise.resolve();
-let profileHydrated = false;
-const routePreferenceKey = 'aether_v54_routes';
-let routePreferences = launchHealth.validatePreferences(readLocal(routePreferenceKey,{}));
-let focusMode = false, profileRevealed = false;
-const library = {query:'',category:'all',collection:'all',favorites:false,availability:'all',sort:'recommended',limit:48};
-const appFilter = {query:'',category:'all',collection:'all',favorites:false};
-const pagePositions = new Map();
-const toolIds = new Set(['deck','sketch','numbers']);
-const collections = {
-  games:[['all','Everything','games'],['instant','Instant play','bolt'],['action','Action & aim','play'],['racing','Driving & racing','shuffle'],['puzzle','Brain break','apps'],['favorites','Favorites','star'],['recent','Recently played','refresh']],
-  apps:[['all','All apps','apps'],['instant','Built in Aether','bolt'],['make','Make something','plus'],['learn','Learn & study','focus'],['favorites','Favorites','star']]
+const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
+const icon = (name, className = 'icon') => `<svg class="${className}" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+const reducedMotion = () => document.documentElement.dataset.motion === 'reduced' ||
+  (document.documentElement.dataset.motion !== 'full' && matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+const META = {
+  settings: '__meta__settings',
+  favorites: '__meta__favorites',
+  recents: '__meta__recents',
+  history: '__meta__history',
+  bookmarks: '__meta__bookmarks',
 };
-function inCollection(item,collection) {
-  if (collection === 'instant') return item.local;
-  if (collection === 'favorites') return favorites.has(item.id);
-  if (collection === 'recent') return recents.some(entry=>entry.id===item.id);
-  const text=`${item.category} ${item.tags.join(' ')}`.toLowerCase();
-  const patterns={action:/action|fps|shooter|survival/,racing:/driving|racing|drift/,puzzle:/puzzle|board|word|strategy|memory/,make:/design|dev|creative|drawing|music/,learn:/learning|reference|study|math/};
-  return !patterns[collection] || patterns[collection].test(text);
+
+const state = {
+  config,
+  auth: { authenticated: false, account: null, csrf: null, providers: { password: true, passkeys: true }, reauthRequired: false },
+  catalog: { items: [], byId: new Map(), summary: null, loaded: false, error: null },
+  profile: { saves: {}, saveMeta: {} },
+  guest: { saves: {}, saveMeta: {} },
+  settings: { theme: 'system', motion: 'system', historyEnabled: false },
+  favorites: new Set(),
+  recents: [],
+  route: { name: 'home', param: null, query: new URLSearchParams() },
+  library: { query: '', category: 'all', sort: 'name', favorites: false, kind: 'game', limit: 60 },
+  player: { id: null, launchId: null, engine: null, transport: 'libcurl', loading: null },
+  browser: { engine: 'uv', url: '' },
+  sync: { inFlight: false, timer: null, status: navigator.onLine ? 'idle' : 'offline' },
+  online: navigator.onLine,
+  clientId: local('aether6_client', null) || (() => { const id = crypto.randomUUID(); store('aether6_client', id); return id; })(),
+  recoveryCodes: null,
+  intendedRoute: null,
+  admin: { tab: 'overview', data: {} },
+};
+
+// ---------- Small utilities ----------
+
+function local(key, fallback) {
+  try { const value = localStorage.getItem(key); return value === null ? fallback : JSON.parse(value); } catch { return fallback; }
 }
-function renderCollections(kind) {
-  const source=kind==='games'?games:apps, state=kind==='games'?library:appFilter;
-  const target=$(kind+'Collections');if(!target)return;
-  target.innerHTML=collections[kind].map(([id,name,glyph])=>`<button class="collection-pill ${state.collection===id?'selected':''}" data-preset="${id}" data-collection-kind="${kind}" aria-pressed="${state.collection===id}">${icon(glyph)}<span>${esc(name)}</span><small>${source.filter(item=>inCollection(item,id)).length}</small></button>`).join('');
+function localText(key, fallback = '') {
+  try { return localStorage.getItem(key) ?? fallback; } catch { return fallback; }
 }
-const metadataTimers = new Map(), metadataPending = new Set();
-const profileKey = () => `aether_v5_profile_${user.uuid || 'offline'}`;
-const pendingKey = () => `${profileKey()}_pending`;
-function pendingMetadata(key = pendingKey()) { const value = readLocal(key,{}); return value && typeof value === 'object' && !Array.isArray(value) ? value : {}; }
-function rememberPending(name,value) { const pending = pendingMetadata(); pending[name] = value; return writeLocal(pendingKey(),pending); }
-function acknowledgeMetadata(key,name,value) { const pending = pendingMetadata(key); if (JSON.stringify(pending[name]) !== JSON.stringify(value)) return false; delete pending[name]; writeLocal(key,pending); return true; }
-function adoptOfflineMetadata() {
-  const key = 'aether_v5_profile_offline_pending', offline = pendingMetadata(key), pending = pendingMetadata();
-  for (const name of ['favorites','recents','focus_notes','todos','settings']) if (Object.hasOwn(offline,name) && !Object.hasOwn(pending,name)) pending[name] = offline[name];
-  if (Object.keys(offline).length && writeLocal(pendingKey(),pending)) writeLocal(key,{});
+function store(key, value) {
+  try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch { return false; }
 }
-function canonicalURL(value) { try { const url = new URL(decode(value), location.origin); url.hash = ''; return url.href.replace(/\/$/, ''); } catch { return decode(value); } }
-function resolveItem(value) { return byId.get(String(value)) || canonical.get(String(value)) || canonical.get(decode(value)) || canonical.get(canonicalURL(value)); }
-function normalizeItem(raw, kind, index) {
-  if (!raw || typeof raw.name !== 'string' || typeof raw.url !== 'string') return null;
+function removeLocal(key) { try { localStorage.removeItem(key); } catch {} }
+
+// One-time, non-destructive import of 5.x device preferences. Old keys are left in place.
+function migrateLegacyLocal() {
+  if (local('aether6_legacy_imported', false)) return;
+  const oldSettings = { ...(local('aether_settings', {}) || {}), ...(local('aether_v5_settings', {}) || {}) };
+  if (!local('aether6_settings', null)) {
+    const migrated = {};
+    if (['system', 'full', 'reduced'].includes(oldSettings.motion)) migrated.motion = oldSettings.motion;
+    if (oldSettings.density) migrated.density = oldSettings.density;
+    if (Object.keys(migrated).length) store('aether6_settings', migrated);
+  }
+  if (!local('aether6_favorites', null)) {
+    const favorites = local('aether_favorites', null);
+    if (Array.isArray(favorites)) store('aether6_favorites', favorites);
+  }
+  if (!local('aether6_recents', null)) {
+    const recents = local('aether_recents', null);
+    if (Array.isArray(recents)) store('aether6_recents', recents.map(entry => typeof entry === 'string' ? { id: entry, at: 0 } : entry));
+  }
+  store('aether6_legacy_imported', true);
+}
+
+function toast(message, { error = false, timeout = 4200 } = {}) {
+  const region = $('toastRegion');
+  const node = document.createElement('div');
+  node.className = `toast${error ? ' error' : ''}`;
+  node.textContent = message;
+  region.append(node);
+  setTimeout(() => node.remove(), timeout);
+}
+
+function initials(name) {
+  return String(name || '?').trim().split(/\s+/).slice(0, 2).map(part => part[0]).join('').toUpperCase();
+}
+
+function monogram(item) {
+  const words = String(item.name || '?').trim().split(/\s+/);
+  return (words[0]?.[0] || '?') + (words[1]?.[0] || '');
+}
+
+function artworkSrc(item) {
+  if (item.artwork?.status !== 'remote' || typeof item.logo !== 'string') return '';
+  try { const url = new URL(item.logo); if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password) return ''; url.hash = ''; return `/api/artwork?url=${encodeURIComponent(url.href)}`; } catch { return ''; }
+}
+
+function timeAgo(value) {
+  const time = typeof value === 'number' ? value : Date.parse(value);
+  if (!Number.isFinite(time)) return '';
+  const seconds = Math.max(0, Math.round((Date.now() - time) / 1000));
+  if (seconds < 60) return 'just now';
+  const minutes = Math.round(seconds / 60);
+  if (minutes < 60) return `${minutes}m ago`;
+  const hours = Math.round(minutes / 60);
+  if (hours < 48) return `${hours}h ago`;
+  const days = Math.round(hours / 24);
+  if (days < 30) return `${days}d ago`;
+  return new Date(time).toISOString().slice(0, 10);
+}
+
+class ApiError extends Error {
+  constructor(message, status, data) { super(message); this.status = status; this.data = data; }
+}
+
+async function api(path, { method = 'GET', body, csrf = true } = {}) {
+  const headers = {};
+  if (body !== undefined) headers['content-type'] = 'application/json';
+  if (!['GET', 'HEAD'].includes(method)) {
+    headers['x-aether-request'] = '1';
+    if (csrf && state.auth.csrf) headers['x-aether-csrf'] = state.auth.csrf;
+  }
+  let response;
   try {
-    const target = new URL(raw.url, location.origin);
-    if (!['http:','https:'].includes(target.protocol)) return null;
-    const local = raw.launch === 'local' && target.origin === location.origin && (target.pathname.startsWith('/arcade/') || (target.pathname === '/tools/index.html' && toolIds.has(target.searchParams.get('tool'))));
-    const id = String(raw.id || `${kind}-${index}-${raw.name.toLowerCase().replace(/[^a-z0-9]+/g,'-')}`);
-    const item = {...raw,id,kind,local,launch:local ? 'local' : launchHealth.ROUTES.includes(raw.launch) ? raw.launch : 'proxy',category:raw.category || raw.cat || 'Other',description:raw.description || '',tags:Array.isArray(raw.tags) ? raw.tags.map(String) : []};
-    item.search = `${item.name} ${item.category} ${item.description} ${item.tags.join(' ')}`.toLowerCase();
-    return item;
-  } catch { return null; }
-}
-function indexCatalog(data) {
-  games = (Array.isArray(data) ? data : data.games || []).map((g,i) => normalizeItem(g,'game',i)).filter(Boolean);
-  apps = (data.apps || []).map((a,i) => normalizeItem(a,'app',i)).filter(Boolean);
-  items = [...games,...apps]; byId = new Map(); canonical = new Map();
-  for (const item of items) { byId.set(item.id,item); for (const key of [item.id,item.url,item.previousUrl].filter(Boolean)) { canonical.set(key,item); canonical.set(decode(key),item); canonical.set(canonicalURL(key),item); } }
-  put('navGameCount', games.length); put('statGames', games.length); put('statLocal', games.filter(g => g.local).length); put('statApps',apps.length); put('gamesTotal',games.length);
-}
-function metadata(name, fallback) { return jsonValue(user.saves?.[`__meta__:${name}`], fallback); }
-function scopedCache() { return {favorites:[...favorites],recents,notes,todos,settings}; }
-function cacheProfile() { if (user.uuid) writeLocal('aether_v5_active_profile',user.uuid);writeLocal(profileKey(),scopedCache()); }
-function hydrateProfile() {
-  const cache = readLocal(profileKey(),{});
-  const pending = pendingMetadata();
-  const legacyOwner = readLocal('aether_v5_legacy_owner',null);
-  const canUseLegacy = !legacyOwner || legacyOwner === user.uuid;
-  const favoriteList = pending.favorites ?? metadata('favorites', cache.favorites || (canUseLegacy ? readLocal('aether_favorites',[]) : []));
-  favorites = new Set((Array.isArray(favoriteList) ? favoriteList : []).filter(value => typeof value === 'string' && value.length <= 2048).map(value => resolveItem(value)?.id || decode(value)));
-  const recentList = pending.recents ?? metadata('recents',cache.recents || (canUseLegacy ? readLocal('aether_recents',[]) : []));
-  const seen = new Set(); recents = (Array.isArray(recentList) ? recentList : []).map(entry => { const item = resolveItem(typeof entry === 'string' ? entry : entry.id || entry.url); if (!item || seen.has(item.id)) return null; seen.add(item.id); return {id:item.id,url:item.url,at:Number(entry.at) || Date.now(),score:Number.isFinite(entry.score) ? entry.score : undefined}; }).filter(Boolean).slice(0,30);
-  const savedNotes = user.saves?.['__meta__:focus_notes'];
-  notes = String(pending.focus_notes ?? (typeof savedNotes === 'string' ? savedNotes : cache.notes ?? (canUseLegacy ? readText('aether_focus_notes') : ''))).slice(0,8000);
-  const savedTodos = pending.todos ?? metadata('todos',cache.todos || (canUseLegacy ? readLocal('aether_todos',[]) : [])); todos = (Array.isArray(savedTodos) ? savedTodos : []).filter(t => t && typeof t.text === 'string').map(t => ({id:String(t.id || `${Date.now()}-${Math.random()}`),text:t.text.slice(0,180),done:Boolean(t.done)})).slice(0,100);
-  const savedSettings = pending.settings ?? metadata('settings',cache.settings || {});
-  settings = {...defaults,...settings,...savedSettings,newTab:savedSettings.newTab ?? (savedSettings.aboutBlank === undefined ? settings.newTab : Boolean(savedSettings.aboutBlank))}; validateSettings(); applySettings();
-  writeLocal('aether_v5_legacy_owner',user.uuid); cacheProfile();
-  if ($('focusNotes')) $('focusNotes').value = notes;
-  profileRevealed = false; renderFocus(); renderProfile(); refreshActivePage();
-  put('notesStatus', profileReady && Object.hasOwn(user.saves,'__meta__:focus_notes') ? 'Saved' : 'Saved on this device');
-  if (profileReady) {
-    for (const [name,value] of Object.entries(pending)) if (['favorites','recents','focus_notes','todos','settings'].includes(name)) saveMetadata(name,value,0);
-    if (JSON.stringify(favoriteList) !== JSON.stringify([...favorites]) || (!Object.hasOwn(user.saves,'__meta__:favorites') && favorites.size)) saveMetadata('favorites',[...favorites]);
-    if (!Object.hasOwn(user.saves,'__meta__:recents') && recents.length) saveMetadata('recents',recents);
-    if (!Object.hasOwn(user.saves,'__meta__:focus_notes') && notes) saveMetadata('focus_notes',notes);
-    if (!Object.hasOwn(user.saves,'__meta__:todos') && todos.length) saveMetadata('todos',todos);
+    response = await fetch(path, { method, headers, credentials: 'same-origin', body: body === undefined ? undefined : JSON.stringify(body) });
+  } catch {
+    throw new ApiError('You appear to be offline. Changes are kept on this device until the connection returns.', 0);
   }
+  let data = null;
+  try { data = await response.json(); } catch {}
+  if (!response.ok) throw new ApiError(data?.error || `Request failed (${response.status})`, response.status, data);
+  return data;
 }
-function saveMetadata(name,value,wait = 450) {
-  value = JSON.parse(JSON.stringify(value));
-  cacheProfile(); clearTimeout(metadataTimers.get(name));
-  const localSaved = rememberPending(name,value), key = pendingKey(), uid = user.uuid;
-  if (name === 'focus_notes') put('notesStatus','Saving...');
-  const id = setTimeout(() => { metadataTimers.delete(name); if (user.uuid !== uid) return;
-    const promise = api('/api/save','POST',{key:`__meta__:${name}`,value}).then(() => { const latest = acknowledgeMetadata(key,name,value); if (user.uuid !== uid || !latest) return; user.saves[`__meta__:${name}`] = value; if (name === 'focus_notes') put('notesStatus','Saved'); }).catch(error => { if (user.uuid !== uid) return; if (name === 'focus_notes') put('notesStatus',localSaved ? 'Saved on this device' : 'Save failed'); toast(`${localSaved ? 'Saved on this device.' : 'Your browser could not keep a local copy.'} Server save failed: ${error.message}`); }).finally(() => metadataPending.delete(promise));
-    metadataPending.add(promise);
-  },wait); metadataTimers.set(name,id);
+
+// ---------- Settings, theme, motion ----------
+
+function applyTheme(preference) {
+  state.settings.theme = preference;
+  store('aether6_theme', preference);
+  const dark = matchMedia('(prefers-color-scheme: dark)').matches;
+  document.documentElement.dataset.theme = preference === 'system' ? (dark ? 'dark' : 'light') : preference;
+  document.documentElement.dataset.themePreference = preference;
+  document.querySelectorAll('[data-theme-choice]').forEach(button => {
+    button.setAttribute('aria-pressed', String(button.dataset.themeChoice === preference));
+  });
 }
-async function flushMetadata() {
-  for (const timer of metadataTimers.values()) clearTimeout(timer); metadataTimers.clear();
-  if (metadataPending.size) await Promise.allSettled([...metadataPending]);
-  if (!user.uuid) return;
-  const saves = {'__meta__:favorites':[...favorites],'__meta__:recents':recents,'__meta__:focus_notes':notes,'__meta__:todos':todos,'__meta__:settings':settings};
-  const key = pendingKey(); await api('/api/save-batch','POST',{saves}); Object.assign(user.saves,saves); for (const [name,value] of Object.entries(saves)) acknowledgeMetadata(key,name.slice('__meta__:'.length),value);
+
+function applyMotion(preference) {
+  state.settings.motion = preference;
+  const systemReduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.documentElement.dataset.motion = preference === 'reduced' || (preference === 'system' && systemReduced) ? 'reduced' : 'full';
+  document.querySelectorAll('[data-motion-choice]').forEach(button => {
+    button.setAttribute('aria-pressed', String(button.dataset.motionChoice === preference));
+  });
 }
-function favorite(item) { if (!item) return;if(!profileHydrated){toast('Your profile is loading. This favorite is queued.');void profileGate.then(()=>favorite(item));return;} favorites.has(item.id) ? favorites.delete(item.id) : favorites.add(item.id); saveMetadata('favorites',[...favorites]); refreshActivePage(); toast(favorites.has(item.id) ? 'Added to favorites' : 'Removed from favorites'); }
-function recordRecent(item,score) { if (!item?.id || !byId.has(item.id)) return;if(!profileHydrated){void profileGate.then(()=>recordRecent(item,score));return;} const previous = recents.find(r => r.id === item.id); recents = [{id:item.id,url:item.url,at:Date.now(),score:Number.isFinite(score) ? score : previous?.score},...recents.filter(r => r.id !== item.id)].slice(0,30); saveMetadata('recents',recents); }
-function artwork(item) { if (!item.logo) return ''; try { const url = new URL(item.logo,location.origin); return url.origin === location.origin ? url.pathname + url.search : `/api/artwork?url=${encodeURIComponent(url.href)}`; } catch { return ''; } }
-function accessLabel(item) { return /portal/i.test(item.access || '') ? 'Game portal' : /room|host/i.test(item.access || '') ? 'Room code' : /account|paid/i.test(item.access || '') ? 'Account / plan' : item.local ? 'Ready here' : item.launch === 'direct' ? 'Direct play' : 'Through proxy'; }
-function card(item,index = 0) {
-  const title = esc(item.name), selected = favorites.has(item.id), src = artwork(item), initials = item.name.split(/\s+/).slice(0,2).map(w => w[0] || '').join('');
-  let hue = 0; for (const char of item.category) hue = (hue * 31 + char.charCodeAt(0)) % 360;
-  const action=item.kind==='app'?'Open':'Play';
-  return `<article class="game-card" style="--card-hue:${hue};--i:${Math.min(index,8)}"><div class="card-cover"><span class="card-fallback" aria-hidden="true">${esc(initials)}</span>${src ? `<img src="${esc(src)}" alt="" loading="lazy" decoding="async" width="400" height="300">` : ''}<button class="card-play" data-launch="${esc(item.id)}" aria-label="${action} ${title}"><span class="play-indicator">${icon('play')}</span></button><span class="card-badge ${item.local ? 'local-badge' : ''}">${item.local ? item.kind==='app'?'Aether tool':'Aether Original' : esc(item.category)}</span><button class="favorite-btn ${selected ? 'is-favorite' : ''}" data-favorite="${esc(item.id)}" aria-label="${selected ? 'Remove' : 'Add'} ${title} ${selected ? 'from' : 'to'} favorites" aria-pressed="${selected}">${icon('star')}</button></div><div class="card-body"><button class="card-title" data-launch="${esc(item.id)}" aria-label="${action} ${title}">${title}</button><div class="card-meta"><span>${esc(item.category)}</span><span title="${esc(item.launchNotes || '')}">${esc(accessLabel(item))}</span></div></div></article>`;
+
+function mergeSettings(saved = {}) {
+  state.settings = {
+    ...state.settings,
+    ...(saved && typeof saved === 'object' ? {
+      theme: ['system', 'light', 'dark', 'oled'].includes(saved.theme) ? saved.theme : state.settings.theme,
+      motion: ['system', 'full', 'reduced'].includes(saved.motion) ? saved.motion : state.settings.motion,
+      historyEnabled: Boolean(saved.historyEnabled),
+      density: saved.density === 'compact' ? 'compact' : 'comfortable',
+    } : {}),
+  };
+  applyTheme(state.settings.theme);
+  applyMotion(state.settings.motion);
+  document.documentElement.dataset.density = state.settings.density || 'comfortable';
 }
-function renderCards(id,list,append = false) { const el = $(id); if (!el) return; const html = list.map(card).join(''); if (append) el.insertAdjacentHTML('beforeend',html); else el.innerHTML = html; motionEvent('aether:cards',{id}); }
-function renderHome() {
-  renderCards('originalsGrid',games.filter(g => g.local).slice(0,6)); renderCards('featuredGrid',[...games.filter(g => !g.local && g.featured),...games.filter(g => !g.local && !g.featured)].slice(0,6));
-  const recentItems = recents.map(r => byId.get(r.id)).filter(Boolean); visible('recentSection',recentItems.length > 0); renderCards('recentGrid',recentItems.slice(0,6));
-  const favoriteItems = items.filter(i => favorites.has(i.id)); visible('favoriteSection',favoriteItems.length > 0); renderCards('favoriteGrid',favoriteItems.slice(0,6));
+
+async function persistSettings(patch = {}) {
+  mergeSettings({ ...state.settings, ...patch });
+  store('aether6_settings', state.settings);
+  const payload = { ...state.settings, updatedAt: Date.now() };
+  if (state.auth.authenticated) queueChange(META.settings, payload);
+  else { state.guest.saves[META.settings] = payload; storeGuest(); }
 }
-function chips(id,source,selected) { const categories = [...new Set(source.map(i => i.category))].sort((a,b) => a.localeCompare(b)); if ($(id)) $(id).innerHTML = ['all',...categories].map(category => `<button type="button" class="chip ${category === selected ? 'active' : ''}" data-category="${esc(category)}" data-collection="${id === 'gameChips' ? 'games' : 'apps'}" aria-pressed="${category === selected}">${category === 'all' ? 'All' : esc(category)}</button>`).join(''); }
-function filteredGames() {
-  const query = library.query.toLowerCase(); const result = games.filter(g => inCollection(g,library.collection) && (!query || g.search.includes(query)) && (library.category === 'all' || g.category === library.category) && (!library.favorites || favorites.has(g.id)) && (library.availability !== 'local' || g.local));
-  if (library.sort === 'name') result.sort((a,b) => a.name.localeCompare(b.name));
-  else if (library.sort === 'recent' || library.collection === 'recent') { const order = new Map(recents.map((r,i) => [r.id,i])); result.sort((a,b) => (order.get(a.id) ?? 100000) - (order.get(b.id) ?? 100000) || a.name.localeCompare(b.name)); }
-  else result.sort((a,b) => Number(Boolean(b.featured)) - Number(Boolean(a.featured)) || Number(b.local) - Number(a.local));
-  return result;
+
+// ---------- Profile cache and sync ----------
+
+const pendingKey = () => `aether6_pending_${state.auth.account?.id || 'guest'}`;
+const cacheKey = () => `aether6_profile_${state.auth.account?.id || 'guest'}`;
+
+function readPending() { return local(pendingKey(), {}); }
+function writePending(value) { store(pendingKey(), value); }
+function storeGuest() { store('aether6_guest', state.guest); }
+
+function cacheProfile() {
+  if (!state.auth.authenticated) return;
+  store(cacheKey(), { saves: state.profile.saves, saveMeta: state.profile.saveMeta, at: Date.now() });
 }
-function renderGames(append = false) {
-  renderCollections('games');
-  const result = filteredGames(), start = append ? Math.max(0,library.limit - 48) : 0; renderCards('gamesGrid',result.slice(start,library.limit),append); chips('gameChips',games,library.category);
-  put('gamesResultCount',`${result.length} ${result.length === 1 ? 'entry' : 'entries'}`); put('gamesLoadedCount',`Showing ${Math.min(library.limit,result.length)} of ${result.length}`);
-  visible('gamesLoadMore',result.length > library.limit); visible('gamesEmpty',result.length === 0); visible('resetGameFilters',Boolean(library.query || library.category !== 'all' || library.collection!=='all' || library.favorites || library.availability !== 'all' || library.sort !== 'recommended'));
-  $('gamesFavorites')?.setAttribute('aria-pressed',String(library.favorites)); $('gamesFavorites')?.classList.toggle('active',library.favorites);
+
+function profileMeta(key, fallback) {
+  const saves = state.auth.authenticated ? state.profile.saves : state.guest.saves;
+  return Object.hasOwn(saves, key) ? saves[key] : fallback;
 }
-function resetGames() { Object.assign(library,{query:'',category:'all',collection:'all',favorites:false,availability:'all',sort:'recommended',limit:48}); if ($('gameSearch')) $('gameSearch').value = ''; if ($('gameAvailability')) $('gameAvailability').value = 'all'; if ($('gameSort')) $('gameSort').value = 'recommended'; renderGames(); }
-function renderApps() { renderCollections('apps');const result = apps.filter(a => inCollection(a,appFilter.collection) && (!appFilter.query || a.search.includes(appFilter.query.toLowerCase())) && (appFilter.category === 'all' || a.category === appFilter.category) && (!appFilter.favorites || favorites.has(a.id))); renderCards('appsGrid',result); chips('appChips',apps,appFilter.category); put('appsResultCount',`${result.length} apps`); visible('appsEmpty',!result.length);visible('resetAppFilters',Boolean(appFilter.query||appFilter.category!=='all'||appFilter.collection!=='all'||appFilter.favorites)); $('appsFavorites')?.setAttribute('aria-pressed',String(appFilter.favorites)); $('appsFavorites')?.classList.toggle('active',appFilter.favorites); }
-function resetApps(){Object.assign(appFilter,{query:'',category:'all',collection:'all',favorites:false});if($('appSearch'))$('appSearch').value='';renderApps();}
-function refreshActivePage() { if (currentPage === 'home') renderHome(); else if (currentPage === 'games') renderGames(); else if (currentPage === 'apps') renderApps(); else if (currentPage === 'focus') renderFocus(); else if (currentPage === 'profile') renderProfile(); }
-let moreInvoker;
-function openMore(){moreInvoker=document.activeElement;visible('moreMenu',true);$('navMore')?.setAttribute('aria-expanded','true');syncInert();$('moreMenu')?.querySelector('button[data-page]')?.focus();}
-function closeMore(){if(!$('moreMenu')||$('moreMenu').hidden)return;visible('moreMenu',false);$('navMore')?.setAttribute('aria-expanded','false');syncInert();moreInvoker?.focus?.();}
-function go(page,updateHash = true) {
-  if (!PAGE_META[page]) page = 'home'; const previous = currentPage, changed = currentPage !== page;
-  if(changed && currentPage)pagePositions.set(currentPage,window.scrollY||0);
-  currentPage = page; closeMore();
-  focusMode = page === 'focus'; document.body.classList.toggle('focus-mode',focusMode);
-  document.body.dataset.page = page;
-  $$('.page').forEach(el => el.classList.toggle('active',el.id === `page-${page}`)); $$('.nav-item').forEach(el => { const chosen = el.dataset.page === page; el.classList.toggle('active',chosen); if (chosen) el.setAttribute('aria-current','page'); else el.removeAttribute('aria-current'); });
-  const secondary=!['home','games','apps','proxies'].includes(page);$('navMore')?.classList.toggle('active',secondary);$('navMore')?.setAttribute('aria-label',secondary?`More destinations, current page ${PAGE_META[page][0]}`:'More destinations');
-  put('pageTitle',PAGE_META[page][0]); put('pageSubtitle',PAGE_META[page][1]); $('focusToggle')?.setAttribute('aria-label',focusMode ? 'Exit Focus' : 'Open Focus'); $('focusToggle')?.setAttribute('aria-pressed',String(focusMode)); if (updateHash && location.hash !== `#${page}`) history.pushState(null,'',`#${page}`);
-  refreshActivePage(); if (page === 'multiplayer') refreshRooms(); if (page === 'settings') renderSettings();
-  if (changed) {window.scrollTo({top:pagePositions.get(page)||0,left:0,behavior:'instant'});$('pageTitle')?.setAttribute('tabindex','-1');$('pageTitle')?.focus?.({preventScroll:true});}
-  if (typeof document.dispatchEvent === 'function' && typeof CustomEvent === 'function') document.dispatchEvent(new CustomEvent('aether:page',{detail:{page,previous,changed}}));
-}
-function syncInert() { const app = document.querySelector('.app'); if (app) app.inert = Boolean(!$('overlay')?.hidden || !$('palette')?.hidden || ($('moreMenu')&&!$('moreMenu').hidden)); }
-function trapFocus(event) { if (event.key !== 'Tab') return; const modal = !$('palette')?.hidden ? $('palette') : !$('overlay')?.hidden ? $('overlay') : $('moreMenu')&&!$('moreMenu').hidden ? $('moreMenu') : null; if (!modal) return; const buttons = [...modal.querySelectorAll('button,a[href],input,textarea,select,iframe,[tabindex="0"]')].filter(el => !el.hidden && !el.disabled && el.getClientRects().length); if (!buttons.length) return; const first = buttons[0], last = buttons[buttons.length - 1]; if (event.shiftKey && (document.activeElement === first || !modal.contains(document.activeElement))) { event.preventDefault(); last.focus(); } else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); } }
-function normalizeTarget(raw) { const value = String(raw).trim(); if (!value) throw new Error('Enter a website or search first.'); if (/^https?:\/\//i.test(value)) return new URL(value).href; if (/^[a-z][a-z0-9+.-]*:/i.test(value) && !/^[^\s/:]+:\d+(\/|$)/.test(value)) throw new Error('Use an HTTP or HTTPS website.'); if (/^(localhost|[a-z0-9-]+(?:\.[a-z0-9-]+)+)(:\d+)?([/?#].*)?$/i.test(value)) return new URL(`https://${value}`).href; return `https://duckduckgo.com/?q=${encodeURIComponent(value)}`; }
-function shellURL(item,engine,url,transport = settings.scramjetTransport) { const target = new URL(location.pathname,location.origin); if (item?.id && byId.has(item.id)) { target.searchParams.set('aether_game',item.id); if (['direct','uv','scramjet','rammer'].includes(engine)) target.searchParams.set('aether_proxy',engine); } else { target.searchParams.set('aether_proxy',engine || 'uv'); target.searchParams.set('aether_url',url); } if (engine === 'scramjet') target.searchParams.set('aether_transport',transport === 'epoxy' ? 'epoxy' : 'libcurl'); target.hash = item?.kind === 'app' ? 'apps' : item?.id ? 'games' : 'proxies'; return target.href; }
-function openShell(item,engine,url,transport = settings.scramjetTransport) { const tab = window.open(shellURL(item,engine,url,transport),'_blank'); if (!tab) { toast('Your browser blocked the new tab. Allow popups for Aether.'); return false; } try { tab.opener = null; } catch {} return true; }
-function proxyViewerURL(engine,url,transport = settings.scramjetTransport,launchId = '') { const viewer = new URL('/proxy-viewer',isolatedProxyOrigin); viewer.searchParams.set('engine',engine); viewer.searchParams.set('url',url); viewer.searchParams.set('launchId',launchId);viewer.searchParams.set('motion',document.body.dataset.motion==='reduced'?'reduced':'system'); if (engine === 'scramjet') viewer.searchParams.set('transport',transport === 'epoxy' ? 'epoxy' : 'libcurl'); return viewer.href; }
-function closeOverlay(force = false) {
-  if (!$('overlay') || $('overlay').hidden) return;
-  launchSerial++; clearTimeout(frameTimer); active?.recoveryCleanup?.(); active = null; $('gameFrame').src = 'about:blank'; $('gameFrame').removeAttribute('credentialless'); visible('overlay',false); visible('overlayRecovery',false); document.body.classList.remove('overlay-open'); syncInert(); overlayInvoker?.focus?.();
-}
-function loading(message,detail,recovery = false) { visible('frameLoading',true); put('loadingTitle',message); put('loadingDetail',detail); visible('overlayRecovery',recovery); visible('proxyAuthTab',false); }
-function renderLaunchOptions() {
-  if (!active) return;
-  const route = launchHealth.routeId(active.engine,active.transport), info = launchHealth.progress(active);
-  put('launchStatusTitle',info.title); put('launchStatusDetail',info.detail);
-  put('launchTiming',active.loadedAt ? `First page: ${((active.loadedAt-active.openedAt)/1000).toFixed(1)}s` : 'Waiting for a page response');
-  for (const node of $$('#launchSteps li')) node.classList.toggle('complete',Number(node.dataset.step)<=info.step);
-  const picker = $('launchRoute');
-  if (picker && picker.dataset.launchSerial!==String(active.serial)) { picker.replaceChildren(...launchHealth.routesFor(active.item).map(value => { const option=document.createElement('option');option.value=value;option.textContent=launchHealth.routeLabel(value);return option; })); picker.value=route;picker.dataset.launchSerial=String(active.serial); }
-  visible('launchRouteForm',!active.item.local);visible('tryOtherEngine',!active.item.local);
-  const canRemember = !active.item.local && byId.has(active.item.id) && active.loaded;
-  visible('rememberRoute',canRemember); if ($('rememberRoute')) $('rememberRoute').disabled=Boolean(active.confirmed);
-  put('rememberRoute',active.confirmed ? 'Route remembered' : 'This works · remember route');
-  visible('forgetRoute',Boolean(launchHealth.savedRoute(active.item,routePreferences)));
-  visible('proxyAuthTab',Boolean(active.isolatedProxy));
-  put('proxyAuthTab',AETHER_CONFIG.accessEnabled && !active.loaded ? 'Sign in to browser route' : 'Open standalone proxy viewer');
-  let poki=false;try{const host=new URL(active.item.url).hostname;poki=host==='poki.com'||host.endsWith('.poki.com');}catch{}
-  const notes=active.item.frameBlocked ? 'This creator blocks direct embedding. Its original website is also available from the toolbar.' : active.item.launchNotes || '';
-  visible('launchNotes',Boolean(notes||poki));
-  put('launchNotes',poki?'Poki has a separate game loader after its page arrives. If the game stalls, try Open standalone proxy viewer to remove the outer Aether frame, or choose Rammerhead explicitly. A page response is not proof of gameplay.':notes);
-}
-function showLaunchOptions() {
-  if (!active || active.item.local) return;
-  renderLaunchOptions();visible('overlayRecovery',true);$('overlayRoute')?.setAttribute('aria-expanded','true');$('launchRoute')?.focus();
-}
-function hideLaunchOptions() { const restore=$('overlayRecovery')?.contains(document.activeElement);visible('overlayRecovery',false);$('overlayRoute')?.setAttribute('aria-expanded','false');if(restore)$('overlayRoute')?.focus(); }
-function openStandaloneViewer() {
-  if(!active?.viewerUrl)return;
-  const tab=window.open(active.viewerUrl,'_blank');
-  if(!tab){toast('Your browser blocked the new tab. Allow popups for Aether.');return;}
-  try{tab.opener=null;}catch{}
-  closeOverlay(true);
-}
-function startNavigation(serial) {
-  if (active?.serial !== serial) return;
-  active.stage='navigating';clearTimeout(frameTimer);
-  if (!active.loaded) frameTimer=setTimeout(() => { if (active?.serial===serial && !active.loaded) launchError(new Error('No page response yet. You can keep waiting or choose another route.'),serial); },30000);
-  renderLaunchOptions();
-}
-function launchError(error,serial) {
-  if (active?.serial !== serial) return; clearTimeout(frameTimer);
-  active.issue=launchHealth.diagnosis(error.message,active.isolatedProxy,active.loaded);active.confirmed=false;
-  if (!active.loaded) loading('This launch needs attention',active.issue,true);
-  renderLaunchOptions();visible('overlayRecovery',true);$('overlayRoute')?.setAttribute('aria-expanded','true');
-  put('saveStatus',active.loaded ? 'Page received' : 'No page response');
-}
-const scripts = new Map(), scramjetTransports = new Map(); let uvPromise, scramjetPromise, scramjetController, scramjetFrame;
-function loadScript(src) { if (scripts.has(src)) return scripts.get(src); const promise = new Promise((resolve,reject) => { const script=document.createElement('script');let timer; const finish=(error)=>{clearTimeout(timer);script.onload=null;script.onerror=null;if(error){script.remove();reject(error);}else resolve();};script.src=src;script.onload=()=>finish();script.onerror=()=>finish(new Error('A browser engine file could not load.'));timer=setTimeout(()=>finish(new Error('A browser engine file took too long to load.')),18000);document.head.appendChild(script); }).catch(error => { scripts.delete(src); throw error; }); scripts.set(src,promise); return promise; }
-async function activatedWorker(path,scope) { const registration = await navigator.serviceWorker.register(path,{scope}); const worker = registration.active || registration.installing || registration.waiting; if (!worker) throw new Error('The browser engine did not install.'); if (worker.state === 'activated') return worker; await timeout(new Promise((resolve,reject) => { worker.addEventListener('statechange',() => { if (worker.state === 'activated') resolve(); if (worker.state === 'redundant') reject(new Error('The browser engine failed to activate.')); }); }),18000,'The browser engine took too long to start.'); return registration.active || worker; }
-function secureProxy() { if (!window.isSecureContext || !navigator.serviceWorker) throw new Error('This proxy needs HTTPS or localhost. Aether Originals and direct games work here; open your HTTPS Aether address for proxies.'); }
-function originalStorage(item) { if (!item?.local) return null; const url=new URL(item.url,location.origin), tool=url.pathname==='/tools/index.html'?url.searchParams.get('tool'):null;const game=tool?`tool-${tool}`:url.searchParams.get('game'); if(tool&&!toolIds.has(tool))return null;return {key:tool?`aether.tools.${tool}`:`aether.arcade.${game}`,owner:`aether_v5_arcade_owner_${game}`,cache:`aether_v5_arcade_${user.uuid || 'offline'}_${game}`,game}; }
-function prepareOriginal(item) {
-  const storage = originalStorage(item); if (!storage) return;
-  const currentOwner = user.uuid || 'offline', previousOwner = readLocal(storage.owner,null);
-  if (previousOwner && previousOwner !== currentOwner) {
-    const previous = readLocal(storage.key,null); if (previous) writeLocal(`aether_v5_arcade_${previousOwner}_${storage.game}`,previous);
-    const fallback = readLocal(storage.cache,null), cloud = jsonValue(user.saves[storage.key],null), next = fallback || cloud;
-    if (next) writeLocal(storage.key,next); else { try { localStorage.removeItem(storage.key); } catch {} }
-  } else if (!previousOwner && readLocal(storage.key,null) === null) {
-    const cloud = jsonValue(user.saves[storage.key],null); if (cloud) writeLocal(storage.key,cloud);
-  }
-  // First adoption keeps standalone progress. Later profile switches isolate each game.
-  writeLocal(storage.owner,currentOwner);
-}
-function clearOriginalCache(item) { const storage = originalStorage(item); if (!storage) return; try { localStorage.removeItem(storage.cache); if (readLocal(storage.owner,null) === (user.uuid || 'offline')) localStorage.removeItem(storage.key); } catch {} }
-function ensureUV() { if (!uvPromise) uvPromise = (async () => { secureProxy(); await loadScript(engineAsset('/uv/uv.bundle.js')); await loadScript(engineAsset('/uv/uv.config.js')); await loadScript(engineAsset('/baremux/index.js')); if (!window.__uv$config || !window.BareMux?.BareMuxConnection) throw new Error('Ultraviolet could not initialize.'); const config = window.__uv$config; await activatedWorker(config.sw,config.prefix); const connection = new window.BareMux.BareMuxConnection(engineAsset('/baremux/worker.js')); await timeout(connection.setTransport(engineAsset('/epoxy/index.mjs'),[{wisp:`${location.protocol === 'https:' ? 'wss:' : 'ws:'}//${location.host}/wisp/`}]),18000,'The proxy transport did not respond.'); return config; })().catch(error => { uvPromise = null; throw error; }); return uvPromise; }
-async function getScramjetTransport(name) {
-  if (!scramjetTransports.has(name)) {
-    const ready = (async () => {
-      const wisp = `${location.protocol === 'https:' ? 'wss:' : 'ws:'}//${location.host}/wisp/`;
-      if (name === 'epoxy') {
-        const { default: EpoxyTransport } = await timeout(import(engineAsset('/epoxy-v3/index.mjs')),18000,'The Epoxy transport took too long to load.');
-        return new EpoxyTransport({wisp});
-      }
-      await loadScript(engineAsset('/libcurl/index.js'));
-      if (!window.LibcurlTransport?.LibcurlClient) throw new Error('Libcurl could not initialize.');
-      return new window.LibcurlTransport.LibcurlClient({wisp});
-    })().catch(error => { scramjetTransports.delete(name); throw error; });
-    scramjetTransports.set(name,ready);
-  }
-  return scramjetTransports.get(name);
-}
-async function ensureScramjet(name = 'libcurl', serial = active?.serial) {
-  if (!scramjetPromise) scramjetPromise = (async () => {
-    secureProxy();
-    await loadScript(engineAsset('/scramjet/scramjet.js'));
-    await loadScript(engineAsset('/controller/controller.api.js'));
-    const worker = await activatedWorker('/scramjet-sw.js','/service-sj/');
-    const api = window.$scramjetController;
-    if (!api?.Controller) throw new Error('Scramjet could not initialize.');
-    Object.assign(api.config,{prefix:'/service-sj/',scramjetPath:engineAsset('/scramjet/scramjet.js'),injectPath:engineAsset('/controller/controller.inject.js'),wasmPath:engineAsset('/scramjet/scramjet.wasm')});
-    const transport = await getScramjetTransport(name);
-    scramjetController = new api.Controller({serviceworker:worker,transport});
-    await timeout(scramjetController.wait(),18000,'Scramjet took too long to start.');
-    scramjetFrame = scramjetController.createFrame($('gameFrame'));
-  })().catch(error => { scramjetPromise = null; throw error; });
-  await scramjetPromise;
-  const transport = await getScramjetTransport(name);
-  if (active?.serial !== serial) return null;
-  scramjetController.setTransport(transport);
-  return scramjetFrame;
-}
-async function launch(item,options = {}) {
-  const url = item?.url || options.url; if (!url) return;
-  const route = launchHealth.chooseRoute(item,options,settings.scramjetTransport,routePreferences);
-  const {engine,transport} = launchHealth.routeOptions(route);
-  if (!options.same && (options.newTab ?? settings.newTab)) { if (openShell(item,engine,url,transport)) recordRecent(item); return; }
-  closeMore(); closePalette(); overlayInvoker = document.activeElement; const serial = ++launchSerial; clearTimeout(frameTimer); active?.recoveryCleanup?.();
-  active = {serial,launchId:launchHealth.createLaunchId(),openedAt:performance.now(),item:item || {name:'Web session',url},engine,transport,url,loaded:false,started:false,stage:'preparing',isolatedProxy:Boolean(isolatedProxyOrigin && ['uv','scramjet','rammer'].includes(engine))};
-  if ($('overlay')) $('overlay').dataset.engine = engine;
-  put('overlayEngine',item?.local && item.kind === 'app' ? 'Aether tool' : launchHealth.routeLabel(route));
-  visible('overlay',true); syncInert(); document.body.classList.add('overlay-open'); put('overlayTitle',item?.name || ({uv:'Ultraviolet',scramjet:'Scramjet',rammer:'Rammerhead'}[engine] || 'Web session')); put('overlayUrl',url); put('saveStatus',item?.local ? 'Aether save ready' : item?.kind === 'app' ? 'Export work from the app' : 'Site saves depend on the game');
-  if ($('overlayLogo')) { $('overlayLogo').hidden = false; $('overlayLogo').src = item?.logo ? artwork(item) : '/assets/aether-mark.webp'; $('overlayLogo').alt = ''; }
-  const originalLink = $('overlayOriginal'); if (originalLink) { const originalURL = new URL(url,location.origin); originalLink.hidden = engine === 'local'; originalLink.href = ['http:','https:'].includes(originalURL.protocol) ? originalURL.href : '#'; originalLink.setAttribute('aria-label',`Open ${item?.name || 'this site'} on its original website in a new tab`); }
-  visible('overlayRoute',engine !== 'local');
-  $('overlayRoute')?.setAttribute('aria-expanded','false');
-  const frame = $('gameFrame'); frame.src = 'about:blank'; frame.removeAttribute('credentialless'); loading(`Opening ${item?.name || 'your site'}`,engine === 'local' ? 'Ready here. No proxy needed.' : engine === 'direct' ? 'Connecting to the original creator.' : 'Starting the browser engine.'); $('overlayBack')?.focus();
-  renderLaunchOptions();
-  recordRecent(item);
-  if (item?.frameBlocked) toast('This editor blocks direct embedding. Use Original site for its normal editor, or try the proxy here.');
-  if (item?.launchNotes && ((engine === 'direct' && /Recommended direct/i.test(item.launchNotes)) || /portal|room|host|account|paid/i.test(item.access || ''))) toast(item.launchNotes);
-  try {
-    if (active.isolatedProxy) {
-      active.started = true;
-      active.viewerUrl = proxyViewerURL(engine,url,transport,active.launchId);
-      frame.src = active.viewerUrl;
-      // The separate proxy host must respond before its own status arrives.
-      frameTimer=setTimeout(()=>{if(active?.serial===serial&&!active.loaded)launchError(new Error('The browser page did not respond. Check the proxy hostname connection, then retry.'),serial);},65000);
-      return;
-    }
-    if (engine === 'local') { await profileGate;if (active?.serial !== serial) return; prepareOriginal(item); active.started = true; startNavigation(serial);const localURL=new URL(url,location.origin);localURL.searchParams.set('launchId',active.launchId);frame.src = localURL.href; }
-    else if (engine === 'direct') { if (window.crossOriginIsolated && !('credentialless' in frame)) throw new Error('Your browser needs a proxy for this game. Use Try another engine.'); frame.setAttribute('credentialless',''); active.started = true; frame.src = url; }
-    else if (engine === 'uv') { const config = await ensureUV(); if (active?.serial !== serial) return; active.started = true; frame.src = `${config.prefix}${config.encodeUrl(url)}`; }
-    else if (engine === 'scramjet') { const proxyFrame = await ensureScramjet(transport,serial); if (active?.serial !== serial) return; active.started = true; proxyFrame.go(url); }
-    else if (engine === 'rammer') { const controller = new AbortController(); const timer = setTimeout(() => controller.abort(),15000); let response; try { response = await fetch('/newsession',{signal:controller.signal}); } finally { clearTimeout(timer); } if (!response.ok) throw new Error(`Rammerhead session failed (${response.status})`); const session = (await response.text()).trim(); if (!/^[a-f0-9]{32}$/i.test(session)) throw new Error('Rammerhead returned an invalid session.'); if (active?.serial !== serial) return; if (!('credentialless' in frame)) throw new Error('Rammerhead needs a browser with credentialless frame support.'); frame.setAttribute('credentialless',''); active.started = true; frame.src = `/${session}/${url}`; }
-    else throw new Error('Unknown browser engine.');
-    if (engine !== 'local') startNavigation(serial);
-  } catch (error) { launchError(error,serial); }
-}
-function frameLoaded() {
-  if (!active?.started || active.isolatedProxy) return; try { if ($('gameFrame').contentWindow.location.href === 'about:blank') return; } catch {}
-  clearTimeout(frameTimer); active.loaded = true; active.loadedAt=performance.now();active.stage = 'document-loaded'; visible('frameLoading',false);
-  if(active.gameError){launchError(new Error(active.gameError),active.serial);return;}
-  active.issue=null;hideLaunchOptions(); put('saveStatus',active.engine === 'local' ? active.gameReady ? active.item.kind === 'app' ? 'Aether tool ready' : 'Aether Original ready' : active.item.kind === 'app' ? 'Loading tool' : 'Loading game code' : 'Page received'); sendGameInit();renderLaunchOptions();
-  // A document load is not a game-ready signal. Keep route controls available
-  // without guessing readiness from a timer or cross-origin input events.
-}
-function sendGameInit() {
-  if (!active?.item?.local || active.engine !== 'local') return;
-  const saves = {};
-  const key = originalStorage(active.item)?.key; if (key && Object.hasOwn(user.saves,key)) saves[key] = user.saves[key];
-  $('gameFrame').contentWindow?.postMessage({type:'gp-init',launchId:active.launchId,saves,settings:{motion:settings.motion}},location.origin);
-}
-function allowedGameKey(key,session) { if (typeof key !== 'string' || key.length > 512 || key.startsWith('__meta__:') || !session.item.local || session.engine !== 'local') return false; return key === originalStorage(session.item)?.key; }
-async function gameMessage(event) {
-  const session = active; if (!session || event.source !== $('gameFrame').contentWindow || !event.data || typeof event.data !== 'object') return;
-  const data = event.data;
-  if (session.isolatedProxy) {
-    if (event.origin !== isolatedProxyOrigin || !launchHealth.statusMatches(session,data)) return;
-    if (data.stage === 'preparing' || data.stage === 'engine-ready') { if(active.loaded)return;active.stage = data.stage;put('saveStatus',data.stage === 'engine-ready' ? 'Waiting for site' : 'Preparing');if(data.stage==='engine-ready')startNavigation(session.serial);renderLaunchOptions();return; }
-    if (data.stage === 'document-loaded') {
-      clearTimeout(frameTimer); active.loaded = true;active.loadedAt??=performance.now();active.issue=null;active.stage = data.stage; visible('frameLoading',false); hideLaunchOptions(); put('saveStatus','Page received');renderLaunchOptions();
-      return;
-    }
-    if (data.stage === 'error') { launchError(new Error(typeof data.message === 'string' ? data.message.slice(0,240) : 'The browser route needs another try.'),session.serial); return; }
+
+function queueChange(key, value) {
+  if (!state.auth.authenticated) {
+    if (value === null) delete state.guest.saves[key];
+    else state.guest.saves[key] = value;
+    state.guest.saveMeta[key] = { updatedAt: Date.now() };
+    storeGuest();
     return;
   }
-  if (event.origin !== location.origin || (session.item.local && data.launchId!==session.launchId)) return;
-  const profileAtRequest = user.uuid;
-  if (data.type === 'gp-ready') { sendGameInit(); return; }
-  if (['aether-arcade-ready','aether-tool-ready'].includes(data.type) && session.item.local) {active.gameReady=true;put('saveStatus',session.item.kind==='app'?'Aether tool ready':'Aether Original ready');return;}
-  if (data.type === 'aether-arcade-error' && session.item.local) {active.gameError='The local game code did not load. Retry this Original.';launchError(new Error(active.gameError),session.serial);return;}
-  if (['aether-arcade-exit','aether-tool-exit'].includes(data.type) && session.item.local) { closeOverlay(true); go(session.item.kind==='app'?'apps':'games'); return; }
-  if (data.type === 'aether-arcade-result' && session.item.local) { const gameId = new URL(session.url,location.origin).searchParams.get('game'); if (data.game === gameId && Number.isFinite(data.score) && data.score >= 0) { recordRecent(session.item,data.score); put('saveStatus',`Score: ${data.score}`); } return; }
-  if (!['gp-save','gp-delete','gp-save-batch'].includes(data.type)) return;
-  const ack = {type:data.type === 'gp-delete' ? 'gp-delete-result' : 'gp-save-result',requestId:data.requestId};
+  const pending = readPending();
+  pending[key] = { value, updatedAt: Date.now() };
+  writePending(pending);
+  if (value === null) delete state.profile.saves[key];
+  else state.profile.saves[key] = value;
+  cacheProfile();
+  scheduleSync();
+}
+
+function scheduleSync(delay = 500) {
+  clearTimeout(state.sync.timer);
+  if (!state.auth.authenticated || !state.online) { state.sync.status = state.online ? state.sync.status : 'offline'; return; }
+  state.sync.timer = setTimeout(() => { void flushSync(); }, delay);
+}
+
+async function flushSync() {
+  if (!state.auth.authenticated || state.sync.inFlight) return;
+  const pending = readPending();
+  const keys = Object.keys(pending);
+  if (!keys.length) { state.sync.status = 'synced'; updateSyncIndicators(); return; }
+  state.sync.inFlight = true;
+  state.sync.status = 'syncing';
+  updateSyncIndicators();
   try {
-    const saves = data.type === 'gp-save-batch' ? data.saves : {[data.key]:data.type === 'gp-delete' ? null : data.value};
-    if (!saves || typeof saves !== 'object' || Array.isArray(saves) || Object.keys(saves).length > 100 || Object.keys(saves).some(key => !allowedGameKey(key,session)) || JSON.stringify(saves).length > 128000) throw new Error('This game requested an invalid save.');
-    if (session.item.local) { const storage = originalStorage(session.item); const localValue = saves[storage.key]; if (localValue === null || localValue === undefined) { try { localStorage.removeItem(storage.cache); } catch {} } else writeLocal(storage.cache,localValue); }
-    put('saveStatus','Saving...');
-    const writes = {};
-    for (const [key,value] of Object.entries(saves)) { if (value === null || value === undefined) await api(`/api/save/${encodeURIComponent(key)}`,'DELETE'); else writes[key] = value; }
-    if (Object.keys(writes).length) await api('/api/save-batch','POST',{saves:writes});
-    if (user.uuid !== profileAtRequest) return;
-    for (const [key,value] of Object.entries(saves)) { if (value === null || value === undefined) delete user.saves[key]; else user.saves[key] = value; }
-    if (active?.serial === session.serial) { put('saveStatus','Saved'); event.source.postMessage({...ack,ok:true},event.origin); }
-  } catch (error) { if (active?.serial === session.serial) { put('saveStatus','Save failed'); event.source.postMessage({...ack,ok:false,error:error.message},event.origin); toast(`Game save failed: ${error.message}`); } }
+    const result = await api('/api/profile/sync', { method: 'POST', body: { changes: pending, clientId: state.clientId } });
+    const after = readPending();
+    for (const key of result.applied || []) {
+      if (after[key] && after[key].updatedAt === pending[key].updatedAt) delete after[key];
+    }
+    writePending(after);
+    state.profile.saves = result.saves || {};
+    state.profile.saveMeta = result.saveMeta || {};
+    cacheProfile();
+    state.sync.status = Object.keys(after).length ? 'pending' : 'synced';
+  } catch (error) {
+    state.sync.status = error.status === 0 || !state.online ? 'offline' : 'error';
+    if (error.status === 401) {
+      state.auth.authenticated = false; state.auth.account = null; state.auth.csrf = null;
+      renderCurrent();
+    }
+  } finally {
+    state.sync.inFlight = false;
+    updateSyncIndicators();
+    if (Object.keys(readPending()).length && state.online) scheduleSync(4000);
+  }
 }
 
-/* The timer uses an end timestamp so sleeping/background tabs do not lose time. */
-let timer = readLocal('aether_v5_timer',null) || {mode:'focus',running:false,total:settings.timerLen * 60,remaining:settings.timerLen * 60,endAt:0};
-if (!['focus','break'].includes(timer.mode) || !Number.isFinite(timer.total) || timer.total < 1 || timer.total > 3600) timer = {mode:'focus',running:false,total:1500,remaining:1500,endAt:0};
-timer.remaining = Math.max(0,Math.min(timer.total,Number(timer.remaining) || 0));
-if (timer.running && !Number.isFinite(timer.endAt)) timer.running = false;
-let lastTimerDisplay = -1;
-function timerSeconds() { return timer.running ? Math.max(0,Math.ceil((timer.endAt - Date.now()) / 1000)) : timer.remaining; }
-function persistTimer() { writeLocal('aether_v5_timer',timer); }
-function updateTimer(force = false) {
-  const remaining = timerSeconds();
-  if (timer.running && remaining === 0) { timer.running = false; timer.remaining = 0; timer.endAt = 0; persistTimer(); toast(timer.mode === 'focus' ? 'Stretch complete. Take a little breather.' : 'Break complete. Ready for another stretch?'); }
-  if (!force && remaining === lastTimerDisplay) return; lastTimerDisplay = remaining;
-  const display = `${String(Math.floor(remaining / 60)).padStart(2,'0')}:${String(remaining % 60).padStart(2,'0')}`;
-  put('timerDisplay',display); put('timerPhase',timer.mode === 'focus' ? 'FOCUS' : 'BREAK');
-  put('timerCaption',timer.running ? 'One small step at a time.' : remaining === 0 ? 'A little progress is still progress.' : remaining < timer.total ? 'Pick up where you paused.' : 'A fresh start, right here.');
-  const progress = Math.min(100,Math.max(0,100 * (1 - remaining / timer.total)));
-  $('timerRing')?.style.setProperty('--progress',String(progress)); $('timerRing')?.setAttribute('aria-valuenow',String(Math.round(progress))); $('timerRing')?.setAttribute('aria-valuetext',`${display} remaining`);
-  if ($('timerStart')) $('timerStart').innerHTML = `${icon(timer.running ? 'close' : 'play')} ${timer.running ? 'Pause' : remaining === 0 ? 'Start again' : remaining < timer.total ? 'Resume' : timer.mode === 'focus' ? 'Start focus' : 'Start break'}`;
-  put('timerMode',timer.mode === 'focus' ? 'Switch to a 5 minute break' : 'Switch to focus');
-  if ($('focusStatus')) $('focusStatus').innerHTML = `<span class="online-dot"></span> ${timer.running ? 'You are in your stretch' : remaining === 0 ? 'A stretch well spent' : 'Ready when you are'}`;
-  visible('timerNav',timer.running); put('timerNav',display);
-  $('focusTimerPanel')?.classList.toggle('is-running',timer.running);
-  document.body.dataset.timer = timer.running ? 'running' : 'idle';
+function updateSyncIndicators() {
+  document.querySelectorAll('[data-sync-status]').forEach(node => {
+    const status = state.sync.status;
+    node.textContent = status === 'synced' ? 'Synced' : status === 'syncing' ? 'Syncing' : status === 'pending' ? 'Waiting to sync' : status === 'offline' ? 'Offline - saved on this device' : status === 'error' ? 'Sync needs attention' : 'Up to date';
+  });
+  const badge = document.querySelector('[data-sync-badge]');
+  if (badge) badge.textContent = state.sync.status === 'offline' ? 'Offline' : Object.keys(readPending()).length ? 'Pending sync' : 'Synced';
 }
-function toggleTimer() { if (timer.running) { timer.remaining = timerSeconds(); timer.running = false; timer.endAt = 0; } else { if (timer.remaining <= 0) timer.remaining = timer.total; timer.running = true; timer.endAt = Date.now() + timer.remaining * 1000; } persistTimer(); updateTimer(true); }
-function resetTimer(mode = timer.mode) { timer = {mode,running:false,total:mode === 'break' ? 300 : settings.timerLen * 60,remaining:mode === 'break' ? 300 : settings.timerLen * 60,endAt:0}; persistTimer(); updateTimer(true); }
-function renderTodos() {
-  put('todoCount',`${todos.filter(t => !t.done).length} TO DO`);
-  if ($('todoList')) $('todoList').innerHTML = todos.length ? todos.map(t => `<li class="todo-item ${t.done ? 'done' : ''}"><label><input type="checkbox" data-todo-check="${esc(t.id)}" ${t.done ? 'checked' : ''}><span>${esc(t.text)}</span></label><button class="icon-btn" data-todo-delete="${esc(t.id)}" aria-label="Delete task ${esc(t.text)}">${icon('close')}</button></li>`).join('') : '<li class="todo-empty">Start with one small thing.</li>';
+
+function setFavorites(list) {
+  state.favorites = new Set((Array.isArray(list) ? list : []).filter(id => typeof id === 'string'));
+  document.querySelectorAll('[data-favorite]').forEach(button => {
+    button.setAttribute('aria-pressed', String(state.favorites.has(button.dataset.favorite)));
+  });
 }
-function renderFocus() { updateTimer(true); renderTodos(); const reward = [...recents.map(r => byId.get(r.id)).filter(Boolean),...games.filter(g => g.local)]; const seen = new Set(); const choices = reward.filter(g => !seen.has(g.id) && seen.add(g.id)).slice(0,3); if ($('quickLaunch')) $('quickLaunch').innerHTML = choices.map(g => `<button class="quick-game" data-launch="${esc(g.id)}">${g.logo ? `<img src="${esc(artwork(g))}" width="44" height="44" alt="" loading="lazy">` : icon('play')}<span>${esc(g.name)}<small>${esc(g.category)}</small></span>${icon('arrow')}</button>`).join(''); }
-function toggleFocus() { go(currentPage === 'focus' ? 'home' : 'focus'); }
-function validateSettings() { settings.scramjetTransport = settings.scramjetTransport === 'epoxy' ? 'epoxy' : 'libcurl'; settings.motion = ['system','full','reduced'].includes(settings.motion) ? settings.motion : 'system'; settings.density = ['comfortable','compact'].includes(settings.density) ? settings.density : 'comfortable'; settings.timerLen = [15,25,40,50].includes(Number(settings.timerLen)) ? Number(settings.timerLen) : 25; for (const key of ['newTab','focusDefault','confirmLeave']) settings[key] = Boolean(settings[key]); }
-function applySettings() { validateSettings(); const reduced = settings.motion === 'reduced' || (settings.motion === 'system' && matchMedia('(prefers-reduced-motion: reduce)').matches); for (const el of [document.documentElement,document.body]) { el.dataset.motion = reduced ? 'reduced' : 'full'; el.dataset.motionPreference = settings.motion; el.dataset.density = settings.density; } document.body.classList.toggle('reduce-motion',reduced); document.body.classList.toggle('compact',settings.density === 'compact'); if ($('proxyNewTab')) $('proxyNewTab').checked = settings.newTab; if ($('scramjetTransport')) $('scramjetTransport').value = settings.scramjetTransport; writeLocal('aether_v5_settings',settings); renderSettings(); if (active?.item?.local && active.loaded) sendGameInit(); if (typeof document.dispatchEvent === 'function' && typeof CustomEvent === 'function') document.dispatchEvent(new CustomEvent('aether:settings')); }
-const SHORTCUTS = [['Ctrl / ⌘ + K','Find a game, app, or page'],['Esc','Close the current overlay'],['/','Search this collection'],['G then H','Home'],['G then G','Games'],['G then A','Apps'],['G then P','Party'],['G then X','Proxies'],['G then R','Profile'],['G then S','Settings'],['F','Enter Focus']];
-function renderSettings() { if ($('setMotion')) $('setMotion').value = settings.motion; if ($('setDensity')) $('setDensity').value = settings.density; if ($('setTimerLen')) $('setTimerLen').value = String(settings.timerLen); for (const [id,key] of [['setNewTab','newTab'],['setFocusDefault','focusDefault'],['setConfirmLeave','confirmLeave']]) if ($(id)) $(id).checked = settings[key]; if ($('shortcutsList')) $('shortcutsList').innerHTML = SHORTCUTS.map(([keys,label]) => `<div class="shortcut-row"><span>${esc(label)}</span><kbd>${esc(keys)}</kbd></div>`).join(''); }
-async function copy(text,message) { if (!text) { toast('Nothing to copy yet.'); return; } try { await navigator.clipboard.writeText(text); toast(message || 'Copied'); } catch { toast('Your browser could not copy this. Select and copy the value instead.'); } }
-function saveGroups() {
-  const groups = new Map();
-  for (const [key,value] of Object.entries(user.saves || {})) { if (key.startsWith('__meta__:')) continue; const localId = key.startsWith('aether.arcade.') ? key.slice('aether.arcade.'.length) : key.startsWith('aether.tools.') ? 'tool-'+key.slice('aether.tools.'.length) : null; const group = localId ? `local:${localId}` : key.includes(':') ? `remote:${key.slice(0,key.indexOf(':'))}` : 'other'; if (!groups.has(group)) groups.set(group,{group,keys:[],values:[]}); const entry = groups.get(group); entry.keys.push(key); entry.values.push(value); }
-  return [...groups.values()].map(entry => { const id = entry.group.startsWith('local:') ? `aether-${entry.group.slice(6)}` : null; const item = id ? byId.get(id) : items.find(i => { try { return `remote:${new URL(i.url,location.origin).hostname}` === entry.group; } catch { return false; } }); return {...entry,item,name:item?.name || (entry.group === 'other' ? 'Other game progress' : entry.group.slice(7))}; });
+
+function toggleFavorite(id) {
+  if (!id) return;
+  if (state.favorites.has(id)) state.favorites.delete(id);
+  else state.favorites.add(id);
+  const list = [...state.favorites];
+  setFavorites(list);
+  queueChange(META.favorites, list);
 }
-function renderProfile() {
-  put('uuidBox',user.uuid ? profileRevealed ? user.uuid : `${user.uuid.slice(0,8)} •••• •••• ••••` : profileReady ? 'No profile key returned' : 'Profile unavailable. Retry the connection.'); put('revealUUID',profileRevealed ? 'Hide' : 'Show');
-  const groups = saveGroups(), count = groups.reduce((n,g) => n + g.keys.length,0); put('saveCount',`${count} ${count === 1 ? 'SAVE' : 'SAVES'}`);
-  if ($('savesList')) $('savesList').innerHTML = groups.length ? groups.map(entry => { const stats = entry.values.find(v => v && typeof v === 'object' && Number.isFinite(v.rounds)); const details = stats ? `${stats.rounds} rounds${Number.isFinite(stats.best) ? ` · Best ${stats.best}` : ''}` : `${entry.keys.length} saved ${entry.keys.length === 1 ? 'item' : 'items'}`; return `<div class="save-row"><div class="save-game">${entry.item?.logo ? `<img src="${esc(artwork(entry.item))}" width="44" height="44" alt="" loading="lazy">` : icon('cloud')}<div><strong>${esc(entry.name)}</strong><small>${esc(details)}</small></div></div><button class="text-btn danger" data-delete-group="${esc(entry.group)}" aria-label="Delete saved progress for ${esc(entry.name)}">Delete</button></div>`; }).join('') : '<div class="empty-state small"><h3>A fresh start.</h3><p>Supported games will keep their progress here. Favorites and Focus notes are stored separately.</p></div>';
+
+function addRecent(id) {
+  const list = Array.isArray(state.recents) ? state.recents.filter(entry => entry && entry.id !== id) : [];
+  list.unshift({ id, at: Date.now() });
+  state.recents = list.slice(0, 12);
+  queueChange(META.recents, state.recents);
 }
-async function exportProfile() {
-  try { await flushMetadata(); const fresh = await api('/api/user'); user = fresh; profileReady = true; const backup = {format:'aether-profile',version:5,exportedAt:new Date().toISOString(),...fresh}; const url = URL.createObjectURL(new Blob([JSON.stringify(backup)],{type:'application/json'})); const link = document.createElement('a'); link.href = url; link.download = `aether-profile-${new Date().toISOString().slice(0,10)}.json`; link.click(); setTimeout(() => URL.revokeObjectURL(url),10000); renderProfile(); toast('Backup downloaded. Keep it private with your profile key.'); } catch (error) { toast(`Backup failed: ${error.message}`); }
+
+function addHistory(url, title) {
+  if (!state.settings.historyEnabled) return;
+  const list = Array.isArray(profileMeta(META.history, [])) ? profileMeta(META.history, []) : [];
+  list.unshift({ url: String(url).slice(0, 2000), title: String(title || '').slice(0, 200), at: Date.now() });
+  queueChange(META.history, list.slice(0, 200));
 }
-async function importProfile(event) {
-  event.preventDefault(); const uuid = $('importInput').value.trim(); if (!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(uuid)) { toast('That profile key is not a valid key. Check the full value.'); return; }
-  const button = event.currentTarget.querySelector('button'); if (button) button.disabled = true;
-  try { closeOverlay(true); await flushMetadata(); await api('/api/import','POST',{uuid}); const fresh = await api('/api/user'); user = fresh; profileReady = true; hydrateProfile(); $('importInput').value = ''; toast('Profile restored. Your previous profile is kept.'); } catch (error) { toast(`Profile restore failed: ${error.message}`); } finally { if (button) button.disabled = false; }
-}
-async function restoreBackup(file) {
-  if (!file) return; if (file.size > 9 * 1024 * 1024) { toast('This backup is too large to restore.'); return; }
-  try { const backup = JSON.parse(await file.text()); if (!backup.saves || typeof backup.saves !== 'object' || Array.isArray(backup.saves) || Object.keys(backup.saves).length > 2000) throw new Error('This file is not an Aether profile backup.'); if (!confirm('Restore this backup into your current profile? Matching saved items will be replaced.')) return; closeOverlay(true); await flushMetadata(); await api('/api/save-batch','POST',{saves:backup.saves}); user = await api('/api/user'); profileReady = true; hydrateProfile(); toast('Backup restored and saved to your profile.'); } catch (error) { toast(`Backup restore failed: ${error.message}`); } finally { if ($('importBackupFile')) $('importBackupFile').value = ''; }
-}
-async function deleteSaveGroup(group) {
-  const entry = saveGroups().find(g => g.group === group); if (!entry || !confirm(`Delete saved progress for ${entry.name}?`)) return;
+
+// ---------- Auth ----------
+
+async function loadAuth() {
   try {
-    if (group.startsWith('remote:')) { await api(`/api/saves-by-game/${encodeURIComponent(group.slice(7))}`,'DELETE'); for (const key of entry.keys) delete user.saves[key]; }
-    else for (const key of entry.keys) { await api(`/api/save/${encodeURIComponent(key)}`,'DELETE'); delete user.saves[key]; }
-    clearOriginalCache(entry.item); if (active?.item?.id === entry.item?.id) closeOverlay(true); renderProfile(); toast('Saved progress deleted.');
-  } catch (error) { renderProfile(); toast(`Deletion did not finish: ${error.message}`); }
+    const status = await api('/api/auth/status', { csrf: false });
+    state.auth = { ...state.auth, ...status };
+  } catch {
+    state.auth.authenticated = false;
+  }
+  renderAccountChrome();
 }
-async function clearProfile() {
-  if (!confirm('Delete all saved games, favorites, notes, and tasks in this profile? Download a backup first if you want to keep them.')) return;
-  try { for (const pending of metadataTimers.values()) clearTimeout(pending); metadataTimers.clear(); await Promise.allSettled([...metadataPending]); await api('/api/user','DELETE'); closeOverlay(true); for (const item of games.filter(g => g.local)) clearOriginalCache(item); writeLocal(pendingKey(),{}); user.saves = {}; favorites = new Set(); recents = []; notes = ''; todos = []; cacheProfile(); if ($('focusNotes')) $('focusNotes').value = ''; renderFocus(); renderProfile(); refreshActivePage(); put('notesStatus','Saved'); toast('All profile saves deleted. Your profile key still works.'); } catch (error) { toast(`Deletion failed: ${error.message}`); }
-}
-function clearRecents() { recents = []; saveMetadata('recents',[]); refreshActivePage(); toast('Recent history cleared.'); }
 
-/* A party shares an actual game and score. Publishing is acknowledged by the server. */
-let partySocket = null, partyCode = '', partyConnecting = false, partyState = null, sharePending = null, roomRequest = false;
-function chatLine(entry) { const time = new Date(entry.at || Date.now()).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}); return `<div class="chat-message"><div><strong>${esc(entry.from || 'Someone')}</strong><time>${esc(time)}</time></div><p>${esc(entry.text || '')}</p></div>`; }
-function appendChat(entry) { const log = $('mpChatLog'); if (!log) return; log.insertAdjacentHTML('beforeend',chatLine(entry)); while (log.children.length > 100) log.firstElementChild.remove(); log.scrollTop = log.scrollHeight; }
-function renderMembers(members) { if ($('mpMembers')) $('mpMembers').innerHTML = (Array.isArray(members) ? members : []).map(member => `<span class="member-chip"><span class="online-dot"></span>${esc(typeof member === 'string' ? member : member.userName || member.name || 'Someone')}</span>`).join(''); }
-function renderPartyState(state,from = '') {
-  partyState = state; const view = $('mpStateView'); if (!view) return;
-  const item = state && resolveItem(state.gameId || state.game?.id || state.game?.url || state.url);
-  if (!item) { view.innerHTML = '<p class="muted">Share your last game to give your party something to play.</p>'; return; }
-  const score = Number.isFinite(state.score) && state.score >= 0 ? `<span class="shared-score">Latest score: ${esc(state.score)}</span>` : '';
-  view.innerHTML = `<div class="shared-game-card">${item.logo ? `<img src="${esc(artwork(item))}" width="56" height="56" alt="" loading="lazy">` : icon('games')}<div><strong>${esc(item.name)}</strong><small>${esc(from || state.sharedBy || 'Your party')} shared this</small>${score}</div><button class="btn" data-launch="${esc(item.id)}">Play ${icon('play')}</button></div>`;
+async function loadProfile() {
+  if (!state.auth.authenticated) {
+    state.guest = local('aether6_guest', { saves: {}, saveMeta: {} });
+    state.guest.saves ||= {};
+    state.guest.saveMeta ||= {};
+    setFavorites(profileMeta(META.favorites, local('aether6_favorites', [])));
+    state.recents = profileMeta(META.recents, local('aether6_recents', []));
+    mergeSettings(profileMeta(META.settings, local('aether6_settings', {})));
+    return;
+  }
+  const cached = local(cacheKey(), null);
+  try {
+    const data = await api('/api/profile');
+    state.profile = { saves: data.profile.saves || {}, saveMeta: data.profile.saveMeta || {}, uuid: data.profile.uuid, updated: data.profile.updated };
+    cacheProfile();
+  } catch (error) {
+    if (cached) { state.profile = { saves: cached.saves || {}, saveMeta: cached.saveMeta || {} }; toast('Showing your cached profile until Aether reconnects.', { error: true }); }
+    else toast(error.message, { error: true });
+  }
+  setFavorites(profileMeta(META.favorites, state.auth.authenticated ? [] : local('aether6_favorites', [])));
+  state.recents = profileMeta(META.recents, state.auth.authenticated ? [] : local('aether6_recents', []));
+  mergeSettings(profileMeta(META.settings, local('aether6_settings', {})));
+  // Replay any changes made on this device while offline.
+  if (Object.keys(readPending()).length) scheduleSync(50);
 }
-async function refreshRooms() { if (roomRequest) return; roomRequest = true; const button = $('refreshRoomsBtn'); if (button) button.disabled = true; try { const data = await api('/api/rooms'); if ($('roomList')) $('roomList').innerHTML = data.rooms?.length ? data.rooms.map(room => `<button class="room-row" data-room="${esc(room.code)}"><span><strong>${esc(room.name || room.code)}</strong><small>${esc(room.code)}</small></span><span>${Number(room.members) || 0} ${(Number(room.members) || 0) === 1 ? 'person' : 'people'} ${icon('arrow')}</span></button>`).join('') : '<p class="muted">No rooms yet. Start one and invite a friend.</p>'; } catch (error) { if ($('roomList')) $('roomList').innerHTML = `<p class="muted">Rooms could not load. ${esc(error.message)}</p>`; } finally { roomRequest = false; if (button) button.disabled = false; } }
-function endShare(message) { if (!sharePending) return; clearTimeout(sharePending.timer); sharePending = null; if ($('mpShareBtn')) $('mpShareBtn').disabled = false; if (message) toast(message); }
-function leaveParty(force = false) { if (partyCode && !force && settings.confirmLeave && !confirm('Leave this party?')) return false; const socket = partySocket; partySocket = null; partyCode = ''; partyConnecting = false; endShare(); socket?.close(); visible('mpRoomView',false); if ($('mpCreate')) $('mpCreate').disabled = false; if ($('mpJoinBtn')) $('mpJoinBtn').disabled = false; return true; }
-function joinParty(room = '') {
-  room = String(room).trim().toUpperCase(); const name = $('mpName')?.value.trim().slice(0,24) || 'Guest';
-  if (room && !/^[A-Z0-9]{4,12}$/.test(room)) { toast('Enter a room code with 4 to 12 letters or numbers.'); return; }
-  if (partyConnecting) return; if (!leaveParty()) return;
-  writeLocal('aether_v5_party_name',name); partyConnecting = true; if ($('mpCreate')) $('mpCreate').disabled = true; if ($('mpJoinBtn')) $('mpJoinBtn').disabled = true;
-  const socket = new WebSocket(`${location.protocol === 'https:' ? 'wss:' : 'ws:'}//${location.host}/ws`); partySocket = socket;
-  const handshake = setTimeout(() => { if (partySocket === socket && !partyCode) { leaveParty(true); toast('The party connection took too long. Try again.'); } },15000);
-  socket.addEventListener('open',() => { if (partySocket === socket) socket.send(JSON.stringify({type:'join',room,userName:name})); });
-  socket.addEventListener('message',event => { if (partySocket !== socket) return; let data; try { data = JSON.parse(event.data); } catch { return; }
-    if (data.type === 'joined') { clearTimeout(handshake); partyConnecting = false; partyCode = data.code; put('mpRoomCode',partyCode); visible('mpRoomView',true); if ($('mpChatLog')) $('mpChatLog').innerHTML = ''; (data.history || []).slice(-100).forEach(appendChat); renderMembers(data.members); renderPartyState(data.state); if ($('mpRoom')) $('mpRoom').value = partyCode; if ($('mpCreate')) $('mpCreate').disabled = false; if ($('mpJoinBtn')) $('mpJoinBtn').disabled = false; toast(`Joined room ${partyCode}`); }
-    else if (data.type === 'chat') appendChat(data.entry || {});
-    else if (data.type === 'members' || data.type === 'member-left') renderMembers(data.members);
-    else if (data.type === 'state') renderPartyState(data.state,data.from);
-    else if (data.type === 'state-published') { if (sharePending) { renderPartyState(sharePending.state,name); endShare('Game shared with your party.'); } }
-    else if (data.type === 'error') { endShare(); toast(data.message || data.error || 'The party request failed.'); if (!partyCode) leaveParty(true); }
-  });
-  socket.addEventListener('close',() => { clearTimeout(handshake); if (partySocket === socket) { const wasJoined = Boolean(partyCode); leaveParty(true); toast(wasJoined ? 'Party disconnected. You can join again.' : 'The party connection closed. Try again.'); } });
-  socket.addEventListener('error',() => { if (partySocket === socket) toast('The party connection failed.'); });
-}
-function shareGame() { if (!partyCode || partySocket?.readyState !== WebSocket.OPEN) { toast('Join a party first.'); return; } if (sharePending) return; const item = active?.item?.id && byId.get(active.item.id) || byId.get(recents[0]?.id); if (!item) { toast('Play a game first, then share it.'); return; } const recent = recents.find(r => r.id === item.id); const state = {gameId:item.id,game:{id:item.id,name:item.name},score:Number.isFinite(recent?.score) ? recent.score : undefined,sharedBy:$('mpName')?.value.trim().slice(0,24) || 'Guest',at:Date.now()}; if ($('mpShareBtn')) $('mpShareBtn').disabled = true; sharePending = {state,timer:setTimeout(() => endShare('Sharing was not acknowledged. Try again.'),8000)}; try { partySocket.send(JSON.stringify({type:'state',state})); } catch { endShare('The game could not be shared.'); } }
-let paletteChoices = [], paletteIndex = 0;
-function openPalette() { closeMore(); paletteInvoker = document.activeElement; visible('palette',true); syncInert(); if ($('paletteInput')) { $('paletteInput').value = ''; $('paletteInput').focus(); } renderPalette(); }
-function closePalette() { if (!$('palette') || $('palette').hidden) return; visible('palette',false); syncInert(); paletteInvoker?.focus?.(); }
-function renderPalette() {
-  const query = $('paletteInput')?.value.trim().toLowerCase() || '';
-  const pages = Object.entries(PAGE_META).filter(([id,[name]]) => !query || `${id} ${name}`.toLowerCase().includes(query)).map(([page,[name]]) => ({page,name,category:'Page'}));
-  const candidates = query ? items.filter(i => i.search.includes(query)) : [...recents.map(r => byId.get(r.id)).filter(Boolean),...games.filter(g => g.featured || g.local)];
-  const unique = new Set(); paletteChoices = [...pages,...candidates.filter(i => !unique.has(i.id) && unique.add(i.id))].slice(0,30); paletteIndex = Math.min(paletteIndex,Math.max(0,paletteChoices.length - 1));
-  if ($('paletteResults')) $('paletteResults').innerHTML = paletteChoices.length ? paletteChoices.map((choice,i) => `<button role="option" id="palette-option-${i}" class="palette-result ${i === paletteIndex ? 'active' : ''}" data-palette-index="${i}" aria-selected="${i === paletteIndex}">${choice.page ? icon(choice.page === 'home' ? 'home' : choice.page) : choice.logo ? `<img src="${esc(artwork(choice))}" width="36" height="36" alt="" loading="lazy">` : icon('play')}<span><strong>${esc(choice.name)}</strong><small>${esc(choice.category)}</small></span>${icon('arrow')}</button>`).join('') : '<p class="palette-empty">Nothing found. Try another search.</p>';
-  $('paletteInput')?.setAttribute('aria-activedescendant',paletteChoices.length ? `palette-option-${paletteIndex}` : '');
-}
-function choosePalette(index) { const choice = paletteChoices[index]; if (!choice) return; closePalette(); if (choice.page) go(choice.page); else launch(choice); }
-function focusSearch() { const search = currentPage === 'games' ? $('gameSearch') : currentPage === 'apps' ? $('appSearch') : null; if (search) search.focus(); else openPalette(); }
-function paletteKeys(event) { if (!['ArrowDown','ArrowUp','Enter'].includes(event.key)) return; event.preventDefault(); if (event.key === 'Enter') { choosePalette(paletteIndex); return; } paletteIndex = (paletteIndex + (event.key === 'ArrowDown' ? 1 : -1) + Math.max(1,paletteChoices.length)) % Math.max(1,paletteChoices.length); renderPalette(); $(`palette-option-${paletteIndex}`)?.scrollIntoView({block:'nearest'}); }
 
-let shortcutPrefix = 0;
-function keyboard(event) {
-  trapFocus(event);
-  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') { event.preventDefault(); !$('palette')?.hidden ? closePalette() : openPalette(); return; }
-  if (event.key === 'Escape') { if ($('moreMenu')&&!$('moreMenu').hidden)closeMore();else if (!$('palette')?.hidden) closePalette();else if(!$('overlayRecovery')?.hidden)hideLaunchOptions();else closeOverlay();return; }
-  if (event.target.closest('input,textarea,select,[contenteditable="true"]') || event.ctrlKey || event.metaKey || event.altKey || !$('overlay')?.hidden) return;
-  const key = event.key.toLowerCase(); if (key === '/') { event.preventDefault(); focusSearch(); return; }
-  if (key === '?') { go('settings'); return; } if (key === 'f') { toggleFocus(); return; }
-  if (Date.now() - shortcutPrefix < 1000) { shortcutPrefix = 0; const page = {h:'home',g:'games',a:'apps',p:'multiplayer',x:'proxies',r:'profile',s:'settings'}[key]; if (page) { event.preventDefault(); go(page); return; } }
-  if (key === 'g') shortcutPrefix = Date.now();
+async function signOut() {
+  try { await api('/api/auth/logout', { method: 'POST' }); } catch {}
+  state.auth = { authenticated: false, account: null, csrf: null, providers: state.auth.providers, reauthRequired: false };
+  state.profile = { saves: {}, saveMeta: {} };
+  state.favorites = new Set(); state.recents = [];
+  state.settings = { theme: 'system', motion: 'system', historyEnabled: false };
+  renderAccountChrome();
+  navigate('#auth');
 }
-function bindUI() {
-  document.addEventListener('click',event => {
-    const button = event.target.closest('button,[data-page]'); if (!button || button.disabled) return;
-    if(button.dataset.preset){const kind=button.dataset.collectionKind,state=kind==='games'?library:appFilter;state.collection=button.dataset.preset;state.category='all';if(kind==='games')library.limit=48;kind==='games'?renderGames():renderApps();$(kind+'Collections')?.querySelector('[data-preset='+state.collection+']')?.focus({preventScroll:true});return;}
-    if(button.dataset.browse){const kind=button.dataset.browse;if(kind==='games')resetGames();else{appFilter.query='';appFilter.favorites=false;if($('appSearch'))$('appSearch').value='';}const state=kind==='games'?library:appFilter;state.collection=button.dataset.browseCollection||'all';state.category='all';go(kind);document.querySelector(`#page-${kind} .discovery-library`)?.scrollIntoView({block:'start',behavior:document.body.dataset.motion==='reduced'?'instant':'smooth'});return;}
-    if (button.dataset.page) { go(button.dataset.page); return; }
-    if (button.dataset.favorite) { favorite(byId.get(button.dataset.favorite)); return; }
-    if (button.dataset.launch) { launch(byId.get(button.dataset.launch)); return; }
-    if (button.dataset.category) { const state = button.dataset.collection === 'games' ? library : appFilter; state.category = button.dataset.category; library.limit = 48; button.dataset.collection === 'games' ? renderGames() : renderApps(); return; }
-    if (button.dataset.deleteGroup) { deleteSaveGroup(button.dataset.deleteGroup); return; }
-    if (button.dataset.todoDelete) { todos = todos.filter(t => t.id !== button.dataset.todoDelete); saveMetadata('todos',todos); renderTodos(); return; }
-    if (button.dataset.room) { joinParty(button.dataset.room); return; }
-    if (button.dataset.paletteIndex !== undefined) choosePalette(Number(button.dataset.paletteIndex));
+
+function renderAccountChrome() {
+  const account = state.auth.account;
+  const label = account ? account.email.split('@')[0] : 'Sign in';
+  $('accountLabel').textContent = label;
+  $('accountAvatar').textContent = account ? initials(account.email) : 'A';
+  $('signOutButton').hidden = !account;
+  $('signInButton').hidden = Boolean(account);
+  document.querySelector('[data-menu="admin"]').hidden = !account?.roles?.includes('admin');
+  const head = $('accountMenuHead');
+  head.innerHTML = account
+    ? `<strong>${esc(account.email)}</strong><span>${account.roles.includes('admin') ? 'Administrator · ' : ''}${account.emailVerified ? 'Verified email' : 'Email not verified'}</span>`
+    : `<strong>Not signed in</strong><span>Local browsing as a guest</span>`;
+}
+
+// ---------- WebAuthn helpers ----------
+
+function b64urlToBytes(value) {
+  const base64 = String(value).replace(/-/g, '+').replace(/_/g, '/');
+  const padded = base64 + '='.repeat((4 - base64.length % 4) % 4);
+  const binary = atob(padded);
+  return Uint8Array.from(binary, char => char.charCodeAt(0));
+}
+function bytesToB64url(buffer) {
+  const bytes = new Uint8Array(buffer);
+  let binary = '';
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+const passkeysAvailable = () => Boolean(window.PublicKeyCredential && navigator.credentials);
+
+async function registerPasskey() {
+  if (!passkeysAvailable()) throw new Error('This browser does not support passkeys');
+  const { options, challengeId } = await api('/api/auth/passkey/register/options', { method: 'POST', body: {} });
+  const publicKey = {
+    ...options,
+    challenge: b64urlToBytes(options.challenge),
+    user: { ...options.user, id: b64urlToBytes(options.user.id) },
+    excludeCredentials: (options.excludeCredentials || []).map(item => ({ ...item, id: b64urlToBytes(item.id) })),
+  };
+  const credential = await navigator.credentials.create({ publicKey });
+  if (!credential) throw new Error('Passkey creation was cancelled');
+  await api('/api/auth/passkey/register/verify', {
+    method: 'POST',
+    body: {
+      challengeId,
+      name: navigator.userAgent.includes('Mobile') ? 'Mobile device' : 'This device',
+      response: {
+        id: credential.id, rawId: bytesToB64url(credential.rawId), type: credential.type,
+        authenticatorAttachment: credential.authenticatorAttachment || undefined,
+        clientExtensionResults: credential.getClientExtensionResults?.() || {},
+        response: {
+          clientDataJSON: bytesToB64url(credential.response.clientDataJSON),
+          attestationObject: bytesToB64url(credential.response.attestationObject),
+          transports: credential.response.getTransports?.() || [],
+        },
+      },
+    },
   });
-  document.addEventListener('change',event => { if (event.target.dataset.todoCheck) { const todo = todos.find(t => t.id === event.target.dataset.todoCheck); if (todo) { todo.done = event.target.checked; saveMetadata('todos',todos); renderTodos(); } } });
-  document.addEventListener('error',event => { if (event.target.tagName !== 'IMG') return; const image = event.target; image.hidden = true; image.parentElement?.classList.add('art-failed'); },true);
-  on('gameSearch','input',delay(() => { library.query = $('gameSearch').value.trim(); library.limit = 48; renderGames(); }));
-  on('appSearch','input',delay(() => { appFilter.query = $('appSearch').value.trim(); renderApps(); }));
-  on('gamesFavorites','click',() => { library.favorites = !library.favorites; library.limit = 48; renderGames(); });
-  on('appsFavorites','click',() => { appFilter.favorites = !appFilter.favorites; renderApps(); });
-  on('gameAvailability','change',() => { library.availability = $('gameAvailability').value; library.limit = 48; renderGames(); });
-  on('gameSort','change',() => { library.sort = $('gameSort').value; library.limit = 48; renderGames(); });
-  on('gamesLoadMore','click',() => { library.limit += 48; renderGames(true); });
-  for (const id of ['resetGameFilters','emptyResetGames']) on(id,'click',resetGames);
-  for (const id of ['allOriginalsBtn','originalsCollection']) on(id,'click',() => { resetGames(); library.availability = 'local'; if ($('gameAvailability')) $('gameAvailability').value = 'local'; go('games'); });
-  on('timerNav','click',() => go('focus'));
-  on('allFavoritesBtn','click',() => { resetGames(); library.favorites = true; go('games'); });
-  on('surpriseBtn','click',() => { const pool = games.filter(g => g.local || g.launch === 'direct'); if (pool.length) launch(pool[Math.floor(Math.random() * pool.length)]); });
-  for (const id of ['clearRecentsBtn','settingsClearRecents']) on(id,'click',clearRecents);
-  for (const id of ['paletteBtn','sidebarSearch']) on(id,'click',openPalette);
-  on('paletteClose','click',closePalette); on('palette','click',event => { if (event.target === $('palette')) closePalette(); });
-  for(const id of ['resetAppFilters','emptyResetApps'])on(id,'click',resetApps);
-  on('navMore','click',()=>{$('moreMenu')?.hidden?openMore():closeMore();});
-  on('moreClose','click',closeMore);on('moreMenu','click',event=>{if(event.target===$('moreMenu'))closeMore();});
-  on('paletteInput','input',delay(() => { paletteIndex = 0; renderPalette(); },80)); on('paletteInput','keydown',paletteKeys);
-  on('focusToggle','click',toggleFocus); on('timerStart','click',toggleTimer); on('timerReset','click',() => resetTimer()); on('timerMode','click',() => resetTimer(timer.mode === 'focus' ? 'break' : 'focus'));
-  on('focusNotes','input',() => { notes = $('focusNotes').value.slice(0,8000); saveMetadata('focus_notes',notes,650); });
-  on('todoForm','submit',event => { event.preventDefault(); const text = $('todoInput').value.trim(); if (!text) return; if (todos.length >= 100) { toast('You have 100 tasks. Finish or clear a few before adding more.'); return; } todos.push({id:crypto.randomUUID?.() || `${Date.now()}-${Math.random()}`,text:text.slice(0,180),done:false}); $('todoInput').value = ''; saveMetadata('todos',todos); renderTodos(); });
-  $$('.proxy-launch-form').forEach(form => form.addEventListener('submit',event => { event.preventDefault(); try { const url = normalizeTarget(form.querySelector('input').value); launch(null,{url,engine:form.dataset.engine,newTab:$('proxyNewTab')?.checked}); } catch (error) { toast(error.message); } }));
-  on('gameFrame','load',frameLoaded); window.addEventListener('message',gameMessage);
-  on('scramjetTransport','change',() => { settings.scramjetTransport = $('scramjetTransport').value; applySettings(); saveMetadata('settings',settings); });
-  on('overlayBack','click',() => closeOverlay()); on('cancelLaunch','click',() => closeOverlay(true));
-  on('overlayReload','click',() => { if (active) launch(active.item,{url:active.url,engine:active.engine,transport:active.transport,same:true}); });
-  on('retryLaunch','click',() => { if (active) launch(active.item,{url:active.url,engine:active.engine,transport:active.transport,same:true}); });
-  const tryOtherEngine = () => { if (!active || active.item.local) return; const next=launchHealth.nextRoute(active.item,launchHealth.routeId(active.engine,active.transport));launch(active.item,{url:active.url,...launchHealth.routeOptions(next),same:true}); };
-  on('tryOtherEngine','click',tryOtherEngine);on('overlayRoute','click',() => { if ($('overlayRecovery').hidden) showLaunchOptions();else hideLaunchOptions(); });
-  on('dismissRecovery','click',hideLaunchOptions);on('keepWaiting','click',hideLaunchOptions);
-  on('launchRouteForm','submit',event => {event.preventDefault();if(!active || active.item.local)return;const route=$('launchRoute').value;if(!launchHealth.routesFor(active.item).includes(route))return;launch(active.item,{url:active.url,...launchHealth.routeOptions(route),same:true});});
-  on('rememberRoute','click',() => {if(!active?.loaded || active.item.local || !byId.has(active.item.id))return;routePreferences=launchHealth.validatePreferences({...routePreferences,[active.item.id]:{route:launchHealth.routeId(active.engine,active.transport),url:active.item.url,at:Date.now()}});if(!writeLocal(routePreferenceKey,routePreferences)){toast('This browser could not remember the route.');return;}active.confirmed=true;active.issue=null;renderLaunchOptions();put('saveStatus','You confirmed working');toast('Working route remembered on this browser.');});
-  on('forgetRoute','click',() => {if(!active)return;delete routePreferences[active.item.id];writeLocal(routePreferenceKey,routePreferences);active.confirmed=false;renderLaunchOptions();toast('Saved route forgotten.');});
-  on('overlayNewTab','click',() => { if (active) openShell(active.item,active.engine,active.url,active.transport); });
-  on('proxyAuthTab','click',openStandaloneViewer);
-  on('openAetherBlank','click',() => { const result=window.AetherBlankLaunch?.openAetherBlank();if(!result?.ok)toast(result?.error||'The blank tab launcher did not load. Reload Aether.'); });
-  on('overlayFullscreen','click',async () => { try { if (document.fullscreenElement) await document.exitFullscreen(); else await $('gameFrame').requestFullscreen(); } catch { toast('This browser could not enter fullscreen.'); } });
-  on('revealUUID','click',() => { profileRevealed = !profileRevealed; renderProfile(); }); on('copyUUIDBtn','click',() => copy(user.uuid,'Profile key copied. Keep it private.'));
-  on('exportProfileBtn','click',exportProfile); on('settingsExport','click',exportProfile); on('importForm','submit',importProfile); on('clearAllBtn','click',clearProfile);
-  on('importBackupBtn','click',() => $('importBackupFile')?.click()); on('importBackupFile','change',event => restoreBackup(event.target.files?.[0]));
-  for (const [id,key] of [['setMotion','motion'],['setDensity','density'],['setTimerLen','timerLen'],['setNewTab','newTab'],['setFocusDefault','focusDefault'],['setConfirmLeave','confirmLeave']]) on(id,'change',() => { settings[key] = $(id).type === 'checkbox' ? $(id).checked : $(id).value; applySettings(); saveMetadata('settings',settings); if (key === 'timerLen' && !timer.running && timer.mode === 'focus') resetTimer('focus'); });
-  on('mpCreate','click',() => joinParty()); on('mpJoinBtn','click',() => joinParty($('mpRoom').value)); on('mpRoom','keydown',event => { if (event.key === 'Enter') { event.preventDefault(); joinParty($('mpRoom').value); } });
-  on('mpLeaveBtn','click',() => { if (leaveParty()) toast('Left the party.'); }); on('mpCopyBtn','click',() => copy(partyCode,'Room code copied.')); on('refreshRoomsBtn','click',refreshRooms); on('mpShareBtn','click',shareGame);
-  on('mpChatForm','submit',event => { event.preventDefault(); const text = $('mpChatInput').value.trim(); if (!text) return; if (!partyCode || partySocket?.readyState !== WebSocket.OPEN) { toast('The party is not connected.'); return; } try { partySocket.send(JSON.stringify({type:'chat',text:text.slice(0,500)})); $('mpChatInput').value = ''; } catch { toast('The message could not be sent.'); } });
-  on('catalogRetry','click',async () => { $('catalogRetry').disabled = true; await loadCatalog(); $('catalogRetry').disabled = false; });
-  window.addEventListener('hashchange',() => { if (active) closeOverlay(true); go(location.hash.slice(1),false); });
-  window.addEventListener('popstate',() => { if (active) closeOverlay(true); go(location.hash.slice(1),false); });
-  document.addEventListener('keydown',keyboard); document.addEventListener('visibilitychange',() => { if (!document.hidden) updateTimer(true); });
-  matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',applySettings);
-  window.addEventListener('beforeunload',event => { if (partyCode && settings.confirmLeave) { event.preventDefault(); event.returnValue = ''; } });
-  setInterval(updateTimer,500); setInterval(() => { if (currentPage === 'multiplayer' && !document.hidden) refreshRooms(); },15000);
-  if ($('mpName')) $('mpName').value = readLocal('aether_v5_party_name','');
-  if (!window.isSecureContext || !navigator.serviceWorker) { visible('proxyContextNotice',true); put('proxyContextNotice','Ultraviolet and Scramjet need HTTPS or localhost. Try your HTTPS Aether address for these engines. Local games and direct play are available here.'); }
+  toast('Passkey added');
 }
+
+async function loginWithPasskey(email = '') {
+  if (!passkeysAvailable()) throw new Error('This browser does not support passkeys');
+  const { options, challengeId } = await api('/api/auth/passkey/login/options', { method: 'POST', body: { email } });
+  const publicKey = {
+    ...options,
+    challenge: b64urlToBytes(options.challenge),
+    allowCredentials: (options.allowCredentials || []).map(item => ({ ...item, id: b64urlToBytes(item.id) })),
+  };
+  const credential = await navigator.credentials.get({ publicKey });
+  if (!credential) throw new Error('Passkey sign-in was cancelled');
+  const response = {
+    id: credential.id, rawId: bytesToB64url(credential.rawId), type: credential.type,
+    authenticatorAttachment: credential.authenticatorAttachment || undefined,
+    clientExtensionResults: credential.getClientExtensionResults?.() || {},
+    response: {
+      clientDataJSON: bytesToB64url(credential.response.clientDataJSON),
+      authenticatorData: bytesToB64url(credential.response.authenticatorData),
+      signature: bytesToB64url(credential.response.signature),
+      userHandle: credential.response.userHandle ? bytesToB64url(credential.response.userHandle) : undefined,
+    },
+  };
+  const result = await api('/api/auth/passkey/login/verify', { method: 'POST', body: { challengeId, response } });
+  await afterSignIn(result);
+}
+
+async function afterSignIn(result, { keepAuthView = false } = {}) {
+  state.auth = { ...state.auth, authenticated: true, account: result.account, csrf: result.csrf, reauthRequired: false };
+  renderAccountChrome();
+  await loadProfile();
+  const intended = state.intendedRoute;
+  state.intendedRoute = null;
+  if (keepAuthView) renderCurrent();
+  else navigate(intended || '#home');
+}
+
+// ---------- Catalog ----------
+
 async function loadCatalog() {
-  try { const data = await api('/api/games?v=5.5.2'); indexCatalog(data); try { sessionStorage.setItem('aether_catalog_v5',JSON.stringify(data)); } catch {} visible('catalogNotice',false); hydrateProfile(); }
-  catch (error) { visible('catalogNotice',true); put('catalogNoticeText',`The library could not refresh. ${error.message}`); }
+  try {
+    const data = await api('/api/games', { csrf: false });
+    state.catalog.items = data.games || [];
+    state.catalog.summary = data.summary;
+    state.catalog.byId = new Map(state.catalog.items.map(item => [item.id, item]));
+    state.catalog.loaded = true;
+    state.catalog.error = null;
+  } catch (error) {
+    state.catalog.error = error.message;
+  }
 }
-async function boot() {
-  bindUI(); applySettings(); updateTimer(true);
-  for(const page of ['page-focus','page-profile','page-settings']) {$(page).inert=true;$(page).setAttribute('aria-busy','true');}
-  go(location.hash.slice(1) || (settings.focusDefault ? 'focus' : 'home'),false);
-  let settleProfile;profileGate=new Promise(resolve=>{settleProfile=resolve;});
-  const catalogRequest=api('/api/games?v=5.5.2').then(data=>{indexCatalog(data);refreshActivePage();return data;});
-  const [catalogResult,userResult] = await Promise.allSettled([catalogRequest,api('/api/user')]);
-  if (catalogResult.status === 'fulfilled') { indexCatalog(catalogResult.value); try { sessionStorage.setItem('aether_catalog_v5',JSON.stringify(catalogResult.value)); } catch {} }
-  else { let cached; try { cached = JSON.parse(sessionStorage.getItem('aether_catalog_v5')); } catch {} if (cached) indexCatalog(cached); visible('catalogNotice',true); put('catalogNoticeText',`${cached ? 'Showing the library from this tab. ' : ''}${catalogResult.reason.message}`); }
-  if (userResult.status === 'fulfilled') { user = {...userResult.value,saves:userResult.value.saves || {}}; profileReady = true; adoptOfflineMetadata(); }
-  else { user.uuid ||= cookieProfileUUID(); profileReady = false; toast(`Profile connection failed. Notes and favorites will stay on this device: ${userResult.reason.message}`); }
-  hydrateProfile();profileHydrated=true;settleProfile();
-  for(const page of ['page-focus','page-profile','page-settings']) {$(page).inert=false;$(page).removeAttribute('aria-busy');}
-  const parameters = new URLSearchParams(location.search), requestedGame = parameters.get('aether_game'), requestedEngine = parameters.get('aether_proxy'), requestedURL = parameters.get('aether_url'), requestedTransport = parameters.get('aether_transport') === 'epoxy' ? 'epoxy' : 'libcurl';
-  const requestedPage = location.hash.slice(1) || (settings.focusDefault ? 'focus' : 'home'); go(requestedPage,false);
-  if (requestedGame || requestedEngine || requestedURL) { parameters.delete('aether_game'); parameters.delete('aether_proxy'); parameters.delete('aether_url'); parameters.delete('aether_transport'); history.replaceState(null,'',`${location.pathname}${parameters.size ? `?${parameters}` : ''}${location.hash}`); if (requestedGame) { const item = resolveItem(requestedGame); if (item) launch(item,{same:true,transport:requestedTransport,engine:['direct','uv','scramjet','rammer'].includes(requestedEngine) ? requestedEngine : undefined}); else toast('That game is no longer in the library.'); } else if (requestedURL && ['direct','uv','scramjet','rammer'].includes(requestedEngine)) { try { launch(null,{url:normalizeTarget(requestedURL),engine:requestedEngine,transport:requestedTransport,same:true}); } catch (error) { toast(error.message); } } }
-  if ('scrollRestoration' in history) history.scrollRestoration='manual';
-  window.Aether = {version:'5.5.2',get favorites(){return [...favorites];},get recents(){return [...recents];},get activeGame(){return active?.item?.id || null;},go,openPalette};
-}
-window.openGame = (url,name) => launch(resolveItem(url) || {name:name || 'Game',url:decode(url),launch:'proxy'});
-window.openApp = window.openGame;
-window.launchProxy = (engine,id) => { try { launch(null,{url:normalizeTarget($(id)?.value),engine,newTab:$('proxyNewTab')?.checked}); } catch (error) { toast(error.message); } };
-window.closeOverlay = closeOverlay;
-window.go = go;
-if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded',boot,{once:true}); else boot();
 
-})();
+function itemById(id) { return state.catalog.byId.get(id) || null; }
+
+function categories() {
+  const counts = new Map();
+  for (const item of state.catalog.items) {
+    if (state.library.kind === 'app' && item.kind !== 'app') continue;
+    if (state.library.kind === 'game' && item.kind !== 'game') continue;
+    if (!item.category) continue;
+    counts.set(item.category, (counts.get(item.category) || 0) + 1);
+  }
+  return [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+}
+
+function filteredItems() {
+  const { query, category, sort, favorites, kind } = state.library;
+  const needle = query.trim().toLowerCase();
+  let items = state.catalog.items.filter(item => {
+    if (kind === 'game' && item.kind !== 'game') return false;
+    if (kind === 'app' && item.kind !== 'app') return false;
+    if (category !== 'all' && item.category !== category) return false;
+    if (favorites && !state.favorites.has(item.id)) return false;
+    if (!needle) return true;
+    return `${item.name} ${item.category} ${item.source} ${(item.tags || []).join(' ')} ${item.description}`.toLowerCase().includes(needle);
+  });
+  const collator = new Intl.Collator(undefined, { sensitivity: 'base', numeric: true });
+  items = items.slice().sort((a, b) => {
+    if (sort === 'category') return collator.compare(a.category || '', b.category || '') || collator.compare(a.name, b.name);
+    if (sort === 'source') return collator.compare(a.source || '', b.source || '') || collator.compare(a.name, b.name);
+    return collator.compare(a.name, b.name);
+  });
+  return items;
+}
+
+// ---------- Routing ----------
+
+function parseHash() {
+  const raw = location.hash.slice(1) || 'home';
+  const [path, queryString] = raw.split('?');
+  const [name, param] = path.split('/');
+  return { name: name || 'home', param: param || null, query: new URLSearchParams(queryString || '') };
+}
+
+function navigate(hash) {
+  if (location.hash === hash) renderCurrent();
+  else location.hash = hash;
+}
+
+function route() {
+  state.route = parseHash();
+  renderCurrent();
+}
+
+function renderCurrent() {
+  const { name, param, query } = state.route;
+  const main = $('main');
+  const routeKey = `${name}/${param || ''}`;
+  const sameRoute = state.lastRenderKey === routeKey;
+  state.lastRenderKey = routeKey;
+  document.querySelectorAll('[data-nav]').forEach(link => {
+    const target = link.dataset.nav;
+    const active = target === name || (target === 'games' && name === 'play') || (target === 'profile' && ['settings'].includes(name));
+    if (active) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
+  });
+
+  if (config.hosted && !state.auth.authenticated && name !== 'auth') {
+    state.intendedRoute = location.hash;
+    main.innerHTML = authView({ mode: 'signin' });
+    wireAuth();
+    return;
+  }
+
+  let html = '';
+  switch (name) {
+    case 'home': html = homeView(); break;
+    case 'games': html = gamesView(); break;
+    case 'play': html = playerView(param); break;
+    case 'browser': html = browserView(); break;
+    case 'profile': html = profileView(); break;
+    case 'settings': html = settingsView(query); break;
+    case 'auth': html = authView({ mode: query.get('mode') || 'signin', error: query.get('error') || '' }); break;
+    case 'admin': html = adminView(); break;
+    default: html = notFoundView(); break;
+  }
+  main.innerHTML = `<div class="view-enter">${html}</div>`;
+  wireView(name);
+  if (!sameRoute) window.scrollTo({ top: 0, behavior: 'instant' });
+}
+
+// ---------- Shared UI pieces ----------
+
+function orbitFigure(extraClass = '') {
+  return `<svg class="orbit-figure ${extraClass}" viewBox="0 0 440 440" role="img" aria-label="An orbital diagram: three rings around a center point">
+    <g class="orbit-spin">
+      <circle class="orbit-ring faint" cx="220" cy="220" r="196"/>
+      <circle class="orbit-dot" cx="220" cy="24" r="2.4"/>
+    </g>
+    <g class="orbit-spin-reverse">
+      <circle class="orbit-ring" cx="220" cy="220" r="150" stroke-dasharray="1 5"/>
+      <circle class="orbit-dot" cx="370" cy="220" r="1.8"/>
+    </g>
+    <g class="orbit-drift">
+      <circle class="orbit-ring" cx="220" cy="220" r="98"/>
+      <ellipse class="orbit-ring faint" cx="220" cy="220" rx="98" ry="34" transform="rotate(-24 220 220)"/>
+      <ellipse class="orbit-ring faint" cx="220" cy="220" rx="98" ry="34" transform="rotate(56 220 220)"/>
+      <circle class="orbit-node" cx="220" cy="122" r="3"/>
+      <circle class="orbit-node" cx="305" cy="255" r="2"/>
+      <circle class="orbit-node" cx="146" cy="262" r="2"/>
+      <circle class="orbit-dot" cx="220" cy="220" r="3.2"/>
+    </g>
+    <line class="orbit-axis" x1="24" y1="220" x2="416" y2="220"/>
+    <line class="orbit-axis" x1="220" y1="24" x2="220" y2="416"/>
+    <text class="orbit-label" x="220" y="430" text-anchor="middle">AETHER · 6.0</text>
+  </svg>`;
+}
+
+function availabilityLabel(item) {
+  switch (item.availability) {
+    case 'direct-embed-unverified': return 'Direct';
+    case 'link-only': return 'External';
+    case 'proxy': return 'Proxy';
+    case 'archived': return 'Archived';
+    default: return 'Unavailable';
+  }
+}
+
+function gameCard(item, { rail = false } = {}) {
+  const art = artworkSrc(item);
+  const favorite = state.favorites.has(item.id);
+  return `<article class="game-card" data-card="${esc(item.id)}">
+    <a class="game-cover" href="#play/${encodeURIComponent(item.id)}" aria-label="Open ${esc(item.name)}">
+      <span class="game-mono" aria-hidden="true">${esc(monogram(item))}</span>
+      ${art ? `<img data-art src="${esc(art)}" alt="" loading="lazy" decoding="async">` : ''}
+      <span class="game-availability"><span class="status-dot"></span>${availabilityLabel(item)}</span>
+    </a>
+    <button class="game-favorite" type="button" data-favorite="${esc(item.id)}" aria-pressed="${favorite}" aria-label="Favorite ${esc(item.name)}">${icon('star')}</button>
+    <div class="game-meta">
+      <h3><a href="#play/${encodeURIComponent(item.id)}">${esc(item.name)}</a></h3>
+      <p>${esc(item.category || 'Game')}<span aria-hidden="true">·</span>${esc(item.source || '')}</p>
+    </div>
+  </article>`;
+}
+
+function emptyState(title, body, action = '') {
+  return `<div class="empty-state">${icon('games')}<h3>${esc(title)}</h3><p>${esc(body)}</p>${action}</div>`;
+}
+
+// ---------- Views ----------
+
+function homeView() {
+  const recents = (state.recents || []).map(entry => itemById(entry.id)).filter(Boolean).slice(0, 8);
+  const favorites = [...state.favorites].map(itemById).filter(Boolean).slice(0, 8);
+  return `<section class="hero">
+    <div class="hero-inner">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="status-dot live"></span>A browser arcade</p>
+        <h1 class="hero-title">Aether</h1>
+        <p class="hero-lede">A quiet place for loud ideas. Curated games from the open web, one player, and your progress wherever you sign in.</p>
+        <form class="search-field" role="search" data-home-search>
+          ${icon('search')}
+          <input id="homeSearch" type="search" placeholder="Search the library" aria-label="Search the library" autocomplete="off">
+          <kbd aria-hidden="true">/</kbd>
+        </form>
+        <div class="hero-links"><a href="#games">Browse the library</a><span aria-hidden="true">·</span><a href="#browser">Open the browser</a></div>
+      </div>
+      <div class="hero-figure" aria-hidden="true">${orbitFigure()}</div>
+    </div>
+  </section>
+  <section class="section" aria-labelledby="continueTitle">
+    <div class="section-head"><h2 id="continueTitle">Continue playing</h2>${recents.length ? '<a class="text-link" href="#games">All games</a>' : ''}</div>
+    ${recents.length ? `<div class="rail-track">${recents.map(item => gameCard(item, { rail: true })).join('')}</div>` : emptyState('Nothing in progress', 'Games you open appear here, on this device and in your account.')}
+  </section>
+  <section class="section" aria-labelledby="favoritesTitle">
+    <div class="section-head"><h2 id="favoritesTitle">Favorites</h2>${favorites.length ? '<a class="text-link" href="#games">All games</a>' : ''}</div>
+    ${favorites.length ? `<div class="rail-track">${favorites.map(item => gameCard(item, { rail: true })).join('')}</div>` : emptyState('No favorites yet', 'Star a game and it will wait for you here.')}
+  </section>
+  <section class="section">
+    <div class="browser-shortcut">
+      <div><h2>${config.hosted ? 'Open a source in a new tab' : 'The browser, when you want it'}</h2><p>${config.hosted ? 'Aether links to publisher pages; proxying runs only in the local build.' : 'A local-only browsing space for the open web, kept away from your profile.'}</p></div>
+      <a class="button ghost" href="#browser">${icon('globe')} Open browser</a>
+    </div>
+  </section>`;
+}
+
+function gamesView() {
+  if (!state.catalog.loaded && !state.catalog.error) {
+    return `<div class="page"><div class="loading-page"><span class="spinner"></span>Loading the library</div></div>`;
+  }
+  if (state.catalog.error) {
+    return `<div class="page">${emptyState('The library could not load', state.catalog.error, '<button class="button ghost" data-action="retry-catalog">Try again</button>')}</div>`;
+  }
+  const items = filteredItems();
+  const shown = items.slice(0, state.library.limit);
+  const cats = categories().slice(0, 14);
+  const active = state.library;
+  return `<div class="page">
+    <header class="page-head">
+      <div>
+        <p class="eyebrow">Library</p>
+        <h1>Games</h1>
+        <p class="page-lede">${state.catalog.summary?.games || 0} games and ${state.catalog.summary?.apps || 0} apps, kept as links to their creators and publishers.</p>
+      </div>
+      <div class="row">
+        <a class="button ghost small" href="#browser">${icon('globe')} Browser</a>
+        ${state.auth.authenticated ? `<span class="badge" data-sync-badge>Synced</span>` : `<a class="button ghost small" href="#auth">Sign in to sync</a>`}
+      </div>
+    </header>
+    <div class="library-toolbar">
+      <form class="search-field compact" role="search" data-library-search>
+        ${icon('search')}
+        <input id="librarySearch" type="search" placeholder="Search games" aria-label="Search games" value="${esc(active.query)}" autocomplete="off">
+      </form>
+      <div class="chip-row" role="group" aria-label="Categories">
+        <button class="chip" data-category="all" aria-pressed="${active.category === 'all'}">All</button>
+        ${cats.map(([category, count]) => `<button class="chip" data-category="${esc(category)}" aria-pressed="${active.category === category}">${esc(category)} <span class="muted">${count}</span></button>`).join('')}
+      </div>
+      <div class="toolbar-spacer"></div>
+      <button class="chip" data-favorites-filter aria-pressed="${active.favorites}">${icon('star')} Favorites</button>
+      <button class="chip" data-kind="app" aria-pressed="${active.kind === 'app'}">Apps</button>
+      <label class="visually-hidden" for="sortSelect">Sort games</label>
+      <select class="select" id="sortSelect" style="width:auto;height:30px;font-size:var(--text-sm)">
+        <option value="name" ${active.sort === 'name' ? 'selected' : ''}>A to Z</option>
+        <option value="category" ${active.sort === 'category' ? 'selected' : ''}>By category</option>
+        <option value="source" ${active.sort === 'source' ? 'selected' : ''}>By source</option>
+      </select>
+    </div>
+    <p class="toolbar-count" role="status">${items.length} ${active.kind === 'app' ? 'apps' : 'games'}${active.query ? ` matching “${esc(active.query)}”` : ''}</p>
+    ${items.length ? `<div class="game-grid" style="margin-top:var(--space-4)">${shown.map(item => gameCard(item)).join('')}</div>` : emptyState('Nothing matches', 'Try a different search or clear the filters.', '<button class="button ghost" data-action="reset-library">Reset filters</button>')}
+    ${items.length > shown.length ? `<div class="load-more-row"><button class="button ghost" data-action="load-more">Load more (${items.length - shown.length})</button></div>` : ''}
+  </div>`;
+}
+
+function playerView(id) {
+  const item = id ? itemById(id) : null;
+  if (!item) {
+    return `<div class="page">${emptyState('This game is not available', 'It may have been archived or removed from the library.', '<a class="button ghost" href="#games">Back to games</a>')}</div>`;
+  }
+  if (!state.player.id || state.player.id !== item.id) {
+    state.player.id = item.id;
+    state.player.launchId = crypto.randomUUID();
+    state.player.engine = item.launch === 'rammer' ? 'rammer' : 'uv';
+    state.player.loading = null;
+    addRecent(item.id);
+    if (state.auth.authenticated) void api('/api/events/launch', { method: 'POST', body: { gameId: item.id } }).catch(() => {});
+  }
+  const favorite = state.favorites.has(item.id);
+  const title = `<div class="player-title"><h1>${esc(item.name)}</h1><span>${esc(item.category || 'Game')} · ${availabilityLabel(item)}</span></div>`;
+  const bar = `<header class="player-bar">
+    <a class="icon-button" href="#games" aria-label="Back to games">${icon('back')}</a>
+    ${title}
+    <div class="player-actions">
+      <button class="icon-button" type="button" data-favorite="${esc(item.id)}" aria-pressed="${favorite}" aria-label="Favorite ${esc(item.name)}">${icon('star')}</button>
+      <button class="icon-button" type="button" data-action="fullscreen" aria-label="Fullscreen">${icon('expand')}</button>
+      <button class="icon-button" type="button" data-action="report" aria-label="Report a problem with ${esc(item.name)}">${icon('flag')}</button>
+    </div>
+  </header>`;
+
+  let stage = '';
+  if (item.canEmbed) {
+    stage = `<iframe class="player-frame" id="playerFrame" src="${esc(item.url)}" title="${esc(item.name)}" allow="fullscreen; autoplay; gamepad; clipboard-read; clipboard-write" allowfullscreen sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals allow-downloads allow-pointer-lock" credentialless referrerpolicy="strict-origin-when-cross-origin"></iframe>
+      <div class="player-loading" id="playerLoading"><span class="spinner"></span><span>Connecting to ${esc(new URL(item.url).hostname)}</span><a class="text-link" href="${esc(item.directLink || item.url)}" target="_blank" rel="noopener noreferrer" style="margin-left:auto">Open source site</a></div>`;
+  } else if (item.canProxy) {
+    stage = launchPanel(item, { engines: true });
+  } else {
+    stage = launchPanel(item, { engines: false });
+  }
+  return `<div class="player">${bar}<div class="player-stage" id="playerStage">${stage}</div></div>`;
+}
+
+function launchPanel(item, { engines = false } = {}) {
+  const external = item.directLink || (item.url && /^https?:/i.test(item.url) ? item.url : null);
+  const engine = state.player.engine || (item.launch === 'rammer' ? 'rammer' : 'uv');
+  return `<div class="launch-panel">
+    <div class="launch-mono" aria-hidden="true">${esc(monogram(item))}</div>
+    <h2>${esc(item.name)}</h2>
+    <p class="launch-desc">${esc(item.description || 'A game from the open web.')}</p>
+    <p class="launch-note">${engines
+      ? 'This title runs through the local browser proxy. Loading depends on the publisher; Aether cannot guarantee third-party gameplay.'
+      : config.hosted ? 'Aether links to the publisher instead of proxying it. You will play on the original site.' : 'This title opens on its original site.'}</p>
+    ${engines ? `<div class="route-picker" role="group" aria-label="Browser engine">
+      <button class="chip" type="button" data-engine="uv" aria-pressed="${engine === 'uv'}">Ultraviolet</button>
+      <button class="chip" type="button" data-engine="scramjet" aria-pressed="${engine === 'scramjet'}">Scramjet</button>
+      <button class="chip" type="button" data-engine="rammer" aria-pressed="${engine === 'rammer'}">Rammerhead</button>
+    </div>` : ''}
+    <div class="launch-actions">
+      ${engines ? `<button class="button" type="button" data-action="start-proxy">${icon('play')} Start game</button>` : ''}
+      ${external ? `<a class="button ${engines ? 'ghost' : ''}" href="${esc(external)}" target="_blank" rel="noopener noreferrer">${icon('external')} Open source site</a>` : ''}
+      <button class="button quiet" type="button" data-action="copy-link">${icon('copy')} Copy link</button>
+    </div>
+  </div>`;
+}
+
+function browserView() {
+  if (!config.proxyEnabled) {
+    const destinations = state.catalog.items.filter(item => item.directLink && item.kind === 'game').slice(0, 24);
+    return `<div class="browser-hosted">
+      <p class="eyebrow">Browser</p>
+      <h1 style="font-size:var(--text-3xl);letter-spacing:var(--tracking-display)">The browser is local only</h1>
+      <p class="page-lede">On this hosted instance Aether is a direct-link launcher. The proxy browser ships only in the local build, where it runs on your own machine. There is no public proxy or bypass endpoint here.</p>
+      <div class="panel" style="margin-top:var(--space-8)">
+        <div class="panel-head"><div><h2>Approved destinations</h2><p>Official publisher and creator pages already in the library. Each opens in a new tab on its own origin.</p></div></div>
+        <div class="destination-list">
+          ${destinations.map(item => `<a class="destination" href="${esc(item.directLink)}" target="_blank" rel="noopener noreferrer"><span>${esc(item.name)}</span>${icon('external')}</a>`).join('')}
+        </div>
+      </div>
+    </div>`;
+  }
+  return `<div class="browser-page">
+    <form class="browser-bar" id="browserForm">
+      <input class="input browser-url" id="browserUrl" type="text" inputmode="url" placeholder="Enter a URL or search" aria-label="Address" value="${esc(state.browser.url)}" autocomplete="off">
+      <label class="visually-hidden" for="browserEngine">Browser engine</label>
+      <select class="select browser-engine" id="browserEngine">
+        <option value="uv" ${state.browser.engine === 'uv' ? 'selected' : ''}>Ultraviolet</option>
+        <option value="scramjet" ${state.browser.engine === 'scramjet' ? 'selected' : ''}>Scramjet</option>
+        <option value="rammer" ${state.browser.engine === 'rammer' ? 'selected' : ''}>Rammerhead</option>
+      </select>
+      <button class="button" type="submit">Go</button>
+    </form>
+    <div class="browser-view" id="browserView">
+      ${state.browser.active
+        ? `<iframe id="browserFrame" title="Browser session" src="${esc(state.browser.active)}" allow="fullscreen; autoplay; gamepad; clipboard-read; clipboard-write" allowfullscreen></iframe>`
+        : `<div class="launch-panel"><div class="launch-mono" aria-hidden="true">Æ</div><h2>A local window to the web</h2><p class="launch-desc">Enter an address above. Traffic stays on this machine; this proxy is never exposed by the hosted build.</p><p class="launch-note">Respect each site's terms. Aether does not solve CAPTCHAs or evade rate limits.</p></div>`}
+    </div>
+  </div>`;
+}
+
+function profileView() {
+  if (!state.auth.authenticated) {
+    return `<div class="page page-narrow"><p class="eyebrow">Profile</p><h1 style="font-size:var(--text-3xl);letter-spacing:var(--tracking-display)">Your progress, everywhere</h1><p class="page-lede">Sign in to keep favorites, recents, settings and supported game saves in sync across devices.</p><div class="row" style="margin-top:var(--space-6)"><a class="button" href="#auth">Sign in</a><a class="button ghost" href="#auth?mode=register">Create an account</a></div></div>`;
+  }
+  const account = state.auth.account;
+  const favoritesCount = state.favorites.size;
+  const recentsCount = (state.recents || []).length;
+  const history = profileMeta(META.history, []);
+  const pending = Object.keys(readPending()).length;
+  return `<div class="page page-narrow">
+    <p class="eyebrow">Profile</p>
+    <div class="identity-row" style="margin-bottom:var(--space-8)">
+      <div class="avatar-large" aria-hidden="true">${esc(initials(account.email))}</div>
+      <div><h2>${esc(account.email)}</h2><p>${account.roles.includes('admin') ? 'Administrator' : 'Member'} · joined ${esc(String(account.createdAt || '').slice(0, 10))}</p></div>
+    </div>
+    <div class="stack">
+      <section class="panel" aria-labelledby="syncTitle">
+        <div class="panel-head"><div><h2 id="syncTitle">Sync</h2><p>Profile changes are written per key with the newest timestamp winning.</p></div><span class="badge" data-sync-badge>Synced</span></div>
+        <dl class="key-value">
+          <dt>Status</dt><dd data-sync-status>Up to date</dd>
+          <dt>Pending changes</dt><dd class="tabular">${pending}</dd>
+          <dt>Profile key</dt><dd class="mono">${esc(account.profileId || '')}</dd>
+          <dt>Last profile write</dt><dd>${esc(state.profile.updated ? timeAgo(state.profile.updated) : 'not yet')}</dd>
+        </dl>
+        <div class="row" style="margin-top:var(--space-4)"><button class="button ghost small" data-action="sync-now">${icon('sync')} Sync now</button></div>
+      </section>
+      <section class="panel" aria-labelledby="libraryTitle">
+        <div class="panel-head"><div><h2 id="libraryTitle">Your library</h2><p>Favorites and recents follow your account. Browser history is private and opt-in.</p></div></div>
+        <div class="panel-grid">
+          <dl class="stat"><dt>Favorites</dt><dd>${favoritesCount}</dd></dl>
+          <dl class="stat"><dt>Recently played</dt><dd>${recentsCount}</dd></dl>
+          <dl class="stat"><dt>Browser history</dt><dd class="small">${state.settings.historyEnabled ? `${history.length} saved` : 'Off'}</dd></dl>
+        </div>
+        <div class="row" style="margin-top:var(--space-5)"><a class="button ghost small" href="#games">Open the library</a><a class="button quiet small" href="#settings">Privacy settings</a></div>
+      </section>
+      <section class="panel" aria-labelledby="dataTitle">
+        <div class="panel-head"><div><h2 id="dataTitle">Data</h2><p>Export a copy, import a 5.x recovery key, or clear this profile.</p></div></div>
+        <div class="row">
+          <a class="button ghost small" href="/api/profile/export">${icon('download')} Export profile</a>
+          <a class="button ghost small" href="/api/auth/export">${icon('download')} Export account</a>
+          <button class="button ghost small" data-action="import-legacy">${icon('upload')} Import 5.x profile</button>
+        </div>
+      </section>
+      <section class="panel danger-zone" aria-labelledby="dangerTitle">
+        <div class="panel-head"><div><h2 id="dangerTitle">Danger zone</h2><p>Clearing removes profile saves. Deleting removes the account. Neither can be undone without your export.</p></div></div>
+        <div class="row">
+          <button class="button ghost small" data-action="clear-profile">Clear profile data</button>
+          <button class="button danger small" data-action="delete-account">Delete account</button>
+        </div>
+      </section>
+    </div>
+  </div>`;
+}
+
+function settingsView(query) {
+  const account = state.auth.account;
+  const settings = state.settings;
+  const verified = query.get('verify');
+  return `<div class="page page-narrow">
+    <p class="eyebrow">Settings</p>
+    <h1 style="font-size:var(--text-3xl);letter-spacing:var(--tracking-display);margin-bottom:var(--space-8)">Make Aether yours</h1>
+    ${verified ? `<div class="panel" style="margin-bottom:var(--space-4)"><p class="${verified === 'ok' ? 'text-success' : 'text-danger'}">${verified === 'ok' ? 'Email verified.' : 'That verification link is invalid or expired.'}</p></div>` : ''}
+    ${query.get('linked') ? `<div class="panel" style="margin-bottom:var(--space-4)"><p class="text-success">Google account linked.</p></div>` : ''}
+    <div class="stack">
+      <section class="panel" aria-labelledby="appearanceTitle">
+        <div class="panel-head"><div><h2 id="appearanceTitle">Appearance</h2><p>System follows your device. An explicit choice is remembered on this device and in your profile.</p></div></div>
+        <div class="setting-row"><div><h3>Theme</h3><p>Light, dark, or pure-black OLED.</p></div>
+          <div class="segmented" role="group" aria-label="Theme">
+            <button data-theme-choice="system" aria-pressed="${settings.theme === 'system'}">System</button>
+            <button data-theme-choice="light" aria-pressed="${settings.theme === 'light'}">Light</button>
+            <button data-theme-choice="dark" aria-pressed="${settings.theme === 'dark'}">Dark</button>
+            <button data-theme-choice="oled" aria-pressed="${settings.theme === 'oled'}">OLED</button>
+          </div>
+        </div>
+        <div class="setting-row"><div><h3>Motion</h3><p>Decorative animation only. Gameplay motion is unaffected.</p></div>
+          <div class="segmented" role="group" aria-label="Motion">
+            <button data-motion-choice="system" aria-pressed="${settings.motion === 'system'}">System</button>
+            <button data-motion-choice="full" aria-pressed="${settings.motion === 'full'}">Full</button>
+            <button data-motion-choice="reduced" aria-pressed="${settings.motion === 'reduced'}">Reduced</button>
+          </div>
+        </div>
+      </section>
+      <section class="panel" aria-labelledby="privacyTitle">
+        <div class="panel-head"><div><h2 id="privacyTitle">Privacy</h2><p>Browser history is off by default, stays private, and is never included in aggregate analytics.</p></div></div>
+        <div class="setting-row"><div><h3>Save browser history</h3><p>Only pages you open in the Aether Browser. Clear it at any time.</p></div>
+          <button class="switch" role="switch" aria-checked="${settings.historyEnabled}" aria-label="Save browser history" data-action="toggle-history"></button>
+        </div>
+        <div class="row" style="margin-top:var(--space-4)"><button class="button ghost small" data-action="clear-history">Clear browser history</button></div>
+      </section>
+      <section class="panel" aria-labelledby="accountTitle">
+        <div class="panel-head"><div><h2 id="accountTitle">Account and security</h2><p>${account ? `${esc(account.email)} · ${account.emailVerified ? 'verified email' : 'email not verified'}` : 'Sign in to manage security settings.'}</p></div></div>
+        ${account ? accountSecurityPanel(account) : '<a class="button" href="#auth">Sign in</a>'}
+      </section>
+      <section class="panel" aria-labelledby="aboutTitle">
+        <div class="panel-head"><div><h2 id="aboutTitle">About</h2><p>Aether ${esc(config.version)} · ${esc(config.deployment)} deployment${config.proxyEnabled ? ' · local browser enabled' : ' · direct links only'}</p></div></div>
+        <p class="muted" style="font-size:var(--text-sm)">A monochrome browser arcade. Game links belong to their creators and publishers; Aether does not redistribute third-party game clients.</p>
+      </section>
+    </div>
+  </div>`;
+}
+
+function accountSecurityPanel(account) {
+  return `<div class="stack">
+    <div class="setting-row"><div><h3>Password</h3><p>${account.hasPassword ? 'Change your password. Other sessions are signed out.' : 'Add a password to this account.'}</p></div><button class="button ghost small" data-action="change-password">Change</button></div>
+    <div class="setting-row"><div><h3>Passkeys</h3><p>${account.passkeyCount || 0} registered. Passkeys sign you in without a password.</p></div><button class="button ghost small" data-action="add-passkey" ${passkeysAvailable() ? '' : 'disabled'}>${icon('passkey')} Add</button></div>
+    <div class="setting-row"><div><h3>Google</h3><p>${account.googleLinked ? 'Linked.' : config.googleEnabled ? 'Link for one-tap sign-in.' : 'Not configured on this instance.'}</p></div>${account.googleLinked ? '' : `<button class="button ghost small" data-action="link-google" ${config.googleEnabled ? '' : 'disabled'}>Link</button>`}</div>
+    <div class="setting-row"><div><h3>Recovery codes</h3><p>One-time codes for password recovery without email.</p></div><button class="button ghost small" data-action="regen-recovery">Regenerate</button></div>
+    <div><h3 style="font-size:var(--text-base);margin:var(--space-5) 0 var(--space-2)">Sessions</h3><div id="sessionList"><p class="muted">Loading sessions…</p></div></div>
+    <div class="row" style="margin-top:var(--space-4)"><button class="button ghost small" data-action="logout-all">Sign out everywhere</button><button class="button quiet small" data-action="signout">Sign out</button></div>
+  </div>`;
+}
+
+function authView({ mode = 'signin', error = '' } = {}) {
+  if (state.recoveryCodes) {
+    return `<div class="auth-page"><aside class="auth-aside"><div><p class="eyebrow">One-time codes</p><h1>Keep these somewhere safe.</h1><p>Each code signs you back in once if you lose your password. They will not be shown again.</p></div>${orbitFigure()}</aside>
+      <div class="auth-panel"><div class="auth-box"><h2>Recovery codes</h2><p>Store them offline, then continue to Aether.</p><div class="recovery-codes"><div class="code-list">${state.recoveryCodes.map(code => `<code>${esc(code)}</code>`).join('')}</div></div><div class="row" style="margin-top:var(--space-4)"><button class="button ghost small" data-action="copy-codes">${icon('copy')} Copy</button><button class="button ghost small" data-action="download-codes">${icon('download')} Download</button></div><button class="button wide" style="margin-top:var(--space-6)" data-action="continue-after-codes">I saved them · continue</button></div></div></div>`;
+  }
+  const register = mode === 'register';
+  const recovery = mode === 'recovery';
+  return `<div class="auth-page">
+    <aside class="auth-aside">
+      <div>
+        <p class="eyebrow"><span class="status-dot live"></span>Aether 6.0</p>
+        <h1>A quiet arcade for the open web.</h1>
+        <p>One account keeps your favorites, recents, settings and supported saves together. No feed, no noise.</p>
+      </div>
+      ${orbitFigure()}
+    </aside>
+    <div class="auth-panel">
+      <div class="auth-box">
+        <h2>${recovery ? 'Recover your account' : register ? 'Create your account' : 'Welcome back'}</h2>
+        <p>${recovery ? 'Use one recovery code to set a new password.' : register ? 'One account, every device. Recovery codes work without email.' : 'Sign in to sync your library.'}</p>
+        ${error ? `<div class="form-error" role="alert">${esc(error)}</div>` : ''}
+        ${recovery ? '' : `<div class="auth-tabs" role="tablist" aria-label="Authentication mode">
+          <button role="tab" data-auth-mode="signin" aria-selected="${!register}">Sign in</button>
+          <button role="tab" data-auth-mode="register" aria-selected="${register}">Create account</button>
+        </div>`}
+        <div id="authError" class="form-error" role="alert" hidden></div>
+        ${recovery ? recoveryForm() : register ? registerForm() : signinForm()}
+        ${recovery ? '<button class="button quiet wide" style="margin-top:var(--space-3)" data-auth-mode="signin">Back to sign in</button>' : `
+          <div class="form-divider">or</div>
+          <div class="auth-alt">
+            ${passkeysAvailable() ? `<button class="button ghost wide" data-action="passkey-signin">${icon('passkey')} Use a passkey</button>` : ''}
+            ${config.googleEnabled ? `<a class="button ghost wide" href="/api/auth/oidc/google/start">${icon('globe')} Continue with Google</a>` : ''}
+            <button class="button quiet wide" data-auth-mode="recovery">Use a recovery code</button>
+          </div>
+          <p class="form-note">${config.emailDelivery ? 'Email verification is available on this instance.' : 'Email delivery is not configured, so Aether uses one-time recovery codes instead of email resets.'}</p>`}
+      </div>
+    </div>
+  </div>`;
+}
+
+function signinForm() {
+  return `<form data-auth-form="signin" novalidate>
+    <div class="field"><label for="signinEmail">Email</label><input class="input" id="signinEmail" name="email" type="email" autocomplete="username webauthn" required></div>
+    <div class="field"><label for="signinPassword">Password</label><input class="input" id="signinPassword" name="password" type="password" autocomplete="current-password" required></div>
+    <button class="button wide" type="submit">Sign in</button>
+  </form>`;
+}
+function registerForm() {
+  return `<form data-auth-form="register" novalidate>
+    <div class="field"><label for="registerEmail">Email</label><input class="input" id="registerEmail" name="email" type="email" autocomplete="username" required></div>
+    <div class="field"><label for="registerPassword">Password</label><input class="input" id="registerPassword" name="password" type="password" autocomplete="new-password" minlength="10" required><span class="hint">At least 10 characters.</span></div>
+    <div class="field"><label for="registerConfirm">Confirm password</label><input class="input" id="registerConfirm" name="confirm" type="password" autocomplete="new-password" required></div>
+    <button class="button wide" type="submit">Create account</button>
+  </form>`;
+}
+function recoveryForm() {
+  return `<form data-auth-form="recovery" novalidate>
+    <div class="field"><label for="recoveryEmail">Email</label><input class="input" id="recoveryEmail" name="email" type="email" autocomplete="username" required></div>
+    <div class="field"><label for="recoveryCode">Recovery code</label><input class="input" id="recoveryCode" name="code" type="text" autocomplete="one-time-code" placeholder="XXXX-XXXX" required></div>
+    <div class="field"><label for="recoveryPassword">New password</label><input class="input" id="recoveryPassword" name="newPassword" type="password" autocomplete="new-password" minlength="10" required></div>
+    <button class="button wide" type="submit">Set new password</button>
+  </form>`;
+}
+
+function adminView() {
+  if (!state.auth.authenticated) return `<div class="page">${emptyState('Administration', 'Sign in with an administrator account.', '<a class="button" href="#auth">Sign in</a>')}</div>`;
+  if (!state.auth.account?.roles?.includes('admin')) return `<div class="page">${emptyState('Not available', 'This area requires an administrator role. The server enforces the same rule on every admin endpoint.')}</div>`;
+  const tabs = [['overview', 'Overview'], ['users', 'Users'], ['catalog', 'Catalog'], ['reports', 'Reports'], ['flags', 'Flags'], ['audit', 'Audit log'], ['backup', 'Backup']];
+  const content = $('adminContent');
+  return `<div class="page">
+    <header class="page-head"><div><p class="eyebrow">Administration</p><h1>Operations</h1><p class="page-lede">Role-gated controls. Every action is written to the redacted audit log.</p></div></header>
+    <div class="admin-shell">
+      <nav class="admin-nav" aria-label="Admin sections">${tabs.map(([id, label]) => `<button type="button" data-admin-tab="${id}" aria-current="${state.admin.tab === id}">${label}</button>`).join('')}</nav>
+      <div class="admin-content" id="adminContent"><p class="muted">Loading…</p></div>
+    </div>
+  </div>`;
+}
+
+function notFoundView() {
+  return `<div class="page">${emptyState('Page not found', 'That address does not exist in Aether.', '<a class="button ghost" href="#home">Go home</a>')}</div>`;
+}
+
+// ---------- View wiring ----------
+
+function wireView(name) {
+  if (name === 'home') {
+    const form = document.querySelector('[data-home-search]');
+    form?.addEventListener('submit', event => {
+      event.preventDefault();
+      const query = $('homeSearch').value.trim();
+      if (!query) return;
+      state.library.query = query; state.library.limit = 60;
+      navigate('#games');
+    });
+    $('homeSearch')?.addEventListener('keydown', event => {
+      if (event.key === 'Enter') { event.preventDefault(); form?.requestSubmit(); }
+    });
+  }
+  if (name === 'games') {
+    $('librarySearch')?.addEventListener('input', event => {
+      state.library.query = event.target.value; state.library.limit = 60; renderCurrent();
+      const input = $('librarySearch'); if (input) { input.focus(); input.setSelectionRange(input.value.length, input.value.length); }
+    });
+    $('sortSelect')?.addEventListener('change', event => { state.library.sort = event.target.value; renderCurrent(); });
+  }
+  if (name === 'play') {
+    const frame = $('playerFrame');
+    const loading = $('playerLoading');
+    if (frame && loading && frame.src.startsWith('http')) {
+      frame.addEventListener('load', () => {
+        try { if (frame.contentWindow?.location.href === 'about:blank') return; } catch {}
+        loading.remove();
+      }, { once: true });
+      setTimeout(() => {
+        if (!document.body.contains(loading)) return;
+        loading.querySelector('.spinner')?.remove();
+        const text = $('playerLoadingText') || loading.querySelector('span:not(.spinner)');
+        if (text) text.textContent = 'Still waiting for the page. Some sites refuse to be embedded.';
+        if (!loading.querySelector('[data-action="cancel-launch"]') && !loading.querySelector('a')) {
+          const button = document.createElement('button');
+          button.type = 'button'; button.className = 'text-link'; button.dataset.action = 'cancel-launch';
+          button.textContent = 'Back to options'; button.style.marginLeft = 'auto';
+          loading.append(button);
+        }
+      }, 18_000);
+    }
+  }
+  if (name === 'auth') wireAuth();
+  if (name === 'browser') {
+    $('browserForm')?.addEventListener('submit', event => {
+      event.preventDefault();
+      const value = $('browserUrl').value.trim();
+      if (!value) return;
+      let target;
+      try {
+        target = /^https?:\/\//i.test(value) ? new URL(value) : /^[\w-]+(\.[\w-]+)+(\/|$)/.test(value) ? new URL(`https://${value}`) : new URL(`https://duckduckgo.com/?q=${encodeURIComponent(value)}`);
+      } catch { toast('Enter a valid address', { error: true }); return; }
+      if (!['http:', 'https:'].includes(target.protocol)) { toast('Only http and https addresses are supported', { error: true }); return; }
+      state.browser.url = value;
+      state.browser.engine = $('browserEngine').value;
+      const viewer = new URL('/proxy-viewer', location.origin);
+      viewer.searchParams.set('engine', state.browser.engine);
+      viewer.searchParams.set('url', target.href);
+      viewer.searchParams.set('transport', 'libcurl');
+      viewer.searchParams.set('launchId', crypto.randomUUID());
+      viewer.searchParams.set('motion', reducedMotion() ? 'reduced' : 'system');
+      state.browser.active = viewer.pathname + viewer.search;
+      addHistory(target.href, target.hostname);
+      renderCurrent();
+    });
+  }
+  if (name === 'settings') {
+    void loadSessions();
+  }
+  if (name === 'admin') {
+    void loadAdminTab(state.admin.tab);
+  }
+}
+
+function authError(error) {
+  const node = $('authError');
+  if (!node) { toast(error.message, { error: true }); return; }
+  node.textContent = error.message;
+  node.hidden = false;
+}
+
+function wireAuth() {
+  document.querySelectorAll('[data-auth-mode]').forEach(button => {
+    button.addEventListener('click', () => navigate(`#auth${button.dataset.authMode === 'signin' ? '' : `?mode=${button.dataset.authMode}`}`));
+  });
+  document.querySelectorAll('[data-auth-form]').forEach(form => {
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      const kind = form.dataset.authForm;
+      const data = Object.fromEntries(new FormData(form));
+      const submit = form.querySelector('button[type="submit"]');
+      submit.disabled = true;
+      try {
+        if (kind === 'signin') {
+          const result = await api('/api/auth/login', { method: 'POST', csrf: false, body: { email: data.email, password: data.password } });
+          await afterSignIn(result);
+        } else if (kind === 'register') {
+          if (data.password !== data.confirm) throw new Error('Passwords do not match');
+          const result = await api('/api/auth/register', { method: 'POST', csrf: false, body: { email: data.email, password: data.password, confirm: data.confirm } });
+          state.recoveryCodes = result.recoveryCodes || [];
+          await afterSignIn(result, { keepAuthView: true });
+        } else if (kind === 'recovery') {
+          const result = await api('/api/auth/recovery', { method: 'POST', csrf: false, body: { email: data.email, code: data.code, newPassword: data.newPassword } });
+          state.recoveryCodes = result.recoveryCodes || [];
+          await afterSignIn(result, { keepAuthView: true });
+        }
+      } catch (error) { authError(error); }
+      finally { submit.disabled = false; }
+    });
+  });
+}
+
+// ---------- Player wiring ----------
+
+function startProxyLaunch() {
+  const item = itemById(state.player.id);
+  if (!item) return;
+  const viewer = new URL('/proxy-viewer', location.origin);
+  viewer.searchParams.set('engine', state.player.engine || 'uv');
+  viewer.searchParams.set('url', item.url);
+  viewer.searchParams.set('transport', state.player.transport);
+  viewer.searchParams.set('launchId', state.player.launchId);
+  viewer.searchParams.set('motion', reducedMotion() ? 'reduced' : 'system');
+  const stage = $('playerStage');
+  stage.innerHTML = `<iframe class="player-frame" id="playerFrame" src="${esc(viewer.pathname + viewer.search)}" title="${esc(item.name)}" allow="fullscreen; autoplay; gamepad; clipboard-read; clipboard-write" allowfullscreen></iframe>
+    <div class="player-loading" id="playerLoading"><span class="spinner"></span><span id="playerLoadingText">Starting ${esc(state.player.engine === 'rammer' ? 'Rammerhead' : state.player.engine === 'scramjet' ? 'Scramjet' : 'Ultraviolet')}</span><button class="text-link" type="button" data-action="cancel-launch" style="margin-left:auto">Cancel</button></div>`;
+}
+
+window.addEventListener('message', event => {
+  if (event.origin !== location.origin) return;
+  const frame = $('playerFrame');
+  if (!frame || event.source !== frame.contentWindow) return;
+  const data = event.data;
+  if (!data || data.type !== 'aether-proxy-status' || data.launchId !== state.player.launchId) return;
+  const text = $('playerLoadingText');
+  const loading = $('playerLoading');
+  if (!loading) return;
+  if (data.stage === 'error') {
+    text.textContent = data.message || 'The browser engine could not start';
+    loading.querySelector('.spinner')?.remove();
+  } else if (data.stage === 'document-loaded') {
+    loading.remove();
+  } else {
+    text.textContent = data.stage === 'engine-ready' ? 'Engine ready, waiting for the page' : data.stage === 'preparing' ? 'Preparing the browser' : data.message || 'Loading';
+  }
+});
+
+// ---------- Sessions and security actions ----------
+
+async function loadSessions() {
+  if (!state.auth.authenticated) return;
+  const target = $('sessionList');
+  if (!target) return;
+  try {
+    const data = await api('/api/auth/sessions');
+    target.innerHTML = `<div class="stack-sm">${(data.sessions || []).map(session => `<div class="setting-row" style="padding:8px 0"><div><h3 style="font-size:var(--text-sm)">${session.current ? 'This device' : esc(session.userAgent || 'Unknown browser')}</h3><p>Last active ${esc(timeAgo(session.lastSeenAt))} · expires ${esc(String(session.expiresAt).slice(0, 10))}</p></div>${session.current ? '' : `<button class="button quiet small" data-revoke-session="${esc(session.id)}">Revoke</button>`}</div>`).join('') || '<p class="muted">No active sessions.</p>'}</div>`;
+  } catch (error) {
+    target.innerHTML = `<p class="muted">${esc(error.message)}</p>`;
+  }
+}
+
+function promptPassword(title = 'Confirm your password', body = 'Administrator and security actions require a fresh confirmation.') {
+  return modalDialog({ title, body, accept: 'Confirm', input: { type: 'password', autocomplete: 'current-password', label: 'Password' } });
+}
+
+async function withReauth(action) {
+  try { return await action(); }
+  catch (error) {
+    if (error.status === 403 && /Confirm your password/i.test(error.message)) {
+      const password = await promptPassword();
+      if (!password) throw new Error('Action cancelled');
+      await api('/api/auth/reauth', { method: 'POST', body: { password } });
+      return action();
+    }
+    throw error;
+  }
+}
+
+function modalDialog({ title, body = '', accept = 'Confirm', danger = false, input = null }) {
+  const dialog = $('confirmDialog');
+  $('confirmTitle').textContent = title;
+  $('confirmBody').innerHTML = `${body ? `<p>${esc(body)}</p>` : ''}${input ? `<label class="visually-hidden" for="modalInput">${esc(input.label || 'Value')}</label><input class="input" id="modalInput" type="${input.type || 'text'}" autocomplete="${input.autocomplete || 'off'}" style="margin-top:var(--space-3)">` : ''}`;
+  const acceptButton = $('confirmAccept');
+  acceptButton.textContent = accept;
+  acceptButton.className = `button ${danger ? 'danger' : ''}`;
+  dialog.returnValue = '';
+  dialog.showModal();
+  if (input) {
+    setTimeout(() => {
+      const field = $('modalInput');
+      field?.focus();
+      field?.addEventListener('keydown', event => { if (event.key === 'Enter') { event.preventDefault(); dialog.close('confirm'); } });
+    }, 0);
+  }
+  return new Promise(resolve => {
+    dialog.addEventListener('close', () => {
+      if (dialog.returnValue !== 'confirm') return resolve(null);
+      resolve(input ? ($('modalInput')?.value || '') : true);
+    }, { once: true });
+  });
+}
+
+// ---------- Admin wiring ----------
+
+async function loadAdminTab(tab) {
+  state.admin.tab = tab;
+  document.querySelectorAll('[data-admin-tab]').forEach(button => button.setAttribute('aria-current', String(button.dataset.adminTab === tab)));
+  const target = $('adminContent');
+  if (!target) return;
+  target.innerHTML = '<p class="muted">Loading…</p>';
+  try {
+    if (tab === 'overview') {
+      const data = await api('/api/admin/overview');
+      target.innerHTML = `<h2>Overview</h2><div class="panel-grid">
+        <dl class="stat"><dt>Accounts</dt><dd>${data.accounts}</dd></dl>
+        <dl class="stat"><dt>Profiles</dt><dd>${data.profiles}</dd></dl>
+        <dl class="stat"><dt>Profile storage</dt><dd>${(data.profileBytes / 1024 / 1024).toFixed(1)} MB</dd></dl>
+        <dl class="stat"><dt>Active sessions</dt><dd>${data.activeSessions}</dd></dl>
+        <dl class="stat"><dt>Open reports</dt><dd>${data.openReports}</dd></dl>
+        <dl class="stat"><dt>Uptime</dt><dd>${Math.round(data.uptimeSeconds / 60)} min</dd></dl>
+      </div><dl class="key-value" style="margin-top:var(--space-6)">
+        <dt>Version</dt><dd>${esc(data.version)} · ${esc(data.deployment)}</dd>
+        <dt>Catalog</dt><dd>${esc(JSON.stringify(data.catalog.availability))}</dd>
+        <dt>Maintenance</dt><dd>${data.flags.maintenance ? 'On' : 'Off'}</dd>
+        <dt>Memory (RSS)</dt><dd>${(data.memory / 1024 / 1024).toFixed(0)} MB</dd>
+      </dl>`;
+    } else if (tab === 'users') {
+      const data = await api('/api/admin/users?limit=50');
+      target.innerHTML = `<h2>Users <span class="muted" style="font-size:var(--text-sm)">${data.total}</span></h2>
+        <div class="table-wrap"><table><thead><tr><th>Email</th><th>Roles</th><th>Created</th><th>Passkeys</th><th></th></tr></thead><tbody>
+        ${data.accounts.map(account => `<tr><td>${esc(account.email)}</td><td>${account.roles.map(role => `<span class="badge ${role === 'admin' ? 'warning' : ''}">${esc(role)}</span>`).join(' ')}</td><td class="mono">${esc(String(account.createdAt).slice(0, 10))}</td><td class="tabular">${account.passkeyCount}</td><td class="table-actions"><button class="button quiet small" data-admin-roles="${esc(account.id)}" data-current-roles="${esc(account.roles.join(','))}">${account.roles.includes('admin') ? 'Demote' : 'Make admin'}</button></td></tr>`).join('')}
+        </tbody></table></div>`;
+    } else if (tab === 'catalog') {
+      const data = await api('/api/admin/catalog?q=');
+      const items = data.items.slice(0, 120);
+      target.innerHTML = `<h2>Catalog</h2>
+        <div class="admin-toolbar"><input class="input" id="adminCatalogSearch" placeholder="Filter by name or id" aria-label="Filter catalog" style="max-width:320px"><span class="badge">${data.summary.total} entries</span></div>
+        <div class="table-wrap"><table><thead><tr><th>Game</th><th>Availability</th><th>Quarantine</th><th></th></tr></thead><tbody>
+        ${items.map(item => `<tr><td><strong>${esc(item.name)}</strong><br><span class="mono muted">${esc(item.id)}</span></td><td>${esc(item.availability)}</td><td>${item.quarantine?.reason ? `<span class="badge danger">${esc(item.quarantine.reason)}</span>` : item.override?.quarantined ? `<span class="badge danger">${esc(item.override.reason || 'Admin quarantine')}</span>` : '<span class="muted">Visible</span>'}</td><td class="table-actions"><button class="button quiet small" data-admin-quarantine="${esc(item.id)}" data-quarantined="${Boolean(item.quarantine || item.override?.quarantined)}">${item.quarantine || item.override?.quarantined ? 'Restore' : 'Quarantine'}</button></td></tr>`).join('')}
+        </tbody></table></div><p class="form-note">Showing ${items.length} of ${data.summary.total}. Source entries are never deleted; quarantine is an overlay in userdata.</p>`;
+      $('adminCatalogSearch')?.addEventListener('input', event => {
+        const query = event.target.value.toLowerCase();
+        target.querySelectorAll('tbody tr').forEach(row => { row.hidden = !row.textContent.toLowerCase().includes(query); });
+      });
+    } else if (tab === 'reports') {
+      const data = await api('/api/admin/reports?limit=50');
+      target.innerHTML = `<h2>Reports <span class="muted" style="font-size:var(--text-sm)">${data.total}</span></h2>
+        <div class="table-wrap"><table><thead><tr><th>Game</th><th>Reason</th><th>Details</th><th>When</th><th>Status</th><th></th></tr></thead><tbody>
+        ${data.reports.map(report => `<tr><td>${esc(report.gameId)}</td><td><span class="badge ${report.reason === 'broken' ? 'warning' : 'danger'}">${esc(report.reason)}</span></td><td>${esc(report.details || '')}</td><td class="mono">${esc(timeAgo(report.at))}</td><td>${esc(report.status)}</td><td class="table-actions">${report.status === 'open' ? `<button class="button quiet small" data-resolve-report="${report.id}">Resolve</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="6" class="muted">No reports.</td></tr>'}
+        </tbody></table></div>`;
+    } else if (tab === 'flags') {
+      const data = await api('/api/admin/flags');
+      target.innerHTML = `<h2>Flags</h2>${Object.entries(data.flags).map(([key, value]) => `<div class="flag-row"><div><h3 style="font-size:var(--text-base)">${esc(key)}</h3><p class="muted" style="font-size:var(--text-sm)">${esc(flagDescription(key))}</p></div><button class="switch" role="switch" aria-checked="${value}" aria-label="${esc(key)}" data-flag="${esc(key)}"></button></div>`).join('')}
+        <p class="form-note" style="margin-top:var(--space-4)">Maintenance mode blocks the shell for everyone except administrators. Party is not part of the 6.0 navigation.</p>`;
+    } else if (tab === 'audit') {
+      const data = await api('/api/admin/audit?limit=50');
+      target.innerHTML = `<h2>Audit log <span class="muted" style="font-size:var(--text-sm)">latest ${data.entries.length} of ${data.total}</span></h2>
+        <div class="table-wrap"><table><thead><tr><th>Time</th><th>Action</th><th>Actor</th><th>Target</th><th>Detail</th></tr></thead><tbody>
+        ${data.entries.map(entry => `<tr><td class="mono">${esc(entry.at)}</td><td>${esc(entry.action)}</td><td class="mono">${esc((entry.actor || '').slice(0, 8))}</td><td class="mono">${esc((entry.target || '').slice(0, 8))}</td><td class="mono">${esc(entry.detail ? JSON.stringify(entry.detail) : '')}</td></tr>`).join('') || '<tr><td colspan="5" class="muted">No entries yet.</td></tr>'}
+        </tbody></table></div>`;
+    } else if (tab === 'backup') {
+      const data = await api('/api/admin/backup/status');
+      target.innerHTML = `<h2>Backup</h2>
+        <div class="panel"><div class="panel-head"><div><h2>Local snapshots</h2><p>Profiles, system state and accounts with a SHA-256 manifest. Kept inside userdata/backups; never uploaded.</p></div><button class="button small" data-action="create-backup">Create backup</button></div>
+        ${data.backups.length ? `<div class="table-wrap"><table><thead><tr><th>Backup</th><th>Created</th><th>Files</th><th>Size</th><th>SHA-256</th></tr></thead><tbody>${data.backups.map(backup => `<tr><td class="mono">${esc(backup.name)}</td><td class="mono">${esc(backup.createdAt)}</td><td class="tabular">${backup.files}</td><td class="tabular">${(backup.bytes / 1024).toFixed(0)} KB</td><td class="mono">${esc(String(backup.sha256).slice(0, 16))}…</td></tr>`).join('')}</tbody></table></div>` : '<p class="muted">No snapshots yet.</p>'}
+        <p class="form-note">${esc(data.restore)}</p></div>`;
+    }
+  } catch (error) {
+    target.innerHTML = `<div class="form-error">${esc(error.message)}</div>`;
+  }
+}
+
+function flagDescription(key) {
+  return ({
+    maintenance: 'Serve the maintenance page to everyone except administrators.',
+    registrations: 'Allow new account creation.',
+    browser: 'Show the Browser entry (local deployment only).',
+    party: 'Legacy Party socket feature. Not linked in 6.0 navigation.',
+  })[key] || '';
+}
+
+// ---------- Global interactions ----------
+
+function bindShell() {
+  const accountButton = $('accountButton');
+  const menu = $('accountMenu');
+  const closeMenu = () => { menu.hidden = true; accountButton.setAttribute('aria-expanded', 'false'); };
+  accountButton.addEventListener('click', () => {
+    const open = menu.hidden;
+    menu.hidden = !open;
+    accountButton.setAttribute('aria-expanded', String(open));
+    if (open) menu.querySelector('a, button')?.focus();
+  });
+  document.addEventListener('click', event => {
+    if (!menu.hidden && !menu.contains(event.target) && !accountButton.contains(event.target)) closeMenu();
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !menu.hidden) { closeMenu(); accountButton.focus(); }
+    if ((event.key === '/' || ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k')) && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || '') && !document.querySelector('dialog[open]')) {
+      event.preventDefault();
+      openSearch();
+    }
+  });
+  $('signOutButton').addEventListener('click', () => { closeMenu(); void signOut(); });
+  menu.querySelectorAll('a[data-menu]').forEach(link => link.addEventListener('click', closeMenu));
+
+  window.addEventListener('hashchange', route);
+  window.addEventListener('online', () => { state.online = true; state.sync.status = 'pending'; updateSyncIndicators(); scheduleSync(200); toast('Back online. Syncing saved changes.'); });
+  window.addEventListener('offline', () => { state.online = false; state.sync.status = 'offline'; updateSyncIndicators(); toast('Offline. Changes stay on this device.', { error: true }); });
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (state.settings.theme === 'system') applyTheme('system'); });
+
+  // One delegated handler for the whole app.
+  document.addEventListener('click', event => {
+    const target = event.target.closest('[data-action], [data-favorite], [data-category], [data-favorites-filter], [data-kind], [data-engine], [data-admin-tab], [data-admin-quarantine], [data-admin-roles], [data-resolve-report], [data-flag], [data-revoke-session], [data-theme-choice], [data-motion-choice], [data-auth-mode]');
+    if (!target) return;
+    if (target.dataset.themeChoice) { void persistSettings({ theme: target.dataset.themeChoice }); $('accountMenu').hidden = true; $('accountButton').setAttribute('aria-expanded', 'false'); renderCurrent(); return; }
+    if (target.dataset.motionChoice) { void persistSettings({ motion: target.dataset.motionChoice }); renderCurrent(); return; }
+    if (target.dataset.favorite) { toggleFavorite(target.dataset.favorite); return; }
+    if (target.dataset.category) { state.library.category = target.dataset.category; state.library.limit = 60; renderCurrent(); return; }
+    if (target.hasAttribute('data-favorites-filter')) { state.library.favorites = !state.library.favorites; state.library.limit = 60; renderCurrent(); return; }
+    if (target.dataset.kind) { state.library.kind = state.library.kind === 'app' ? 'game' : 'app'; state.library.category = 'all'; state.library.limit = 60; renderCurrent(); return; }
+    if (target.dataset.engine) { state.player.engine = target.dataset.engine; document.querySelectorAll('[data-engine]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.engine === state.player.engine))); return; }
+    if (target.dataset.adminTab) { void loadAdminTab(target.dataset.adminTab); return; }
+    if (target.dataset.revokeSession) { void withReauth(() => api(`/api/auth/sessions/${encodeURIComponent(target.dataset.revokeSession)}/revoke`, { method: 'POST' })).then(() => { toast('Session revoked'); loadSessions(); }).catch(error => toast(error.message, { error: true })); return; }
+    if (target.dataset.flag) {
+      const key = target.dataset.flag; const value = target.getAttribute('aria-checked') !== 'true';
+      void api('/api/admin/flags', { method: 'PATCH', body: { [key]: value } }).then(() => { target.setAttribute('aria-checked', String(value)); toast(`${key} ${value ? 'enabled' : 'disabled'}`); }).catch(error => toast(error.message, { error: true }));
+      return;
+    }
+    if (target.dataset.adminQuarantine) {
+      const id = target.dataset.adminQuarantine;
+      void withReauth(async () => {
+        if (target.dataset.quarantined === 'true') return api(`/api/admin/catalog/${encodeURIComponent(id)}`, { method: 'PATCH', body: { quarantined: false, reason: '' } });
+        const reason = await modalDialog({ title: 'Quarantine entry', body: 'It stays in the catalog with a reason but is hidden from players.', accept: 'Quarantine', danger: true, input: { label: 'Reason', type: 'text' } });
+        if (!reason) return null;
+        return api(`/api/admin/catalog/${encodeURIComponent(id)}`, { method: 'PATCH', body: { quarantined: true, reason } });
+      }).then(result => { if (result) { toast('Catalog updated'); loadAdminTab('catalog'); } }).catch(error => toast(error.message, { error: true }));
+      return;
+    }
+    if (target.dataset.adminRoles) {
+      const id = target.dataset.adminRoles; const roles = target.dataset.currentRoles.split(',');
+      const next = roles.includes('admin') ? roles.filter(role => role !== 'admin') : [...roles, 'admin'];
+      void withReauth(() => api(`/api/admin/users/${encodeURIComponent(id)}/roles`, { method: 'PATCH', body: { roles: next, confirm: id } })).then(() => { toast('Roles updated'); loadAdminTab('users'); }).catch(error => toast(error.message, { error: true }));
+      return;
+    }
+    if (target.dataset.resolveReport) {
+      void api(`/api/admin/reports/${encodeURIComponent(target.dataset.resolveReport)}`, { method: 'PATCH', body: { status: 'resolved', resolution: 'Reviewed' } }).then(() => { toast('Report resolved'); loadAdminTab('reports'); }).catch(error => toast(error.message, { error: true }));
+      return;
+    }
+    switch (target.dataset.action) {
+      case 'retry-catalog': void loadCatalog().then(renderCurrent); break;
+      case 'reset-library': state.library = { ...state.library, query: '', category: 'all', favorites: false, kind: 'game', limit: 60 }; renderCurrent(); break;
+      case 'load-more': state.library.limit += 60; renderCurrent(); break;
+      case 'fullscreen': {
+        const stage = $('playerStage');
+        if (!document.fullscreenElement) stage?.requestFullscreen?.().catch(() => toast('Fullscreen is not available', { error: true }));
+        else document.exitFullscreen?.();
+        break;
+      }
+      case 'report': void reportGame(); break;
+      case 'copy-link': void navigator.clipboard?.writeText(location.href).then(() => toast('Link copied')).catch(() => toast('Could not copy', { error: true })); break;
+      case 'start-proxy': startProxyLaunch(); break;
+      case 'cancel-launch': state.player.launchId = crypto.randomUUID(); renderCurrent(); break;
+      case 'sync-now': void flushSync(); break;
+      case 'toggle-history': void persistSettings({ historyEnabled: !state.settings.historyEnabled }).then(renderCurrent); break;
+      case 'clear-history': void clearHistory(); break;
+      case 'add-passkey': void withReauth(() => registerPasskey()).then(() => refreshAuth()).catch(error => toast(error.message, { error: true })); break;
+      case 'change-password': void changePassword(); break;
+      case 'link-google': void withReauth(() => api('/api/auth/oidc/google/link', { method: 'POST' })).then(result => { if (result?.redirect) location.href = result.redirect; }).catch(error => toast(error.message, { error: true })); break;
+      case 'regen-recovery': void withReauth(() => api('/api/auth/recovery-codes', { method: 'POST' })).then(result => { state.recoveryCodes = result.recoveryCodes; renderCurrent(); }).catch(error => toast(error.message, { error: true })); break;
+      case 'logout-all': void withReauth(() => api('/api/auth/logout-all', { method: 'POST' })).then(() => signOut()).catch(error => toast(error.message, { error: true })); break;
+      case 'signout': void signOut(); break;
+      case 'import-legacy': void importLegacy(); break;
+      case 'clear-profile': void clearProfileData(); break;
+      case 'delete-account': void deleteAccount(); break;
+      case 'copy-codes': void navigator.clipboard?.writeText((state.recoveryCodes || []).join('\n')).then(() => toast('Codes copied')).catch(() => toast('Could not copy', { error: true })); break;
+      case 'download-codes': downloadText('aether-recovery-codes.txt', (state.recoveryCodes || []).join('\n')); break;
+      case 'continue-after-codes': state.recoveryCodes = null; navigate('#home'); break;
+      case 'create-backup': void api('/api/admin/backup/create', { method: 'POST' }).then(() => { toast('Backup created'); loadAdminTab('backup'); }).catch(error => toast(error.message, { error: true })); break;
+      case 'passkey-signin': void loginWithPasskey($('signinEmail')?.value || '').catch(error => authError(error)); break;
+    }
+  });
+
+  document.addEventListener('error', event => {
+    if (event.target instanceof HTMLImageElement && event.target.matches('img[data-art]')) event.target.classList.add('is-missing');
+  }, true);
+
+  const searchInput = $('searchInput');
+  searchInput?.addEventListener('input', () => renderSearchResults());
+  searchInput?.addEventListener('keydown', event => {
+    const options = [...document.querySelectorAll('#searchResults [role="option"]')];
+    const current = options.findIndex(option => option.getAttribute('aria-selected') === 'true');
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      if (!options.length) return;
+      const next = event.key === 'ArrowDown' ? Math.min(options.length - 1, current + 1) : Math.max(0, current - 1);
+      options.forEach((option, index) => option.setAttribute('aria-selected', String(index === next)));
+      options[next].scrollIntoView({ block: 'nearest' });
+    } else if (event.key === 'Enter') {
+      const selected = options.find(option => option.getAttribute('aria-selected') === 'true') || options[0];
+      if (selected) { event.preventDefault(); $('searchDialog').close(); navigate(`#play/${encodeURIComponent(selected.dataset.id)}`); }
+    }
+  });
+  $('searchDialog')?.addEventListener('close', () => { $('searchInput').value = ''; });
+}
+
+function openSearch() {
+  const dialog = $('searchDialog');
+  if (!dialog || dialog.open) return;
+  dialog.showModal();
+  $('searchInput').value = '';
+  renderSearchResults();
+  $('searchInput').focus();
+}
+
+function renderSearchResults() {
+  const query = $('searchInput').value.trim().toLowerCase();
+  const results = state.catalog.items
+    .filter(item => !query || `${item.name} ${item.category} ${item.source}`.toLowerCase().includes(query))
+    .slice(0, 8);
+  const list = $('searchResults');
+  list.innerHTML = results.map((item, index) => `<li role="option" data-id="${esc(item.id)}" aria-selected="${index === 0}" tabindex="-1"><span class="result-mono" aria-hidden="true">${esc(monogram(item))}</span><span>${esc(item.name)}</span><span class="result-source">${esc(item.category || '')}</span></li>`).join('');
+  $('searchEmpty').hidden = results.length > 0;
+  $('searchInput').setAttribute('aria-expanded', String(results.length > 0));
+  list.querySelectorAll('[role="option"]').forEach(option => option.addEventListener('click', () => { $('searchDialog').close(); navigate(`#play/${encodeURIComponent(option.dataset.id)}`); }));
+}
+
+async function refreshAuth() {
+  await loadAuth();
+  renderCurrent();
+}
+
+async function clearHistory() {
+  const confirmed = await modalDialog({ title: 'Clear browser history', body: 'This removes saved browser history from your profile. It cannot be undone.', accept: 'Clear', danger: true });
+  if (!confirmed) return;
+  queueChange(META.history, []);
+  toast('Browser history cleared');
+  renderCurrent();
+}
+
+async function changePassword() {
+  const currentPassword = state.auth.account?.hasPassword ? await modalDialog({ title: 'Change password', body: 'Enter your current password.', accept: 'Continue', input: { type: 'password', autocomplete: 'current-password', label: 'Current password' } }) : '';
+  const newPassword = await modalDialog({ title: 'New password', body: 'At least 10 characters. Other sessions will be signed out.', accept: 'Update password', input: { type: 'password', autocomplete: 'new-password', label: 'New password' } });
+  if (!newPassword) return;
+  try {
+    const result = await api('/api/auth/password', { method: 'POST', body: { currentPassword, newPassword } });
+    state.auth.csrf = result.csrf;
+    toast('Password updated');
+    renderCurrent();
+  } catch (error) { toast(error.message, { error: true }); }
+}
+
+async function importLegacy() {
+  const key = await modalDialog({ title: 'Import a 5.x profile', body: 'Enter the recovery key (profile UUID) from Aether 5.x. Nothing is deleted; saves are copied and conflicts keep your current value.', accept: 'Preview import', input: { label: 'Recovery key', type: 'text' } });
+  if (!key) return;
+  try {
+    const preview = await api('/api/profile/import', { method: 'POST', body: { recoveryKey: key.trim(), dryRun: true } });
+    const confirmed = await modalDialog({ title: 'Preview', body: `${preview.saveCount} saves (${(preview.bytes / 1024).toFixed(1)} KB) from ${preview.profileId}. Checksum ${preview.checksum}. Copy them into this profile?`, accept: 'Import' });
+    if (!confirmed) return;
+    const result = await api('/api/profile/import', { method: 'POST', body: { recoveryKey: key.trim() } });
+    toast(`Imported ${result.imported} saves (${result.skipped} already present)`);
+    await loadProfile();
+    renderCurrent();
+  } catch (error) { toast(error.message, { error: true }); }
+}
+
+async function clearProfileData() {
+  const password = await promptPassword('Clear profile data', 'This deletes favorites, recents, settings and saves in your profile. Export first if you need a copy.');
+  if (!password) return;
+  try {
+    await api('/api/auth/reauth', { method: 'POST', body: { password } });
+    const confirmed = await modalDialog({ title: 'Are you sure?', body: 'Type CLEAR to remove all profile saves.', accept: 'Clear', danger: true, input: { label: 'Type CLEAR', type: 'text' } });
+    if (confirmed !== 'CLEAR') return;
+    await api('/api/profile', { method: 'DELETE', body: { confirm: 'CLEAR' } });
+    state.profile = { saves: {}, saveMeta: {} };
+    setFavorites([]); state.recents = [];
+    toast('Profile data cleared');
+    renderCurrent();
+  } catch (error) { toast(error.message, { error: true }); }
+}
+
+async function deleteAccount() {
+  const password = await promptPassword('Delete account', 'This removes your account and profile from this Aether instance.');
+  if (!password) return;
+  try {
+    await api('/api/auth/reauth', { method: 'POST', body: { password } });
+    const confirmed = await modalDialog({ title: 'Delete this account?', body: 'Type DELETE to confirm. Export your data first if you may want it later.', accept: 'Delete account', danger: true, input: { label: 'Type DELETE', type: 'text' } });
+    if (confirmed !== 'DELETE') return;
+    await api('/api/auth/account', { method: 'DELETE', body: { confirm: 'DELETE' } });
+    state.auth = { authenticated: false, account: null, csrf: null, providers: state.auth.providers, reauthRequired: false };
+    state.profile = { saves: {}, saveMeta: {} };
+    renderAccountChrome();
+    toast('Account deleted');
+    navigate('#auth');
+  } catch (error) { toast(error.message, { error: true }); }
+}
+
+async function reportGame() {
+  const details = await modalDialog({ title: 'Report a problem', body: 'It goes to the administrator with the game id. No browsing history or personal data is attached.', accept: 'Send report', input: { label: 'What went wrong?', type: 'text' } });
+  if (details === null) return;
+  try {
+    await api('/api/reports', { method: 'POST', body: { gameId: state.player.id, reason: 'broken', details } });
+    toast('Report sent. Thank you.');
+  } catch (error) { toast(error.message, { error: true }); }
+}
+
+function downloadText(filename, text) {
+  const blob = new Blob([text], { type: 'text/plain' });
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = filename;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+}
+
+// ---------- Boot ----------
+
+async function boot() {
+  bindShell();
+  migrateLegacyLocal();
+  mergeSettings(local('aether6_settings', {}));
+  await Promise.allSettled([loadAuth(), loadCatalog()]);
+  await loadProfile();
+  renderAccountChrome();
+  updateSyncIndicators();
+  route();
+  if (!document.querySelector('dialog[open]')) $('main').focus({ preventScroll: true });
+}
+
+void boot();

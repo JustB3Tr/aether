@@ -12,3 +12,7 @@ dependency-inspect/
 __pycache__/
 container-port.txt
 design/
+
+# Aether 6.0 local evidence and runtime data
+.aether-6.0/
+

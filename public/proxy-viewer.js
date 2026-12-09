@@ -70,7 +70,7 @@
     if (!api?.Controller) throw new Error('Scramjet could not initialize.');
     const activeWorker = await worker('/scramjet-sw.js', '/service-sj/');
     const version = encodeURIComponent(config.version || 'dev');
-    Object.assign(api.config, { prefix: '/service-sj/', scramjetPath: `/scramjet/scramjet.js?v=5.5.2&build=552a`, injectPath: `/controller/controller.inject.js?v=5.5.2&build=552a`, wasmPath: `/scramjet/scramjet.wasm?v=${version}` });
+    Object.assign(api.config, { prefix: '/service-sj/', scramjetPath: `/scramjet/scramjet.js?v=${version}&build=${encodeURIComponent((config.version || 'dev').replace(/\./g, ''))}`, injectPath: `/controller/controller.inject.js?v=${version}&build=${encodeURIComponent((config.version || 'dev').replace(/\./g, ''))}`, wasmPath: `/scramjet/scramjet.wasm?v=${version}` });
     const transportChoice = query.get('transport') || 'libcurl';
     const wisp = `${location.protocol === 'https:' ? 'wss:' : 'ws:'}//${location.host}/wisp/`;
     let transport;
