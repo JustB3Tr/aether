@@ -7,7 +7,7 @@ All results below were produced in this repository. Screenshots are local eviden
 
 | Suite | Command | Result |
 | --- | --- | --- |
-| 6.0 tests | `npm test` (`node --test --test-force-exit test/*.test.mjs security/*.test.mjs`) | **29 tests, 29 pass, 0 fail** |
+| 6.0 tests | `npm test` (`node --test --test-force-exit test/*.test.mjs security/*.test.mjs`) | **31 tests, 31 pass, 0 fail** |
 | 5.x baseline (before archive) | `node --test public/arcade/tests/*.test.mjs public/tests/*.test.mjs` | 70 tests, 70 pass, 0 fail |
 | Updater (before archive) | `python tools/test-updater.py` | 30 tests, OK |
 | Syntax | `node --check server.js`, `node --check public/app.js` | pass |
