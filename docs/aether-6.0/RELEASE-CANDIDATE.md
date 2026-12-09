@@ -81,7 +81,7 @@ node tools/catalog-matrix.mjs
 node tools/load-test.mjs http://127.0.0.1:15100 20 12
 ```
 
-30/30 tests pass (`node --test` across `test/` and `security/`); the 5.x baseline was 70/70 JS
+31/31 tests pass (`node --test` across `test/` and `security/`); the 5.x baseline was 70/70 JS
 and 30/30 updater before archiving. Details in `QA.md`.
 
 ## 7. Security
