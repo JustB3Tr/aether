@@ -115,7 +115,7 @@ for (const name of requested) {
     const scan = await scanContext.newPage();
     await scan.goto(`${base}/#home`);
     await scan.waitForSelector('.hero-title');
-    for (const route of ['home', 'games', 'auth', 'settings']) {
+    for (const route of ['home', 'games', 'auth', 'settings', 'tools', 'tools/soundboard']) {
       await scan.goto(`${base}/#${route}`);
       await scan.waitForTimeout(250);
       const result = await scan.evaluate(async () => {
@@ -128,6 +128,24 @@ for (const name of requested) {
       }
     }
     await scanContext.close();
+
+    // Soundboard utility: Tools card, bundled audio playback, filters and Stop All.
+    const audioRequests = [];
+    page.on('request', request => { if (request.resourceType() === 'media' || /\.wav(\?|$)/.test(request.url())) audioRequests.push(request.url()); });
+    await page.goto(`${base}/#tools`);
+    await page.waitForSelector('.tools-grid');
+    await page.click('.tool-card[href="#tools/soundboard"]');
+    await page.waitForSelector('.soundboard-page');
+    await page.click('[data-sound="squeaky-fart"]');
+    await page.click('[data-sound="boing"]');
+    await page.waitForTimeout(600);
+    const recents = await page.locator('[data-sound-recents]').innerText();
+    check(engineReport, recents.includes('Squeaky Fart') && recents.includes('Boing'), 'soundboard records recent sounds');
+    await page.click('[data-filter="Farts"]');
+    const visibleSections = await page.locator('[data-sound-section]:not([hidden])').count();
+    check(engineReport, visibleSections === 1, 'sound category filter narrows to one section');
+    await page.click('[data-action="stop-sounds"]');
+    check(engineReport, audioRequests.length > 0 && audioRequests.every(url => url.startsWith(`${base}/sounds/`)), `all audio requests are local (${audioRequests.length})`);
   } catch (error) {
     let detail = '';
     try { detail = await page.evaluate(() => ({ hash: location.hash, text: (document.querySelector('main')?.innerText || '').slice(0, 160) })); }

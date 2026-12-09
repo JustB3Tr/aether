@@ -1,0 +1,178 @@
+/* Aether 6.0 Meme Soundboard - plays bundled, original synthesized WAV files from
+   /sounds/. No external audio, no uploads, no runtime audio dependencies. */
+
+import SOUND_MANIFEST from './sounds/manifest.js';
+
+const RECENT_KEY = 'aether6_soundboard_recent';
+const VOLUME_KEY = 'aether6_soundboard_volume';
+const MAX_RECENT = 10;
+const MAX_VOICES = 6;
+const GROUPS = ['Farts', 'Reactions', 'Cartoon'];
+
+const state = {
+  context: null,
+  master: null,
+  voices: new Map(),
+  buffers: new Map(),
+  recent: readJSON(RECENT_KEY, []),
+  filter: 'all',
+  volume: Number.isFinite(Number(readJSON(VOLUME_KEY, null))) ? Number(readJSON(VOLUME_KEY, 0.3)) : 0.3,
+  wired: false,
+};
+
+function readJSON(key, fallback) {
+  try { const value = localStorage.getItem(key); return value === null ? fallback : JSON.parse(value); } catch { return fallback; }
+}
+function writeJSON(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch {} }
+function escapeHTML(value) { return String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char])); }
+
+function context() {
+  if (!state.context) {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) throw new Error('This browser does not support Web Audio');
+    state.context = new AudioContextClass();
+    state.master = state.context.createGain();
+    state.master.gain.value = state.volume;
+    state.master.connect(state.context.destination);
+  }
+  if (state.context.state === 'suspended') void state.context.resume();
+  return state.context;
+}
+
+// One voice per pad press; the oldest voice stops once the cap is reached.
+function beginVoice() {
+  const group = new Set();
+  state.voices.set(Symbol('voice'), group);
+  while (state.voices.size > MAX_VOICES) {
+    const [oldestId, oldest] = state.voices.entries().next().value;
+    for (const node of oldest) { try { node.stop(); } catch {} }
+    state.voices.delete(oldestId);
+  }
+  return group;
+}
+
+async function playSound(id) {
+  const sound = SOUND_MANIFEST.find(item => item.id === id);
+  if (!sound) return;
+  const ctx = context();
+  let buffer = state.buffers.get(id);
+  if (!buffer) {
+    const response = await fetch(sound.file, { credentials: 'same-origin' });
+    if (!response.ok) throw new Error(`${sound.name} could not be loaded (${response.status})`);
+    buffer = await ctx.decodeAudioData(await response.arrayBuffer());
+    state.buffers.set(id, buffer);
+  }
+  const source = ctx.createBufferSource();
+  source.buffer = buffer;
+  source.connect(state.master);
+  const group = beginVoice();
+  group.add(source);
+  source.onended = () => group.delete(source);
+  source.start();
+  remember(sound);
+}
+
+function remember(sound) {
+  state.recent = [{ id: sound.id, name: sound.name, at: Date.now() }, ...state.recent.filter(item => item.id !== sound.id)].slice(0, MAX_RECENT);
+  writeJSON(RECENT_KEY, state.recent);
+  renderRecents();
+}
+
+function renderRecents() {
+  const target = document.querySelector('[data-sound-recents]');
+  if (!target) return;
+  if (!state.recent.length) { target.innerHTML = '<span class="muted sound-recents-empty">Played sounds appear here</span>'; return; }
+  target.innerHTML = state.recent.map(entry =>
+    `<button type="button" class="sound-recent" data-recent-id="${escapeHTML(entry.id)}">${escapeHTML(entry.name || entry.id)}</button>`).join('');
+}
+
+export function stopAllSounds() {
+  for (const group of state.voices.values()) {
+    for (const node of group) { try { node.stop(); } catch {} }
+  }
+  state.voices.clear();
+}
+
+const wave = '<svg viewBox="0 0 48 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"><path d="M1 8h4l2-5 3 10 3-8 3 6 2-3h5l2-4 3 8 2-4h13"/></svg>';
+
+function pad(sound) {
+  return `<button type="button" class="sound-pad" data-sound="${escapeHTML(sound.id)}" data-group="${escapeHTML(sound.group)}" aria-label="Play ${escapeHTML(sound.name)}">
+    <span class="sound-wave" aria-hidden="true">${wave}</span>
+    <span class="sound-name">${escapeHTML(sound.name)}</span>
+    <span class="sound-group">${escapeHTML(sound.group)}</span>
+  </button>`;
+}
+
+export function soundboardView() {
+  return `<div class="page page-narrow soundboard-page">
+    <p class="eyebrow"><a href="#tools">Tools</a> / Meme Soundboard</p>
+    <div class="row-between soundboard-head">
+      <div>
+        <h1>Meme Soundboard</h1>
+        <p class="page-lede">Fourteen original comic effects, bundled locally. Tap a pad, stack a few, then stop the noise.</p>
+      </div>
+    </div>
+
+    <section class="panel soundboard-controls" aria-label="Soundboard controls">
+      <div class="sound-recents-row">
+        <span class="sound-label">Recent</span>
+        <div class="sound-recents" data-sound-recents></div>
+      </div>
+      <div class="sound-actions">
+        <label class="sound-volume">Volume
+          <input id="soundVolume" type="range" min="0" max="1" step="0.05" value="${state.volume}" aria-label="Volume">
+        </label>
+        <button type="button" class="button small sound-stop" data-action="stop-sounds">Stop All</button>
+      </div>
+    </section>
+
+    <div class="sound-filters" role="group" aria-label="Filter sounds">
+      <button type="button" class="chip" data-filter="all" aria-pressed="${state.filter === 'all'}">All</button>
+      ${GROUPS.map(group => `<button type="button" class="chip" data-filter="${escapeHTML(group)}" aria-pressed="${state.filter === group}">${escapeHTML(group)}</button>`).join('')}
+    </div>
+
+    ${GROUPS.map(group => `<section class="sound-section" data-sound-section="${escapeHTML(group)}" aria-labelledby="sound-${group.toLowerCase()}">
+      <h2 id="sound-${group.toLowerCase()}">${escapeHTML(group)}</h2>
+      <div class="sound-grid">${SOUND_MANIFEST.filter(sound => sound.group === group).map(pad).join('')}</div>
+    </section>`).join('')}
+
+    <p class="form-note">All effects are original synthesized audio bundled with Aether as local WAV files. Nothing is fetched from a third party.</p>
+  </div>`;
+}
+
+function applyFilter() {
+  document.querySelectorAll('[data-sound-section]').forEach(section => {
+    section.hidden = state.filter !== 'all' && section.dataset.soundSection !== state.filter;
+  });
+  document.querySelectorAll('[data-filter]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.filter === state.filter)));
+}
+
+export function wireSoundboard() {
+  renderRecents();
+  applyFilter();
+  if (state.wired) return;
+  state.wired = true;
+
+  document.addEventListener('click', event => {
+    const filter = event.target.closest('[data-filter]');
+    if (filter) { state.filter = filter.dataset.filter; applyFilter(); return; }
+    const padButton = event.target.closest('[data-sound], [data-recent-id]');
+    if (padButton) {
+      const id = padButton.dataset.sound || padButton.dataset.recentId;
+      void playSound(id).catch(error => console.warn('Sound could not play:', error.message));
+      padButton.classList.remove('is-playing');
+      void padButton.offsetWidth;
+      padButton.classList.add('is-playing');
+      setTimeout(() => padButton.classList.remove('is-playing'), 280);
+      return;
+    }
+    if (event.target.closest('[data-action="stop-sounds"]')) stopAllSounds();
+  });
+
+  document.addEventListener('change', event => {
+    if (event.target.id !== 'soundVolume') return;
+    state.volume = Number(event.target.value);
+    writeJSON(VOLUME_KEY, state.volume);
+    if (state.master) state.master.gain.value = state.volume;
+  });
+}

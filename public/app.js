@@ -1,5 +1,7 @@
 /* Aether 6.0 client. Vanilla ES module, no build step, no third-party runtime. */
 
+import { soundboardView, wireSoundboard, stopAllSounds } from './soundboard.js?v=6.0.0';
+
 const config = window.AETHER_CONFIG || { version: 'dev', deployment: 'local', hosted: false, proxyEnabled: false };
 const $ = id => document.getElementById(id);
 const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
@@ -565,6 +567,7 @@ function renderCurrent() {
   const routeKey = `${name}/${param || ''}`;
   const sameRoute = state.lastRenderKey === routeKey;
   state.lastRenderKey = routeKey;
+  if (!(name === 'tools' && param === 'soundboard')) stopAllSounds();
   document.querySelectorAll('[data-nav]').forEach(link => {
     const target = link.dataset.nav;
     const active = target === name || (target === 'games' && name === 'play') || (target === 'profile' && ['settings'].includes(name));
@@ -585,6 +588,7 @@ function renderCurrent() {
     case 'games': html = gamesView(); break;
     case 'play': html = playerView(param); break;
     case 'browser': html = browserView(); break;
+    case 'tools': html = param === 'soundboard' ? soundboardView() : toolsView(); break;
     case 'profile': html = profileView(); break;
     case 'settings': html = settingsView(query); break;
     case 'auth': html = authView({ mode: query.get('mode') || 'signin', error: query.get('error') || '' }); break;
@@ -795,6 +799,24 @@ function launchPanel(item, { engines = false } = {}) {
       ${engines ? `<button class="button" type="button" data-action="start-proxy">${icon('play')} Start game</button>` : ''}
       ${external ? `<a class="button ${engines ? 'ghost' : ''}" href="${esc(external)}" target="_blank" rel="noopener noreferrer">${icon('external')} Open source site</a>` : ''}
       <button class="button quiet" type="button" data-action="copy-link">${icon('copy')} Copy link</button>
+    </div>
+  </div>`;
+}
+
+function toolsView() {
+  return `<div class="page page-narrow">
+    <p class="eyebrow">Tools</p>
+    <h1 class="page-title">Small utilities</h1>
+    <p class="page-lede">Local-first extras that do not need the network.</p>
+    <div class="tools-grid">
+      <a class="tool-card" href="#tools/soundboard">
+        <span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 48 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M1 8h4l2-5 3 10 3-8 3 6 2-3h5l2-4 3 8 2-4h13"/></svg></span>
+        <span class="tool-body">
+          <span class="tool-name">Meme Soundboard</span>
+          <span class="tool-desc">Fourteen comic effects, category filters and a hard voice cap.</span>
+        </span>
+        <span class="tool-open">Open</span>
+      </a>
     </div>
   </div>`;
 }
@@ -1076,6 +1098,7 @@ function wireView(name) {
     }
   }
   if (name === 'auth') wireAuth();
+  if (name === 'tools' && state.route.param === 'soundboard') wireSoundboard();
   if (name === 'browser') {
     $('browserForm')?.addEventListener('submit', event => {
       event.preventDefault();
