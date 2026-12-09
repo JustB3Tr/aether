@@ -50,6 +50,7 @@ try {
   for (const id of gameList) {
     log('game', id, 'starting');
     consoleErrors = [];
+    const launchedAt = Date.now();
     const observation = { id, date: new Date().toISOString().slice(0, 10), method: null, load_outcome: 'not-launched', disposition: 'unverified', evidence_path: '' };
     try {
       await page.goto(`${base}/#play/${encodeURIComponent(id)}`);
@@ -98,6 +99,7 @@ try {
             controls_changed: before.controls !== after.controls,
           };
           observation.input_verified = observation.input.text_changed || observation.input.controls_changed ? 'yes' : 'no';
+          observation.time_to_playable_s = observation.input_verified === 'yes' ? Number(((Date.now() - launchedAt) / 1000).toFixed(1)) : null;
           observation.disposition = observation.input_verified === 'yes' ? 'observed-input-change' : 'loaded-input-unverified';
         }
       }
@@ -126,7 +128,7 @@ for (const [id, observation] of Object.entries(observations)) {
   existing[`${id}|${observation.method}|Desktop|local`] = {
     date: observation.date,
     load_outcome: observation.load_outcome,
-    time_to_playable_s: null,
+    time_to_playable_s: observation.time_to_playable_s ?? null,
     input_verified: observation.input_verified || 'no',
     save_behavior: 'third-party storage; not checked',
     evidence_path: observation.evidence_path,

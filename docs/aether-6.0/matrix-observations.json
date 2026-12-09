@@ -538,5 +538,165 @@
     "evidence_path": ".aether-6.0/shots/game-moomoo-io.png",
     "failure_reason": "",
     "disposition": "loaded-input-unverified"
+  },
+  "basketball-stars|proxy|Desktop|local": {
+    "date": "2026-12-09",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-basketball-stars.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "subway-surfers|proxy|Desktop|local": {
+    "date": "2026-12-09",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-subway-surfers.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "temple-run-2|proxy|Desktop|local": {
+    "date": "2026-12-09",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-temple-run-2.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "stickman-hook|proxy|Desktop|local": {
+    "date": "2026-12-09",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-stickman-hook.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "monkey-mart|proxy|Desktop|local": {
+    "date": "2026-12-09",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-monkey-mart.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "retro-bowl|proxy|Desktop|local": {
+    "date": "2026-12-09",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-retro-bowl.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "moto-x3m|proxy|Desktop|local": {
+    "date": "2026-12-09",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-moto-x3m.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "level-devil|proxy|Desktop|local": {
+    "date": "2026-12-09",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-level-devil.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "red-ball-4|proxy|Desktop|local": {
+    "date": "2026-12-09",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-red-ball-4.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "raft-wars|proxy|Desktop|local": {
+    "date": "2026-12-09",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-raft-wars.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "1v1-lol|proxy|Desktop|local": {
+    "date": "2026-12-09",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-1v1-lol.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "basket-random|proxy|Desktop|local": {
+    "date": "2026-12-09",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-basket-random.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "soccer-random|proxy|Desktop|local": {
+    "date": "2026-12-09",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-soccer-random.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "bloxorz|proxy|Desktop|local": {
+    "date": "2026-12-09",
+    "load_outcome": "error-page",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-bloxorz.png",
+    "failure_reason": "Coolmath Games returned an error document through the proxy (page title \"Error\"); no game content rendered.",
+    "disposition": "blocked-by-error-page"
+  },
+  "chess|proxy|Desktop|local": {
+    "date": "2026-12-09",
+    "load_outcome": "challenge-page",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-chess.png",
+    "failure_reason": "Cloudflare 'Just a moment...' interstitial. Aether does not attempt to solve CAPTCHAs.",
+    "disposition": "blocked-by-challenge"
+  },
+  "monkeytype|proxy|Desktop|local": {
+    "date": "2026-12-09",
+    "load_outcome": "empty-document",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-monkeytype.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
   }
 }

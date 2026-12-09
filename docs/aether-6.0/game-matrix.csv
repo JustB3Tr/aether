@@ -33,7 +33,7 @@ slope,Slope,game,Y8,https://www.y8.com/games/slope,proxy,Desktop,local,external-
 1v1-lol,1v1.LOL,game,CrazyGames,https://www.crazygames.com/game/1v1-lol,proxy,Desktop,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 1v1-lol,1v1.LOL,game,CrazyGames,https://www.crazygames.com/game/1v1-lol,proxy,Mobile,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 1v1-lol,1v1.LOL,game,CrazyGames,https://www.crazygames.com/game/1v1-lol,proxy,Tablet,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
-1v1-lol,1v1.LOL,game,CrazyGames,https://www.crazygames.com/game/1v1-lol,proxy,Desktop,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
+1v1-lol,1v1.LOL,game,CrazyGames,https://www.crazygames.com/game/1v1-lol,proxy,Desktop,local,proxy,2026-12-09,dom-rendered,,no,third-party storage; not checked,.aether-6.0/shots/game-1v1-lol.png,,loaded-input-unverified
 1v1-lol,1v1.LOL,game,CrazyGames,https://www.crazygames.com/game/1v1-lol,proxy,Mobile,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 1v1-lol,1v1.LOL,game,CrazyGames,https://www.crazygames.com/game/1v1-lol,proxy,Tablet,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 1v1-lol,1v1.LOL,game,CrazyGames,https://www.crazygames.com/game/1v1-lol,proxy,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
@@ -59,7 +59,7 @@ retro-bowl,Retro Bowl,game,Poki,https://poki.com/en/g/retro-bowl,proxy,Tablet,ho
 retro-bowl,Retro Bowl,game,Poki,https://poki.com/en/g/retro-bowl,proxy,Desktop,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 retro-bowl,Retro Bowl,game,Poki,https://poki.com/en/g/retro-bowl,proxy,Mobile,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 retro-bowl,Retro Bowl,game,Poki,https://poki.com/en/g/retro-bowl,proxy,Tablet,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
-retro-bowl,Retro Bowl,game,Poki,https://poki.com/en/g/retro-bowl,proxy,Desktop,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
+retro-bowl,Retro Bowl,game,Poki,https://poki.com/en/g/retro-bowl,proxy,Desktop,local,proxy,2026-12-09,dom-rendered,,no,third-party storage; not checked,.aether-6.0/shots/game-retro-bowl.png,,loaded-input-unverified
 retro-bowl,Retro Bowl,game,Poki,https://poki.com/en/g/retro-bowl,proxy,Mobile,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 retro-bowl,Retro Bowl,game,Poki,https://poki.com/en/g/retro-bowl,proxy,Tablet,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 retro-bowl,Retro Bowl,game,Poki,https://poki.com/en/g/retro-bowl,proxy,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
@@ -80,7 +80,7 @@ moto-x3m,Moto X3M,game,Poki,https://poki.com/en/g/moto-x3m,proxy,Tablet,hosted,e
 moto-x3m,Moto X3M,game,Poki,https://poki.com/en/g/moto-x3m,proxy,Desktop,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 moto-x3m,Moto X3M,game,Poki,https://poki.com/en/g/moto-x3m,proxy,Mobile,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 moto-x3m,Moto X3M,game,Poki,https://poki.com/en/g/moto-x3m,proxy,Tablet,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
-moto-x3m,Moto X3M,game,Poki,https://poki.com/en/g/moto-x3m,proxy,Desktop,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
+moto-x3m,Moto X3M,game,Poki,https://poki.com/en/g/moto-x3m,proxy,Desktop,local,proxy,2026-12-09,dom-rendered,,no,third-party storage; not checked,.aether-6.0/shots/game-moto-x3m.png,,loaded-input-unverified
 moto-x3m,Moto X3M,game,Poki,https://poki.com/en/g/moto-x3m,proxy,Mobile,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 moto-x3m,Moto X3M,game,Poki,https://poki.com/en/g/moto-x3m,proxy,Tablet,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 moto-x3m,Moto X3M,game,Poki,https://poki.com/en/g/moto-x3m,proxy,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
@@ -106,7 +106,7 @@ little-alchemy-2,Little Alchemy 2,game,Little Alchemy,https://littlealchemy2.com
 2048,2048,game,Gabriele Cirulli,https://play2048.co/,proxy,Desktop,local,proxy,2026-12-09,canvas-rendered,,yes,third-party storage; not checked,.aether-6.0/shots/game-2048.png,,observed-input-change
 2048,2048,game,Gabriele Cirulli,https://play2048.co/,proxy,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 chess,Chess,game,Chess official site,https://www.chess.com/play/computer,proxy,Desktop,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
-chess,Chess,game,Chess official site,https://www.chess.com/play/computer,proxy,Desktop,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
+chess,Chess,game,Chess official site,https://www.chess.com/play/computer,proxy,Desktop,local,proxy,2026-12-09,challenge-page,,no,third-party storage; not checked,.aether-6.0/shots/game-chess.png,Cloudflare 'Just a moment...' interstitial. Aether does not attempt to solve CAPTCHAs.,blocked-by-challenge
 chess,Chess,game,Chess official site,https://www.chess.com/play/computer,proxy,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 tetris,Tetris,game,Tetris official site,https://tetris.com/play-tetris,proxy,Desktop,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 tetris,Tetris,game,Tetris official site,https://tetris.com/play-tetris,proxy,Desktop,local,proxy,2026-12-09,dom-rendered,,no,third-party storage; not checked,.aether-6.0/shots/game-tetris.png,,loaded-input-unverified
@@ -143,7 +143,7 @@ basketball-stars,Basketball Stars,game,Poki,https://poki.com/en/g/basketball-sta
 basketball-stars,Basketball Stars,game,Poki,https://poki.com/en/g/basketball-stars,proxy,Desktop,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 basketball-stars,Basketball Stars,game,Poki,https://poki.com/en/g/basketball-stars,proxy,Mobile,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 basketball-stars,Basketball Stars,game,Poki,https://poki.com/en/g/basketball-stars,proxy,Tablet,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
-basketball-stars,Basketball Stars,game,Poki,https://poki.com/en/g/basketball-stars,proxy,Desktop,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
+basketball-stars,Basketball Stars,game,Poki,https://poki.com/en/g/basketball-stars,proxy,Desktop,local,proxy,2026-12-09,dom-rendered,,no,third-party storage; not checked,.aether-6.0/shots/game-basketball-stars.png,,loaded-input-unverified
 basketball-stars,Basketball Stars,game,Poki,https://poki.com/en/g/basketball-stars,proxy,Mobile,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 basketball-stars,Basketball Stars,game,Poki,https://poki.com/en/g/basketball-stars,proxy,Tablet,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 basketball-stars,Basketball Stars,game,Poki,https://poki.com/en/g/basketball-stars,proxy,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
@@ -193,7 +193,7 @@ typing-club,Typing Club,game,Typing Club official site,https://www.typingclub.co
 typing-club,Typing Club,game,Typing Club official site,https://www.typingclub.com/,proxy,Desktop,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 typing-club,Typing Club,game,Typing Club official site,https://www.typingclub.com/,proxy,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 monkeytype,Monkeytype,game,Monkeytype official site,https://monkeytype.com/,proxy,Desktop,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
-monkeytype,Monkeytype,game,Monkeytype official site,https://monkeytype.com/,proxy,Desktop,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
+monkeytype,Monkeytype,game,Monkeytype official site,https://monkeytype.com/,proxy,Desktop,local,proxy,2026-12-09,empty-document,,no,third-party storage; not checked,.aether-6.0/shots/game-monkeytype.png,,loaded-input-unverified
 monkeytype,Monkeytype,game,Monkeytype official site,https://monkeytype.com/,proxy,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 sudoku,Sudoku,game,Sudoku official site,https://sudoku.com/,proxy,Desktop,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 sudoku,Sudoku,game,Sudoku official site,https://sudoku.com/,proxy,Desktop,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
@@ -245,7 +245,7 @@ stickman-hook,Stickman Hook,game,Poki,https://poki.com/en/g/stickman-hook,proxy,
 stickman-hook,Stickman Hook,game,Poki,https://poki.com/en/g/stickman-hook,proxy,Desktop,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 stickman-hook,Stickman Hook,game,Poki,https://poki.com/en/g/stickman-hook,proxy,Mobile,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 stickman-hook,Stickman Hook,game,Poki,https://poki.com/en/g/stickman-hook,proxy,Tablet,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
-stickman-hook,Stickman Hook,game,Poki,https://poki.com/en/g/stickman-hook,proxy,Desktop,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
+stickman-hook,Stickman Hook,game,Poki,https://poki.com/en/g/stickman-hook,proxy,Desktop,local,proxy,2026-12-09,dom-rendered,,no,third-party storage; not checked,.aether-6.0/shots/game-stickman-hook.png,,loaded-input-unverified
 stickman-hook,Stickman Hook,game,Poki,https://poki.com/en/g/stickman-hook,proxy,Mobile,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 stickman-hook,Stickman Hook,game,Poki,https://poki.com/en/g/stickman-hook,proxy,Tablet,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 stickman-hook,Stickman Hook,game,Poki,https://poki.com/en/g/stickman-hook,proxy,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
@@ -254,7 +254,7 @@ subway-surfers,Subway Surfers,game,Poki,https://poki.com/en/g/subway-surfers,pro
 subway-surfers,Subway Surfers,game,Poki,https://poki.com/en/g/subway-surfers,proxy,Desktop,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 subway-surfers,Subway Surfers,game,Poki,https://poki.com/en/g/subway-surfers,proxy,Mobile,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 subway-surfers,Subway Surfers,game,Poki,https://poki.com/en/g/subway-surfers,proxy,Tablet,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
-subway-surfers,Subway Surfers,game,Poki,https://poki.com/en/g/subway-surfers,proxy,Desktop,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
+subway-surfers,Subway Surfers,game,Poki,https://poki.com/en/g/subway-surfers,proxy,Desktop,local,proxy,2026-12-09,dom-rendered,,no,third-party storage; not checked,.aether-6.0/shots/game-subway-surfers.png,,loaded-input-unverified
 subway-surfers,Subway Surfers,game,Poki,https://poki.com/en/g/subway-surfers,proxy,Mobile,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 subway-surfers,Subway Surfers,game,Poki,https://poki.com/en/g/subway-surfers,proxy,Tablet,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 subway-surfers,Subway Surfers,game,Poki,https://poki.com/en/g/subway-surfers,proxy,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
@@ -263,7 +263,7 @@ temple-run-2,Temple Run 2,game,Poki,https://poki.com/en/g/temple-run-2,proxy,Tab
 temple-run-2,Temple Run 2,game,Poki,https://poki.com/en/g/temple-run-2,proxy,Desktop,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 temple-run-2,Temple Run 2,game,Poki,https://poki.com/en/g/temple-run-2,proxy,Mobile,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 temple-run-2,Temple Run 2,game,Poki,https://poki.com/en/g/temple-run-2,proxy,Tablet,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
-temple-run-2,Temple Run 2,game,Poki,https://poki.com/en/g/temple-run-2,proxy,Desktop,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
+temple-run-2,Temple Run 2,game,Poki,https://poki.com/en/g/temple-run-2,proxy,Desktop,local,proxy,2026-12-09,dom-rendered,,no,third-party storage; not checked,.aether-6.0/shots/game-temple-run-2.png,,loaded-input-unverified
 temple-run-2,Temple Run 2,game,Poki,https://poki.com/en/g/temple-run-2,proxy,Mobile,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 temple-run-2,Temple Run 2,game,Poki,https://poki.com/en/g/temple-run-2,proxy,Tablet,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 temple-run-2,Temple Run 2,game,Poki,https://poki.com/en/g/temple-run-2,proxy,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
@@ -290,7 +290,7 @@ monkey-mart,Monkey Mart,game,Poki,https://poki.com/en/g/monkey-mart,proxy,Tablet
 monkey-mart,Monkey Mart,game,Poki,https://poki.com/en/g/monkey-mart,proxy,Desktop,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 monkey-mart,Monkey Mart,game,Poki,https://poki.com/en/g/monkey-mart,proxy,Mobile,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 monkey-mart,Monkey Mart,game,Poki,https://poki.com/en/g/monkey-mart,proxy,Tablet,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
-monkey-mart,Monkey Mart,game,Poki,https://poki.com/en/g/monkey-mart,proxy,Desktop,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
+monkey-mart,Monkey Mart,game,Poki,https://poki.com/en/g/monkey-mart,proxy,Desktop,local,proxy,2026-12-09,dom-rendered,,no,third-party storage; not checked,.aether-6.0/shots/game-monkey-mart.png,,loaded-input-unverified
 monkey-mart,Monkey Mart,game,Poki,https://poki.com/en/g/monkey-mart,proxy,Mobile,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 monkey-mart,Monkey Mart,game,Poki,https://poki.com/en/g/monkey-mart,proxy,Tablet,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 monkey-mart,Monkey Mart,game,Poki,https://poki.com/en/g/monkey-mart,proxy,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
@@ -308,7 +308,7 @@ level-devil,Level Devil,game,Poki,https://poki.com/en/g/level-devil,proxy,Tablet
 level-devil,Level Devil,game,Poki,https://poki.com/en/g/level-devil,proxy,Desktop,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 level-devil,Level Devil,game,Poki,https://poki.com/en/g/level-devil,proxy,Mobile,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 level-devil,Level Devil,game,Poki,https://poki.com/en/g/level-devil,proxy,Tablet,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
-level-devil,Level Devil,game,Poki,https://poki.com/en/g/level-devil,proxy,Desktop,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
+level-devil,Level Devil,game,Poki,https://poki.com/en/g/level-devil,proxy,Desktop,local,proxy,2026-12-09,dom-rendered,,no,third-party storage; not checked,.aether-6.0/shots/game-level-devil.png,,loaded-input-unverified
 level-devil,Level Devil,game,Poki,https://poki.com/en/g/level-devil,proxy,Mobile,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 level-devil,Level Devil,game,Poki,https://poki.com/en/g/level-devil,proxy,Tablet,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 level-devil,Level Devil,game,Poki,https://poki.com/en/g/level-devil,proxy,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
@@ -437,7 +437,7 @@ basket-random,Basket Random,game,CrazyGames,https://www.crazygames.com/game/bask
 basket-random,Basket Random,game,CrazyGames,https://www.crazygames.com/game/basket-random,proxy,Desktop,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 basket-random,Basket Random,game,CrazyGames,https://www.crazygames.com/game/basket-random,proxy,Mobile,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 basket-random,Basket Random,game,CrazyGames,https://www.crazygames.com/game/basket-random,proxy,Tablet,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
-basket-random,Basket Random,game,CrazyGames,https://www.crazygames.com/game/basket-random,proxy,Desktop,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
+basket-random,Basket Random,game,CrazyGames,https://www.crazygames.com/game/basket-random,proxy,Desktop,local,proxy,2026-12-09,dom-rendered,,no,third-party storage; not checked,.aether-6.0/shots/game-basket-random.png,,loaded-input-unverified
 basket-random,Basket Random,game,CrazyGames,https://www.crazygames.com/game/basket-random,proxy,Mobile,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 basket-random,Basket Random,game,CrazyGames,https://www.crazygames.com/game/basket-random,proxy,Tablet,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 basket-random,Basket Random,game,CrazyGames,https://www.crazygames.com/game/basket-random,proxy,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
@@ -446,7 +446,7 @@ soccer-random,Soccer Random,game,CrazyGames,https://www.crazygames.com/game/socc
 soccer-random,Soccer Random,game,CrazyGames,https://www.crazygames.com/game/soccer-random,proxy,Desktop,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 soccer-random,Soccer Random,game,CrazyGames,https://www.crazygames.com/game/soccer-random,proxy,Mobile,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 soccer-random,Soccer Random,game,CrazyGames,https://www.crazygames.com/game/soccer-random,proxy,Tablet,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
-soccer-random,Soccer Random,game,CrazyGames,https://www.crazygames.com/game/soccer-random,proxy,Desktop,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
+soccer-random,Soccer Random,game,CrazyGames,https://www.crazygames.com/game/soccer-random,proxy,Desktop,local,proxy,2026-12-09,dom-rendered,,no,third-party storage; not checked,.aether-6.0/shots/game-soccer-random.png,,loaded-input-unverified
 soccer-random,Soccer Random,game,CrazyGames,https://www.crazygames.com/game/soccer-random,proxy,Mobile,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 soccer-random,Soccer Random,game,CrazyGames,https://www.crazygames.com/game/soccer-random,proxy,Tablet,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 soccer-random,Soccer Random,game,CrazyGames,https://www.crazygames.com/game/soccer-random,proxy,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
@@ -626,12 +626,12 @@ red-ball-4,Red Ball 4,game,Poki,https://poki.com/en/g/red-ball-4,proxy,Tablet,ho
 red-ball-4,Red Ball 4,game,Poki,https://poki.com/en/g/red-ball-4,proxy,Desktop,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 red-ball-4,Red Ball 4,game,Poki,https://poki.com/en/g/red-ball-4,proxy,Mobile,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 red-ball-4,Red Ball 4,game,Poki,https://poki.com/en/g/red-ball-4,proxy,Tablet,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
-red-ball-4,Red Ball 4,game,Poki,https://poki.com/en/g/red-ball-4,proxy,Desktop,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
+red-ball-4,Red Ball 4,game,Poki,https://poki.com/en/g/red-ball-4,proxy,Desktop,local,proxy,2026-12-09,dom-rendered,,no,third-party storage; not checked,.aether-6.0/shots/game-red-ball-4.png,,loaded-input-unverified
 red-ball-4,Red Ball 4,game,Poki,https://poki.com/en/g/red-ball-4,proxy,Mobile,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 red-ball-4,Red Ball 4,game,Poki,https://poki.com/en/g/red-ball-4,proxy,Tablet,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 red-ball-4,Red Ball 4,game,Poki,https://poki.com/en/g/red-ball-4,proxy,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 bloxorz,Bloxorz,game,Coolmath Games,https://www.coolmathgames.com/0-bloxorz,proxy,Desktop,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
-bloxorz,Bloxorz,game,Coolmath Games,https://www.coolmathgames.com/0-bloxorz,proxy,Desktop,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
+bloxorz,Bloxorz,game,Coolmath Games,https://www.coolmathgames.com/0-bloxorz,proxy,Desktop,local,proxy,2026-12-09,error-page,,no,third-party storage; not checked,.aether-6.0/shots/game-bloxorz.png,"Coolmath Games returned an error document through the proxy (page title ""Error""); no game content rendered.",blocked-by-error-page
 bloxorz,Bloxorz,game,Coolmath Games,https://www.coolmathgames.com/0-bloxorz,proxy,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 block-the-pig,Block the Pig,game,Poki,https://poki.com/en/g/block-the-pig,proxy,Mobile,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 block-the-pig,Block the Pig,game,Poki,https://poki.com/en/g/block-the-pig,proxy,Tablet,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
@@ -710,7 +710,7 @@ raft-wars,Raft Wars,game,Poki,https://poki.com/en/g/raft-wars,proxy,Tablet,hoste
 raft-wars,Raft Wars,game,Poki,https://poki.com/en/g/raft-wars,proxy,Desktop,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 raft-wars,Raft Wars,game,Poki,https://poki.com/en/g/raft-wars,proxy,Mobile,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 raft-wars,Raft Wars,game,Poki,https://poki.com/en/g/raft-wars,proxy,Tablet,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
-raft-wars,Raft Wars,game,Poki,https://poki.com/en/g/raft-wars,proxy,Desktop,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
+raft-wars,Raft Wars,game,Poki,https://poki.com/en/g/raft-wars,proxy,Desktop,local,proxy,2026-12-09,dom-rendered,,no,third-party storage; not checked,.aether-6.0/shots/game-raft-wars.png,,loaded-input-unverified
 raft-wars,Raft Wars,game,Poki,https://poki.com/en/g/raft-wars,proxy,Mobile,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 raft-wars,Raft Wars,game,Poki,https://poki.com/en/g/raft-wars,proxy,Tablet,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 raft-wars,Raft Wars,game,Poki,https://poki.com/en/g/raft-wars,proxy,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
