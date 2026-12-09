@@ -38,13 +38,17 @@ let consoleErrors = [];
 page.on('console', message => { if (message.type() === 'error') consoleErrors.push(`${message.location().url?.slice(0, 100)} :: ${message.text().slice(0, 160)}`); });
 page.on('pageerror', error => consoleErrors.push(`pageerror :: ${error.message.slice(0, 160)}`));
 
-const snapshot = frame => frame.evaluate(() => ({
-  title: document.title,
-  text: (document.body?.innerText || '').slice(0, 600),
-  canvases: document.querySelectorAll('canvas').length,
-  controls: document.querySelectorAll('button, a, input').length,
-  ready: document.readyState,
-}));
+const snapshot = frame => Promise.race([
+  frame.evaluate(() => ({
+    title: document.title,
+    text: (document.body?.innerText || '').slice(0, 600),
+    canvases: document.querySelectorAll('canvas').length,
+    controls: document.querySelectorAll('button, a, input').length,
+    ready: document.readyState,
+  })),
+  // A blocked game frame can never answer evaluate; do not let it hang the batch.
+  new Promise((_, reject) => setTimeout(() => reject(new Error('Frame did not answer within 10s')), 10000)),
+]);
 
 try {
   log('registering');

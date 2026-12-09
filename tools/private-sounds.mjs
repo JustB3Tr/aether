@@ -25,7 +25,10 @@ const files = walk(directory).sort((a, b) => a.localeCompare(b));
 const slug = value => value.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 48) || 'sound';
 const seen = new Map();
 const sounds = files.map(file => {
-  const name = basename(file, extname(file)).slice(0, 80);
+  const raw = basename(file, extname(file));
+  // Pack filenames end with the source site's numeric id; strip it for display.
+  const cleaned = raw.replace(/[-_]\d{3,7}$/g, '').trim();
+  const name = (cleaned.length >= 3 ? cleaned : raw).replace(/[-_]+/g, ' ').slice(0, 80);
   const base = slug(name);
   const count = (seen.get(base) || 0) + 1;
   seen.set(base, count);
