@@ -65,15 +65,11 @@ Observed on the local hosted instance (`127.0.0.1:15100`) and local proxy instan
 
 ### Catalog sampling in the local proxy (Playwright Chromium)
 
-`tools/game-check.mjs` launched 2048, Tic Tac Toe, 13 Steps to Escape and Slope through
-Ultraviolet. Every launch reached its upstream host over Wisp, but none produced an inspectable
-playable document within 30 s. They are recorded as `unverified` in the matrix - not passes.
-The matrix now has 1,346 rows (one per entry x method x platform x mode).
+A first sampling run reported empty documents. Investigation with Playwright's frame API showed the real cause: the nested frame ended at `chrome-error://chromewebdata/` with `net::ERR_BLOCKED_BY_RESPONSE`, because `/proxy-viewer` sent `Cross-Origin-Embedder-Policy: require-corp` and current Chromium blocks the nested Ultraviolet frame under it. The COEP header was removed (the default Libcurl/Wisp transport does not need SharedArrayBuffer isolation), and example.com then rendered inside the proxy with real content ("Example Domain", title, ~2 KB of HTML). The viewer also no longer treats a Chrome error page as a successful document load; it shows a clear failure message.
 
-The harness also caught a real regression: the new shell CSP was attached to worker scripts,
-so `/baremux/worker.js` (which needs eval) was blocked and every proxy launch failed. The CSP
-is now limited to HTML documents and launches proceed. This is why the browser harness matters
-even when the unit tests are green.
+Two earlier harness bugs were also found and fixed: reading `contentDocument` from the parent cannot see cross-origin frames (Playwright's frame API is used instead), and the new shell CSP was initially attached to worker scripts, blocking `/baremux/worker.js` (CSP is now limited to HTML documents).
+
+Results of the re-run over the broader sample are recorded in `matrix-observations.json` and summarized in the release packet. Games that fail or cannot be inspected stay `unverified`; none is claimed playable.
 
 Screenshots: `6-auth-desktop`, `6-recovery-codes`, `6-home-desktop`, `6-games-desktop`,
 `6-player-desktop`, `6-browser-desktop`, `6-profile-desktop`, `6-settings-desktop`,

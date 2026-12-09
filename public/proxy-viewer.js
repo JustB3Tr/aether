@@ -113,10 +113,15 @@
     navigating();frame.src = `/${session}/${url}`;
   }
   frame.addEventListener('load', () => {
-    let aboutBlank = false;
-    try { aboutBlank = frame.contentWindow.location.href === 'about:blank'; }
-    catch { /* A cross-origin document still completed a navigation. */ }
-    if (aboutBlank) return;
+    let href = '';
+    try { href = frame.contentWindow.location.href; } catch { /* A cross-origin document still completed a navigation. */ }
+    if (href === 'about:blank') return;
+    if (href.startsWith('chrome-error://')) {
+      clearTimeout(navigationTimer);
+      show('This site could not be loaded', 'The destination refused the connection or blocked the proxy. Try another route, or open the source site directly.');
+      report('error', 'The destination blocked or failed the proxied navigation.');
+      return;
+    }
     documentReceived = true;
     clearTimeout(navigationTimer);
     $('status').hidden = true;

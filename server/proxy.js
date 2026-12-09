@@ -168,7 +168,9 @@ export function createProxy({ config, accounts, flags, security, version }) {
   app.get('/proxy-viewer', (_req, res) => {
     res.setHeader('Cache-Control', 'no-store');
     res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
-    res.setHeader('Cross-Origin-Embedder-Policy', 'require-corp');
+    // No COEP here: requiring corp on this document blocks the nested Ultraviolet/
+    // Scramjet frame in current Chromium (net::ERR_BLOCKED_BY_RESPONSE). The default
+    // Libcurl/Wisp transports do not need SharedArrayBuffer isolation.
     res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
     res.setHeader('Content-Security-Policy', `frame-ancestors 'self'${config.appOrigin ? ` ${config.appOrigin}` : ''}`);
     res.sendFile(join(ROOT, 'public', 'proxy-viewer.html'));

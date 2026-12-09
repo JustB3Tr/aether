@@ -1,10 +1,11 @@
 #!/usr/bin/env node
-// Deeper catalog checks in the local proxy browser using Playwright Chromium.
-// For each game it launches through Ultraviolet, inspects the proxied document,
-// attempts one real input, and records whether the game state changed.
+// Catalog checks in the local browser using Playwright Chromium. For each game it
+// launches the authorized route, inspects the real frame document (frames are
+// inspected through Playwright, not through contentDocument), attempts real input,
+// and records whether the game state changed. Unverified stays unverified.
 //
 //   node tools/game-check.mjs [gameId ...]
-import { mkdtempSync, rmSync, writeFileSync, readFileSync, existsSync } from 'node:fs';
+import { mkdtempSync, rmSync, writeFileSync, readFileSync, existsSync, mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { chromium } from 'playwright';
@@ -13,15 +14,27 @@ import { startAether } from '../server.js';
 
 const root = resolve(import.meta.dirname, '..');
 const games = process.argv.slice(2).filter(argument => !argument.startsWith('--'));
-const gameList = games.length ? games : ['2048', 'tic-tac-toe', '13-steps-to-escape', 'slope'];
+const gameList = games.length ? games : ['2048', 'tic-tac-toe', '13-steps-to-escape', 'slope', 'cookie-clicker', 'wordle', 'a-dark-room', 'hexgl'];
 const userdata = mkdtempSync(join(tmpdir(), 'aether-game-check-'));
+mkdirSync(join(root, '.aether-6.0', 'shots'), { recursive: true });
 const started = await startAether({ config: loadConfig({ NODE_ENV: 'development', AETHER_DEPLOYMENT: 'local', USERS_DIR: userdata, PORT: '0' }) });
 const base = `http://localhost:${started.server.address().port}`;
 const browser = await chromium.launch({ headless: true });
 const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
 const page = await context.newPage();
 const observations = {};
-const log = (...args) => { console.log(new Date().toISOString(), ...args); };
+const log = (...args) => console.log(new Date().toISOString(), ...args);
+let consoleErrors = [];
+page.on('console', message => { if (message.type() === 'error') consoleErrors.push(`${message.location().url?.slice(0, 100)} :: ${message.text().slice(0, 160)}`); });
+page.on('pageerror', error => consoleErrors.push(`pageerror :: ${error.message.slice(0, 160)}`));
+
+const snapshot = frame => frame.evaluate(() => ({
+  title: document.title,
+  text: (document.body?.innerText || '').slice(0, 600),
+  canvases: document.querySelectorAll('canvas').length,
+  controls: document.querySelectorAll('button, a, input').length,
+  ready: document.readyState,
+}));
 
 try {
   log('registering');
@@ -36,68 +49,67 @@ try {
 
   for (const id of gameList) {
     log('game', id, 'starting');
-    const observation = { id, date: new Date().toISOString().slice(0, 10), load_outcome: 'not-launched', evidence_path: '', disposition: 'unverified' };
+    consoleErrors = [];
+    const observation = { id, date: new Date().toISOString().slice(0, 10), method: null, load_outcome: 'not-launched', disposition: 'unverified', evidence_path: '' };
     try {
       await page.goto(`${base}/#play/${encodeURIComponent(id)}`);
       await page.waitForTimeout(400);
       const start = page.locator('[data-action="start-proxy"]');
-      if (!await start.count()) {
-        observation.load_outcome = 'no-proxy-launch';
-        observation.failure_reason = 'Entry is not proxy-launchable in local mode';
-      } else {
-        await start.click();
-        await page.waitForSelector('#playerFrame');
-        // Wait until the viewer reports the document or 30 s pass.
+      const direct = page.locator('iframe#playerFrame');
+      if (await start.count()) { observation.method = 'proxy'; await start.click(); }
+      else if (await direct.count()) { observation.method = 'direct-embed'; }
+      else { observation.load_outcome = 'no-launch'; observation.failure_reason = 'No authorized launch method in local mode'; }
+
+      if (observation.method) {
         const deadline = Date.now() + 30000;
-        let frameInfo = null;
+        let frame = null;
+        let info = null;
         while (Date.now() < deadline) {
-          frameInfo = await page.evaluate(() => {
-            const outer = document.querySelector('#playerFrame')?.contentDocument;
-            const target = outer?.querySelector('#targetFrame');
-            const status = outer?.querySelector('#status');
-            if (!target?.src) return null;
-            try {
-              const doc = target.contentDocument;
-              return { src: target.src, ready: doc?.readyState, title: doc?.title || '', text: (doc?.body?.innerText || '').slice(0, 400), canvases: doc?.querySelectorAll('canvas').length || 0, statusHidden: Boolean(status?.hidden) };
-            } catch (error) {
-              return { src: target.src, blocked: error.message.slice(0, 120) };
-            }
-          });
-          if (frameInfo && (frameInfo.ready === 'complete' || frameInfo.blocked)) break;
-          await page.waitForTimeout(700);
+          const frames = page.frames();
+          frame = frames.find(candidate => candidate.name() === 'targetFrame') ||
+            frames.find(candidate => !candidate.url().startsWith(base) && /^https?:/.test(candidate.url()) && candidate !== page.mainFrame());
+          if (frame && !/^(about:blank|chrome-error)/.test(frame.url())) {
+            try { info = await snapshot(frame); } catch { info = null; }
+            if (info?.ready === 'complete') break;
+          }
+          await page.waitForTimeout(600);
         }
-        observation.frame = frameInfo ? { src: frameInfo.src?.slice(0, 100), ready: frameInfo.ready, title: frameInfo.title, canvases: frameInfo.canvases, blocked: frameInfo.blocked } : null;
-        if (!frameInfo) { observation.load_outcome = 'no-frame'; observation.failure_reason = 'Proxy viewer never received a document'; }
-        else if (frameInfo.blocked) { observation.load_outcome = 'loaded-cross-origin'; observation.failure_reason = `Cannot inspect: ${frameInfo.blocked}`; }
-        else if (!frameInfo.text && !frameInfo.canvases) { observation.load_outcome = 'empty-document'; observation.failure_reason = 'Document loaded but rendered no text or canvas'; }
-        else {
-          const before = `${frameInfo.text}|${frameInfo.canvases}`;
-          // Real input: focus the game frame, click its center, press a key.
-          await page.evaluate(() => document.querySelector('#playerFrame')?.contentDocument?.querySelector('#targetFrame')?.contentWindow?.focus());
-          const box = await page.locator('#playerFrame').boundingBox();
-          if (box) await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
-          await page.keyboard.press('ArrowLeft');
-          await page.keyboard.press('ArrowRight');
-          await page.waitForTimeout(800);
-          const after = await page.evaluate(() => {
-            const outer = document.querySelector('#playerFrame')?.contentDocument;
-            const target = outer?.querySelector('#targetFrame');
-            try { const doc = target?.contentDocument; return `${(doc?.body?.innerText || '').slice(0, 400)}|${doc?.querySelectorAll('canvas').length || 0}`; } catch { return 'blocked'; }
-          });
-          observation.input = { attempted: 'click center + ArrowLeft/ArrowRight', state_changed: after !== before };
-          observation.text_sample = frameInfo.text.slice(0, 160).replace(/\s+/g, ' ');
-          observation.load_outcome = frameInfo.canvases ? 'canvas-rendered' : 'dom-rendered';
-          observation.disposition = after !== before ? 'observed-input-change' : 'loaded-input-unverified';
+        observation.frame_url = frame?.url()?.slice(0, 120) || null;
+        if (!frame || !info || /^(about:blank|chrome-error)/.test(frame.url())) {
+          observation.load_outcome = 'no-document';
+          observation.failure_reason = frame ? `Frame ended at ${frame.url().slice(0, 80)}` : 'No game frame appeared';
+        } else {
+          observation.page_title = info.title;
+          observation.render = { textLength: info.text.length, canvases: info.canvases, controls: info.controls };
+          observation.text_sample = info.text.slice(0, 160).replace(/\s+/g, ' ');
+          observation.load_outcome = info.canvases ? 'canvas-rendered' : info.text.length ? 'dom-rendered' : 'empty-document';
+
+          // Real input: focus the game, press keys, click a start control if present.
+          await frame.locator('body').click({ position: { x: 12, y: 12 }, timeout: 4000 }).catch(() => {});
+          const before = await snapshot(frame);
+          const startButton = frame.getByRole('button', { name: /start|play|new game/i }).first();
+          if (await startButton.count().catch(() => 0)) await startButton.click({ timeout: 3000 }).catch(() => {});
+          for (const key of ['ArrowLeft', 'ArrowRight', 'Space']) await page.keyboard.press(key).catch(() => {});
+          await page.waitForTimeout(900);
+          const after = await snapshot(frame);
+          observation.input = {
+            attempted: 'click body, start control if present, ArrowLeft/ArrowRight/Space',
+            text_changed: before.text !== after.text,
+            controls_changed: before.controls !== after.controls,
+          };
+          observation.input_verified = observation.input.text_changed || observation.input.controls_changed ? 'yes' : 'no';
+          observation.disposition = observation.input_verified === 'yes' ? 'observed-input-change' : 'loaded-input-unverified';
         }
       }
       await page.screenshot({ path: join(root, '.aether-6.0', 'shots', `game-${id}.png`) }).catch(() => {});
       observation.evidence_path = `.aether-6.0/shots/game-${id}.png`;
+      observation.console_errors = consoleErrors.slice(0, 5);
     } catch (error) {
       observation.load_outcome = 'error';
       observation.failure_reason = error.message.split('\n')[0];
     }
     observations[id] = observation;
-    log('game', id, 'done', JSON.stringify({ load_outcome: observation.load_outcome, disposition: observation.disposition, input: observation.input, title: observation.frame?.title, reason: observation.failure_reason }));
+    log('game', id, 'done', JSON.stringify({ method: observation.method, load_outcome: observation.load_outcome, disposition: observation.disposition, input_verified: observation.input_verified, title: observation.page_title, reason: observation.failure_reason }));
   }
 } finally {
   log('closing');
@@ -110,12 +122,12 @@ try {
 const path = join(root, 'docs', 'aether-6.0', 'matrix-observations.json');
 const existing = existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : {};
 for (const [id, observation] of Object.entries(observations)) {
-  if (!observation.frame) continue;
-  existing[`${id}|proxy|Desktop|local`] = {
+  if (!observation.method) continue;
+  existing[`${id}|${observation.method}|Desktop|local`] = {
     date: observation.date,
     load_outcome: observation.load_outcome,
     time_to_playable_s: null,
-    input_verified: observation.input?.state_changed ? 'yes (state changed)' : 'no',
+    input_verified: observation.input_verified || 'no',
     save_behavior: 'third-party storage; not checked',
     evidence_path: observation.evidence_path,
     failure_reason: observation.failure_reason || '',
@@ -124,5 +136,4 @@ for (const [id, observation] of Object.entries(observations)) {
 }
 writeFileSync(path, JSON.stringify(existing, null, 2) + '\n');
 console.log(`Observations saved to ${path}`);
-
 process.exit(0);
