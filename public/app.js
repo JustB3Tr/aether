@@ -15,6 +15,24 @@ const META = {
   bookmarks: '__meta__bookmarks',
 };
 
+// 5.x stored metadata as `__meta__:<name>`; 6.0 uses `__meta__<name>`.
+const META_ALIASES = {
+  [META.settings]: '__meta__:settings',
+  [META.favorites]: '__meta__:favorites',
+  [META.recents]: '__meta__:recents',
+  [META.history]: '__meta__:history',
+};
+
+function randomId() {
+  if (globalThis.crypto?.randomUUID) return crypto.randomUUID();
+  const bytes = new Uint8Array(16);
+  crypto.getRandomValues(bytes);
+  bytes[6] = (bytes[6] & 15) | 64;
+  bytes[8] = (bytes[8] & 63) | 128;
+  const hex = [...bytes].map(value => value.toString(16).padStart(2, '0'));
+  return `${hex.slice(0, 4).join('')}-${hex.slice(4, 6).join('')}-${hex.slice(6, 8).join('')}-${hex.slice(8, 10).join('')}-${hex.slice(10).join('')}`;
+}
+
 const state = {
   config,
   auth: { authenticated: false, account: null, csrf: null, providers: { password: true, passkeys: true }, reauthRequired: false },
@@ -30,7 +48,7 @@ const state = {
   browser: { engine: 'uv', url: '' },
   sync: { inFlight: false, timer: null, status: navigator.onLine ? 'idle' : 'offline' },
   online: navigator.onLine,
-  clientId: local('aether6_client', null) || (() => { const id = crypto.randomUUID(); store('aether6_client', id); return id; })(),
+  clientId: local('aether6_client', null) || (() => { const id = randomId(); store('aether6_client', id); return id; })(),
   recoveryCodes: null,
   intendedRoute: null,
   admin: { tab: 'overview', data: {} },
@@ -138,6 +156,8 @@ function applyTheme(preference) {
   const dark = matchMedia('(prefers-color-scheme: dark)').matches;
   document.documentElement.dataset.theme = preference === 'system' ? (dark ? 'dark' : 'light') : preference;
   document.documentElement.dataset.themePreference = preference;
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content',
+    document.documentElement.dataset.theme === 'light' ? '#f5f5f2' : document.documentElement.dataset.theme === 'oled' ? '#000000' : '#0e0e0f');
   document.querySelectorAll('[data-theme-choice]').forEach(button => {
     button.setAttribute('aria-pressed', String(button.dataset.themeChoice === preference));
   });
@@ -191,7 +211,19 @@ function cacheProfile() {
 
 function profileMeta(key, fallback) {
   const saves = state.auth.authenticated ? state.profile.saves : state.guest.saves;
-  return Object.hasOwn(saves, key) ? saves[key] : fallback;
+  if (Object.hasOwn(saves, key)) return saves[key];
+  const alias = META_ALIASES[key];
+  if (alias && Object.hasOwn(saves, alias)) return saves[alias];
+  return fallback;
+}
+
+// Copies 5.x metadata into 6.0 keys without deleting the originals.
+function normalizeLegacyMeta() {
+  for (const [key, alias] of Object.entries(META_ALIASES)) {
+    const saves = state.auth.authenticated ? state.profile.saves : state.guest.saves;
+    if (Object.hasOwn(saves, key) || !Object.hasOwn(saves, alias)) continue;
+    queueChange(key, saves[alias]);
+  }
 }
 
 function queueChange(key, value) {
@@ -231,6 +263,8 @@ async function flushSync() {
     for (const key of result.applied || []) {
       if (after[key] && after[key].updatedAt === pending[key].updatedAt) delete after[key];
     }
+    // A rejected key lost the conflict; adopt the server value instead of retrying forever.
+    for (const key of result.rejected || []) delete after[key];
     writePending(after);
     state.profile.saves = result.saves || {};
     state.profile.saveMeta = result.saveMeta || {};
@@ -308,6 +342,7 @@ async function loadProfile() {
     setFavorites(profileMeta(META.favorites, local('aether6_favorites', [])));
     state.recents = profileMeta(META.recents, local('aether6_recents', []));
     mergeSettings(profileMeta(META.settings, local('aether6_settings', {})));
+    normalizeLegacyMeta();
     return;
   }
   const cached = local(cacheKey(), null);
@@ -322,6 +357,7 @@ async function loadProfile() {
   setFavorites(profileMeta(META.favorites, state.auth.authenticated ? [] : local('aether6_favorites', [])));
   state.recents = profileMeta(META.recents, state.auth.authenticated ? [] : local('aether6_recents', []));
   mergeSettings(profileMeta(META.settings, local('aether6_settings', {})));
+  normalizeLegacyMeta();
   // Replay any changes made on this device while offline.
   if (Object.keys(readPending()).length) scheduleSync(50);
 }
@@ -426,10 +462,34 @@ async function afterSignIn(result, { keepAuthView = false } = {}) {
   state.auth = { ...state.auth, authenticated: true, account: result.account, csrf: result.csrf, reauthRequired: false };
   renderAccountChrome();
   await loadProfile();
+  await mergeGuestData();
   const intended = state.intendedRoute;
   state.intendedRoute = null;
   if (keepAuthView) renderCurrent();
   else navigate(intended || '#home');
+}
+
+// Guest favorites and recents made before sign-in are merged, never dropped.
+async function mergeGuestData() {
+  const guest = local('aether6_guest', null);
+  if (!guest?.saves || guest.importedTo === state.auth.account?.id) return;
+  const guestFavorites = Array.isArray(guest.saves[META.favorites]) ? guest.saves[META.favorites] : [];
+  const guestRecents = Array.isArray(guest.saves[META.recents]) ? guest.saves[META.recents] : [];
+  if (guestFavorites.length) {
+    const merged = [...new Set([...(profileMeta(META.favorites, []) || []), ...guestFavorites])];
+    queueChange(META.favorites, merged);
+    setFavorites(merged);
+  }
+  if (guestRecents.length) {
+    const seen = new Set();
+    const merged = [...guestRecents, ...(profileMeta(META.recents, []) || [])]
+      .filter(entry => entry && entry.id && !seen.has(entry.id) && seen.add(entry.id))
+      .sort((a, b) => (b.at || 0) - (a.at || 0))
+      .slice(0, 12);
+    queueChange(META.recents, merged);
+  }
+  store('aether6_guest', { ...guest, importedTo: state.auth.account?.id || 'unknown' });
+  toast('Your guest favorites and recents were merged into this account');
 }
 
 // ---------- Catalog ----------
@@ -686,7 +746,7 @@ function playerView(id) {
   }
   if (!state.player.id || state.player.id !== item.id) {
     state.player.id = item.id;
-    state.player.launchId = crypto.randomUUID();
+    state.player.launchId = randomId();
     state.player.engine = item.launch === 'rammer' ? 'rammer' : 'uv';
     state.player.loading = null;
     addRecent(item.id);
@@ -740,6 +800,9 @@ function launchPanel(item, { engines = false } = {}) {
 }
 
 function browserView() {
+  if (!config.browserEnabled) {
+    return `<div class="page">${emptyState('The browser is disabled', 'An administrator turned off the Aether Browser on this instance.', '<a class="button ghost" href="#games">Browse games</a>')}</div>`;
+  }
   if (!config.proxyEnabled) {
     const destinations = state.catalog.items.filter(item => item.directLink && item.kind === 'game').slice(0, 24);
     return `<div class="browser-hosted">
@@ -1029,7 +1092,7 @@ function wireView(name) {
       viewer.searchParams.set('engine', state.browser.engine);
       viewer.searchParams.set('url', target.href);
       viewer.searchParams.set('transport', 'libcurl');
-      viewer.searchParams.set('launchId', crypto.randomUUID());
+      viewer.searchParams.set('launchId', randomId());
       viewer.searchParams.set('motion', reducedMotion() ? 'reduced' : 'system');
       state.browser.active = viewer.pathname + viewer.search;
       addHistory(target.href, target.hostname);
@@ -1274,6 +1337,7 @@ function bindShell() {
     }
   });
   $('signOutButton').addEventListener('click', () => { closeMenu(); void signOut(); });
+  $('globalSearch')?.addEventListener('click', openSearch);
   menu.querySelectorAll('a[data-menu]').forEach(link => link.addEventListener('click', closeMenu));
 
   window.addEventListener('hashchange', route);
@@ -1301,12 +1365,19 @@ function bindShell() {
     }
     if (target.dataset.adminQuarantine) {
       const id = target.dataset.adminQuarantine;
-      void withReauth(async () => {
-        if (target.dataset.quarantined === 'true') return api(`/api/admin/catalog/${encodeURIComponent(id)}`, { method: 'PATCH', body: { quarantined: false, reason: '' } });
-        const reason = await modalDialog({ title: 'Quarantine entry', body: 'It stays in the catalog with a reason but is hidden from players.', accept: 'Quarantine', danger: true, input: { label: 'Reason', type: 'text' } });
-        if (!reason) return null;
-        return api(`/api/admin/catalog/${encodeURIComponent(id)}`, { method: 'PATCH', body: { quarantined: true, reason } });
-      }).then(result => { if (result) { toast('Catalog updated'); loadAdminTab('catalog'); } }).catch(error => toast(error.message, { error: true }));
+      const quarantined = target.dataset.quarantined === 'true';
+      void (async () => {
+        let body;
+        if (quarantined) body = { quarantined: false, reason: '' };
+        else {
+          const reason = await modalDialog({ title: 'Quarantine entry', body: 'It stays in the catalog with a reason but is hidden from players.', accept: 'Quarantine', danger: true, input: { label: 'Reason', type: 'text' } });
+          if (!reason) return;
+          body = { quarantined: true, reason };
+        }
+        await withReauth(() => api(`/api/admin/catalog/${encodeURIComponent(id)}`, { method: 'PATCH', body }));
+        toast('Catalog updated');
+        await loadAdminTab('catalog');
+      })().catch(error => toast(error.message, { error: true }));
       return;
     }
     if (target.dataset.adminRoles) {
@@ -1332,7 +1403,7 @@ function bindShell() {
       case 'report': void reportGame(); break;
       case 'copy-link': void navigator.clipboard?.writeText(location.href).then(() => toast('Link copied')).catch(() => toast('Could not copy', { error: true })); break;
       case 'start-proxy': startProxyLaunch(); break;
-      case 'cancel-launch': state.player.launchId = crypto.randomUUID(); renderCurrent(); break;
+      case 'cancel-launch': state.player.launchId = randomId(); renderCurrent(); break;
       case 'sync-now': void flushSync(); break;
       case 'toggle-history': void persistSettings({ historyEnabled: !state.settings.historyEnabled }).then(renderCurrent); break;
       case 'clear-history': void clearHistory(); break;
@@ -1367,6 +1438,7 @@ function bindShell() {
       if (!options.length) return;
       const next = event.key === 'ArrowDown' ? Math.min(options.length - 1, current + 1) : Math.max(0, current - 1);
       options.forEach((option, index) => option.setAttribute('aria-selected', String(index === next)));
+      $('searchInput').setAttribute('aria-activedescendant', options[next].id);
       options[next].scrollIntoView({ block: 'nearest' });
     } else if (event.key === 'Enter') {
       const selected = options.find(option => option.getAttribute('aria-selected') === 'true') || options[0];
@@ -1391,9 +1463,10 @@ function renderSearchResults() {
     .filter(item => !query || `${item.name} ${item.category} ${item.source}`.toLowerCase().includes(query))
     .slice(0, 8);
   const list = $('searchResults');
-  list.innerHTML = results.map((item, index) => `<li role="option" data-id="${esc(item.id)}" aria-selected="${index === 0}" tabindex="-1"><span class="result-mono" aria-hidden="true">${esc(monogram(item))}</span><span>${esc(item.name)}</span><span class="result-source">${esc(item.category || '')}</span></li>`).join('');
+  list.innerHTML = results.map((item, index) => `<li role="option" id="search-option-${index}" data-id="${esc(item.id)}" aria-selected="${index === 0}" tabindex="-1"><span class="result-mono" aria-hidden="true">${esc(monogram(item))}</span><span>${esc(item.name)}</span><span class="result-source">${esc(item.category || '')}</span></li>`).join('');
   $('searchEmpty').hidden = results.length > 0;
   $('searchInput').setAttribute('aria-expanded', String(results.length > 0));
+  $('searchInput').setAttribute('aria-activedescendant', results.length ? 'search-option-0' : '');
   list.querySelectorAll('[role="option"]').forEach(option => option.addEventListener('click', () => { $('searchDialog').close(); navigate(`#play/${encodeURIComponent(option.dataset.id)}`); }));
 }
 
@@ -1415,6 +1488,7 @@ async function changePassword() {
   const newPassword = await modalDialog({ title: 'New password', body: 'At least 10 characters. Other sessions will be signed out.', accept: 'Update password', input: { type: 'password', autocomplete: 'new-password', label: 'New password' } });
   if (!newPassword) return;
   try {
+    if (currentPassword) await api('/api/auth/reauth', { method: 'POST', body: { password: currentPassword } });
     const result = await api('/api/auth/password', { method: 'POST', body: { currentPassword, newPassword } });
     state.auth.csrf = result.csrf;
     toast('Password updated');
@@ -1489,6 +1563,7 @@ function downloadText(filename, text) {
 
 async function boot() {
   bindShell();
+  if (!config.browserEnabled) document.querySelectorAll('[data-nav="browser"]').forEach(node => { node.hidden = true; });
   migrateLegacyLocal();
   mergeSettings(local('aether6_settings', {}));
   await Promise.allSettled([loadAuth(), loadCatalog()]);

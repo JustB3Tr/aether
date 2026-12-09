@@ -41,3 +41,10 @@ Still pending (resume here):
 - Rejected IP-literal RP IDs for passkeys with a clear 400 (WebAuthn needs a domain or localhost).
 - Regenerated the catalog matrix with the single observed 2048 row; wrote QA.md and RELEASE-CANDIDATE.md (verdict NOT READY).
 - Apple Mac/ARM native validation still pending; emulation is preliminary only.
+
+## 2026-12-09 - Independent review round
+
+- Reviewer subagent audited the 6.0 diff read-only (no edits).
+- Fixed: hosted production config contradiction (critical), single proxy-header/IP resolver + compose pinning, auth rate limits on the real client IP, one-time admin bootstrap + offline CLI, passkey reauth, OIDC link cookie/session check, password-change reauth, sync retry loop, 5.x meta aliases, missing catalog ids, hosted viewer files, admin flags enforcement, main-app CSP, async error paths, legacy import locking, cross-site verify/callback exemption, plus low-risk items.
+- npm test now also runs the security suites: 30 tests pass.
+- Rebuilt and smoke-tested the amd64 hosted image after the fixes.

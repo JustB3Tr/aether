@@ -6,7 +6,7 @@
   "scripts": {
     "start": "node server.js",
     "postinstall": "node tools/patch-hammerhead-tls.mjs",
-    "test": "node --test --test-force-exit test/*.test.mjs",
+    "test": "node --test --test-force-exit test/*.test.mjs security/*.test.mjs",
     "check": "node --check server.js && node --check public/app.js"
   },
   "dependencies": {

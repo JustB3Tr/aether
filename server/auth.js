@@ -12,6 +12,7 @@ import nodemailer from 'nodemailer';
 import { normalizeEmail, validEmail, validatePassword, verifyPassword } from './accounts.js';
 import { TokenBuckets } from '../security/public-guard.js';
 import { META_KEYS } from './profile.js';
+import { createJsonStore } from './store.js';
 
 const GOOGLE_JWKS = createRemoteJWKSet(new URL('https://www.googleapis.com/oauth2/v3/certs'));
 const GOOGLE_ISSUERS = ['https://accounts.google.com', 'accounts.google.com'];
@@ -36,18 +37,14 @@ function parseCookies(header) {
   return out;
 }
 
-function requestOrigin(req) {
-  const forwarded = String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim().toLowerCase();
-  const protocol = forwarded === 'https' || req.socket.encrypted ? 'https' : 'http';
-  return `${protocol}://${req.headers.host}`;
-}
-
-export function createAuth({ config, accounts, profiles, audit, analytics, now = Date.now }) {
+export function createAuth({ config, accounts, profiles, audit, analytics, flags, clientIP, requestOrigin, now = Date.now }) {
   const challenges = new Map();
   const oidcStates = new Map();
   const outbox = join(config.usersDir, 'system', 'mail-outbox');
+  const bootstrapStore = createJsonStore({ root: join(config.usersDir, 'system') });
   let mailer = null;
   if (config.smtpUrl) mailer = nodemailer.createTransport(config.smtpUrl);
+  const registrationOpen = () => flags?.get?.().registrations !== false && !flags?.get?.().maintenance;
 
   const limits = {
     login: new TokenBuckets({ capacity: 10, perSecond: 10 / 60 }),
@@ -58,13 +55,8 @@ export function createAuth({ config, accounts, profiles, audit, analytics, now =
     general: new TokenBuckets({ capacity: 120, perSecond: 2 }),
   };
 
-  function clientIP(req) {
-    const raw = String(req.socket.remoteAddress || '').replace(/^::ffff:/, '');
-    return raw || 'unknown';
-  }
-
   function isSecure(req) {
-    return requestOrigin(req).startsWith('https://');
+    return requestOrigin(req).protocol === 'https:';
   }
 
   function cookieName(req) {
@@ -85,7 +77,7 @@ export function createAuth({ config, accounts, profiles, audit, analytics, now =
   function sameOrigin(req) {
     const origin = req.headers.origin;
     if (!origin) return req.headers['sec-fetch-site'] !== 'cross-site';
-    try { return new URL(origin).origin === new URL(requestOrigin(req)).origin; } catch { return false; }
+    try { return new URL(origin).origin === requestOrigin(req).origin; } catch { return false; }
   }
 
   function requireFreshRequest(req) {
@@ -96,10 +88,12 @@ export function createAuth({ config, accounts, profiles, audit, analytics, now =
   }
 
   async function attachSession(req, _res, next) {
-    const token = parseCookies(req.headers.cookie)[cookieName(req)];
-    req.auth = token ? await accounts.validateSession(token) : null;
-    req.sessionToken = token || null;
-    next();
+    try {
+      const token = parseCookies(req.headers.cookie)[cookieName(req)];
+      req.auth = token ? await accounts.validateSession(token) : null;
+      req.sessionToken = token || null;
+      next();
+    } catch (error) { next(error); }
   }
 
   function requireAuth(req, _res, next) {
@@ -137,7 +131,15 @@ export function createAuth({ config, accounts, profiles, audit, analytics, now =
 
   async function maybeBootstrapAdmin(account) {
     if (!config.adminEmail || account.email !== config.adminEmail || account.roles.includes('admin')) return account;
+    // Bootstrap happens once per installation. A later demotion is not undone by a login,
+    // and a re-registered address cannot regain the role.
+    const record = await bootstrapStore.read('admin-bootstrap', { schemaVersion: 1, bootstrapped: null });
+    if (record.bootstrapped) return account;
+    const existingAdmins = (await accounts.listAccounts({ limit: 100 })).accounts.filter(item => item.roles.includes('admin'));
+    if (existingAdmins.length) return account;
+    if (config.smtpUrl && !account.emailVerified) return account;
     const updated = await accounts.updateRoles(account.id, [...account.roles, 'admin']);
+    await bootstrapStore.write('admin-bootstrap', { schemaVersion: 1, bootstrapped: { accountId: account.id, at: new Date(now()).toISOString() } });
     audit({ action: 'admin.bootstrapped', actor: 'system', target: account.id });
     return updated;
   }
@@ -172,7 +174,7 @@ export function createAuth({ config, accounts, profiles, audit, analytics, now =
   }
 
   function rpID(req) {
-    const origin = config.appOrigin || requestOrigin(req);
+    const origin = config.appOrigin || requestOrigin(req).origin;
     const host = new URL(origin).hostname;
     // WebAuthn RP IDs are domains (or localhost for development), never IP literals.
     if (isIP(host)) throw apiError(400, 'Passkeys require a domain name or localhost, not an IP address');
@@ -214,6 +216,7 @@ export function createAuth({ config, accounts, profiles, audit, analytics, now =
   router.post('/register', async (req, res, next) => {
     try {
       requireFreshRequest(req);
+      if (!registrationOpen()) throw apiError(403, 'New account registration is currently closed');
       if (!limits.register.take(clientIP(req))) throw apiError(429, 'Too many account attempts. Try again later');
       const email = normalizeEmail(req.body?.email);
       if (!validEmail(email)) throw apiError(400, 'Enter a valid email address');
@@ -231,7 +234,7 @@ export function createAuth({ config, accounts, profiles, audit, analytics, now =
         const updated = await accounts.loadAccount(account.id);
         updated.emailVerification = { tokenHash: createHash('sha256').update(token).digest('hex'), expires: now() + 24 * 60 * 60 * 1000 };
         await accounts.saveAccount(updated);
-        const origin = config.appOrigin || requestOrigin(req);
+        const origin = config.appOrigin || requestOrigin(req).origin;
         void sendMail({ to: email, subject: 'Verify your Aether email', text: `Open ${origin}/api/auth/verify-email?token=${token} to verify your email.` }).catch(() => {});
       }
     } catch (error) { next(error); }
@@ -326,7 +329,7 @@ export function createAuth({ config, accounts, profiles, audit, analytics, now =
   });
 
   // ---- Passkeys ----
-  router.post('/passkey/register/options', requireAuth, async (req, res, next) => {
+  router.post('/passkey/register/options', requireAuth, requireReauth, async (req, res, next) => {
     try {
       requireFreshRequest(req);
       if (!limits.passkey.take(clientIP(req))) throw apiError(429, 'Too many passkey attempts');
@@ -345,7 +348,7 @@ export function createAuth({ config, accounts, profiles, audit, analytics, now =
     } catch (error) { next(error); }
   });
 
-  router.post('/passkey/register/verify', requireAuth, requireCsrf, async (req, res, next) => {
+  router.post('/passkey/register/verify', requireAuth, requireCsrf, requireReauth, async (req, res, next) => {
     try {
       requireFreshRequest(req);
       const pending = takeChallenge(req.body?.challengeId, 'register');
@@ -353,7 +356,7 @@ export function createAuth({ config, accounts, profiles, audit, analytics, now =
       const verification = await verifyRegistrationResponse({
         response: req.body?.response,
         expectedChallenge: pending.challenge,
-        expectedOrigin: requestOrigin(req),
+        expectedOrigin: requestOrigin(req).origin,
         expectedRPID: rpID(req),
         requireUserVerification: true,
       });
@@ -407,7 +410,7 @@ export function createAuth({ config, accounts, profiles, audit, analytics, now =
       const verification = await verifyAuthenticationResponse({
         response: req.body.response,
         expectedChallenge: pending.challenge,
-        expectedOrigin: requestOrigin(req),
+        expectedOrigin: requestOrigin(req).origin,
         expectedRPID: rpID(req),
         credential: {
           id: found.passkey.credentialId,
@@ -433,7 +436,7 @@ export function createAuth({ config, accounts, profiles, audit, analytics, now =
       const state = randomBytes(24).toString('base64url');
       const nonce = randomBytes(24).toString('base64url');
       const verifier = randomBytes(32).toString('base64url');
-      const redirectUri = `${config.appOrigin || requestOrigin(req)}/api/auth/oidc/google/callback`;
+      const redirectUri = `${config.appOrigin || requestOrigin(req).origin}/api/auth/oidc/google/callback`;
       oidcStates.set(state, { nonce, verifier, redirectUri, expires: now() + 10 * 60 * 1000 });
       // Bind the state to this browser so an attacker cannot start a flow and trick a
       // victim into completing it (login CSRF).
@@ -475,6 +478,7 @@ export function createAuth({ config, accounts, profiles, audit, analytics, now =
       if (pending.linkAccountId) {
         const target = await accounts.loadAccount(pending.linkAccountId);
         if (!target) return fail('Account no longer exists');
+        if (req.auth?.account?.id !== pending.linkAccountId) return fail('Sign in as the account you are linking');
         await accounts.linkOidc(target.id, 'google', { sub: payload.sub, email });
         return res.redirect('/#settings?linked=google');
       }
@@ -482,6 +486,7 @@ export function createAuth({ config, accounts, profiles, audit, analytics, now =
       if (!account) {
         const existing = await accounts.findAccountByEmail(email);
         if (existing) return fail('Sign in with your password, then link Google from Settings');
+        if (!registrationOpen()) return fail('New account registration is currently closed');
         account = await accounts.createAccount({ email, roles: ['user'], emailVerified: true, oidc: { sub: payload.sub } });
         await profiles.ensureProfile(account);
         analytics.signup();
@@ -506,8 +511,9 @@ export function createAuth({ config, accounts, profiles, audit, analytics, now =
       const nonce = randomBytes(24).toString('base64url');
       const verifier = randomBytes(32).toString('base64url');
       const { createHash } = await import('node:crypto');
-      const redirectUri = `${config.appOrigin || requestOrigin(req)}/api/auth/oidc/google/callback`;
+      const redirectUri = `${config.appOrigin || requestOrigin(req).origin}/api/auth/oidc/google/callback`;
       oidcStates.set(state, { nonce, verifier, redirectUri, linkAccountId: req.auth.account.id, expires: now() + 10 * 60 * 1000 });
+      res.cookie('aether_oidc_state', state, { httpOnly: true, sameSite: 'lax', secure: isSecure(req), path: '/api/auth/oidc/google', maxAge: 10 * 60 * 1000 });
       const params = new URLSearchParams({
         client_id: config.googleClientId, redirect_uri: redirectUri, response_type: 'code',
         scope: 'openid email profile', state, nonce,
@@ -519,17 +525,21 @@ export function createAuth({ config, accounts, profiles, audit, analytics, now =
 
   // ---- Email verification ----
   router.get('/verify-email', async (req, res) => {
-    if (!req.auth) return res.redirect('/#auth?error=Sign%20in%20to%20verify%20your%20email');
-    const hash = createHash('sha256').update(String(req.query.token || '')).digest('hex');
-    const account = req.auth.account;
-    if (!account.emailVerification || account.emailVerification.tokenHash !== hash || account.emailVerification.expires < now()) {
+    try {
+      if (!req.auth) return res.redirect('/#auth?error=Sign%20in%20to%20verify%20your%20email');
+      const hash = createHash('sha256').update(String(req.query.token || '')).digest('hex');
+      const account = req.auth.account;
+      if (!account.emailVerification || account.emailVerification.tokenHash !== hash || account.emailVerification.expires < now()) {
+        return res.redirect('/#settings?verify=invalid');
+      }
+      account.emailVerified = true;
+      delete account.emailVerification;
+      await accounts.saveAccount(account);
+      audit({ action: 'account.email_verified', actor: account.id, target: account.id });
+      return res.redirect('/#settings?verify=ok');
+    } catch {
       return res.redirect('/#settings?verify=invalid');
     }
-    account.emailVerified = true;
-    delete account.emailVerification;
-    await accounts.saveAccount(account);
-    audit({ action: 'account.email_verified', actor: account.id, target: account.id });
-    return res.redirect('/#settings?verify=ok');
   });
 
   // ---- Account export and deletion ----

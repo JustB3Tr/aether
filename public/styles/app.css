@@ -500,6 +500,9 @@ dialog::backdrop { background: var(--scrim); -webkit-backdrop-filter: blur(3px);
 .loading-page .spinner { width: 18px; height: 18px; border: 1.5px solid var(--border-strong); border-top-color: var(--text); border-radius: 50%; animation: spin 0.9s linear infinite; }
 
 /* ---------- Responsive ---------- */
+@media (hover: none) {
+  .game-favorite { opacity: 1; }
+}
 @media (max-width: 900px) {
   .hero-inner { grid-template-columns: 1fr; gap: var(--space-10); }
   .hero-figure { justify-content: flex-start; order: 2; }

@@ -45,7 +45,7 @@ Severity reflects exploitability in the 6.0 configuration.
 | S4 | Moderate | `qs` array `toString` DoS (Express query parser) | **Open** - mitigated by request rate limits; no data compromise. |
 | S5 | Moderate | Email verification needs SMTP; without it accounts are not email-verified | **Open / documented** - recovery codes provide safe password recovery. A hosted launch that requires verified email must configure SMTP (OCI Email Delivery has a free monthly allowance). |
 | S6 | Moderate | Third-party game embeds are unverified; a site can refuse framing or behave maliciously | **Open / by design** - sandbox, credentialless frames, external fallback, no Aether saves exposed to them. Not claimed playable until tested. |
-| S7 | Moderate (local only) | When the proxy shares the app origin, proxied content is same-origin with the API. It cannot read the HttpOnly session cookie or the CSRF token from the cookie, but it could read same-origin GET responses. | **Open / documented** - set `AETHER_PROXY_ORIGIN` to a separate origin for untrusted browsing; hosted mode has no proxy at all. |
+| S7 | Moderate (local only) | The local proxy shares the app origin (the 6.0 client does not wire a second proxy origin). Proxied content is same-origin with the API: it cannot read the HttpOnly session cookie, but it can read same-origin GET responses and the CSRF value returned by `/api/auth/status`. | **Open / accepted for local mode** - the browser is an owner-only local feature behind the account gate; use it only for destinations you trust. Hosted mode has no proxy. A fully isolated proxy origin remains future work. |
 | S8 | Low | In-memory rate limits and sessions reset on restart | **Accepted** - single-instance design; sessions are persisted, rate buckets are not. |
 | S9 | Low | Legacy local artwork had unrecorded provenance | **Mitigated** - legacy logos are not served in 6.0; monogram covers are generated instead, files preserved in the archive. |
 
@@ -54,13 +54,38 @@ Severity reflects exploitability in the 6.0 configuration.
 - `npm audit --omit=dev`: 11 advisories (5 high, 6 moderate, 0 critical), mostly proxy chain.
 - Hosted install (`--omit=optional`): 2 advisories (body-parser high, qs moderate).
 - Automated tests cover auth, CSRF, admin authorization, cross-account isolation, hosted
-  fail-closed routes and backup checksum/tamper refusal.
+  fail-closed routes, config validation, proxy-header trust and backup checksum/tamper refusal.
 - Browser check: hosted shell has no console errors; local proxy loaded example.com through
   Ultraviolet, Scramjet and Rammerhead.
 
-## 5. Launch blockers
+## 5. Independent review round (2026-12-09)
+
+A separate reviewer subagent audited the 6.0 diff read-only. Its findings and dispositions:
+
+| Finding | Severity | Disposition |
+| --- | --- | --- |
+| Hosted production config was self-contradictory (could never start) | Critical | **Fixed** - validation branches by deployment; regression test added |
+| Origin/client-IP resolution duplicated; auth trusted forwarded headers unconditionally; Caddy peers rejected | High | **Fixed** - one resolver shared with auth; compose pins Caddy and sets a trusted proxy IP; test added |
+| Auth rate limits keyed to the proxy address (instance-wide lockout) | High | **Fixed** - auth uses the resolved client IP |
+| Admin bootstrap could be claimed by the first registrant and repeated after demotion | High | **Fixed** - bootstraps once, only while no admin exists, recorded on disk; `tools/bootstrap-admin.mjs` is the recommended offline path |
+| Passkey registration lacked reauthentication | Medium | **Fixed** - `requireReauth` on options and verify; fresh logins count as reauthentication |
+| Google linking always failed and did not re-check the session | Medium | **Fixed** - state cookie set; callback requires the same signed-in account |
+| Password-change UI never reauthenticated; passwordless accounts had dead ends | Medium | **Fixed** (client calls `/reauth` first, fresh sessions carry `reauthAt`); passkey-based reauth remains future work |
+| Rejected sync changes retried forever | Medium | **Fixed** - rejected keys adopt the server value and leave the journal |
+| 5.x `__meta__:<name>` keys were imported but inert | Medium | **Fixed** - aliases read and normalized into 6.0 keys |
+| 30 app entries had no id (29 dropped, one `#play/undefined`) | Medium | **Fixed** - stable ids synthesized from name + URL hash |
+| Hosted served `/proxy-viewer.html/.js/.css` | Medium | **Fixed** - prefix blocked |
+| Split-origin local mode was documented but non-functional | Medium | **Fixed by documentation** - 6.0 is single-origin; templates no longer claim otherwise |
+| Admin `registrations`/`browser` flags had no effect | Medium | **Fixed** - enforced in auth, proxy and client |
+| No CSP on the main app despite the claim | Medium | **Fixed** - document CSP added |
+| Async Express handlers without error paths | Medium | **Fixed** |
+| Legacy import not serialized; claim race | Medium | **Fixed** - profile lock plus atomic claim document |
+| Cross-site gate blocked email verification and OIDC callback | Medium | **Fixed** - narrowly exempted after their own token/state checks |
+| Lower-risk items (recovery entropy, stale OIDC index, unused limits, store deadlock, nested checksum, missing restore tool, 429 lockout) | Low | Fixed where cheap; the remainder are documented limitations |
+
+## 6. Launch blockers
 
 1. Address S2/S3 or formally accept them with the mitigations above.
 2. Configure SMTP if verified email is required (S5).
-3. ARM64 image build/start validation is still pending.
+3. Validate on native ARM64 hardware (emulated arm64 build/start passed).
 4. A real independent review must confirm this table before launch.

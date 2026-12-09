@@ -76,6 +76,7 @@ Status: `[ ]` todo, `[~]` in progress, `[x]` done, `[!]` blocked/unverified, `[-
 - [x] Backup/restore/rollback runbook and synthetic drill
 
 ## Phase 8 - review and release candidate
-- [~] Independent subagent review (in progress)
-- [ ] Fix review findings and rerun affected suites
+- [x] Independent subagent review of diff, security, data, UX and tests
+- [x] Fix critical/high/medium findings and rerun the suites (30/30 pass)
 - [x] Final packet written (`RELEASE-CANDIDATE.md`), verdict NOT READY with gate table
+- [!] Native ARM64 hardware validation, full catalog playability, cross-browser/screen-reader checks, dependency-advisory disposition

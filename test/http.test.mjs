@@ -81,6 +81,31 @@ test('hosted HTTP: ordinary users cannot reach admin routes or other profiles', 
   assert.equal(demote.status, 400);
 });
 
+test('trusted proxy headers resolve origin and client IP', async t => {
+  const app = await bootAether({ AETHER_DEPLOYMENT: 'hosted' });
+  t.after(() => app.close());
+  const trusted = { headers: { host: 'aether.example.com', 'x-forwarded-proto': 'https', 'cf-connecting-ip': '203.0.113.9' }, socket: { remoteAddress: '127.0.0.1' } };
+  assert.equal(app.aether.security.requestOrigin(trusted).origin, 'https://aether.example.com');
+  assert.equal(app.aether.security.clientIP(trusted), '203.0.113.9');
+  const untrusted = { ...trusted, socket: { remoteAddress: '192.0.2.4' } };
+  assert.equal(app.aether.security.requestOrigin(untrusted).origin, 'http://aether.example.com');
+  assert.equal(app.aether.security.clientIP(untrusted), '192.0.2.4');
+});
+
+test('admin flags gate new registration', async t => {
+  const app = await bootAether({ AETHER_DEPLOYMENT: 'hosted', AETHER_ADMIN_EMAIL: 'admin@example.test' });
+  t.after(() => app.close());
+  const admin = client(app.base);
+  const registered = await admin('/api/auth/register', { method: 'POST', body: { email: 'admin@example.test', password: PASSWORD } });
+  const csrf = registered.json.csrf;
+  const closed = await admin('/api/admin/flags', { method: 'PATCH', headers: { 'x-aether-csrf': csrf }, body: { registrations: false } });
+  assert.equal(closed.status, 200);
+  const other = client(app.base);
+  assert.equal((await other('/api/auth/register', { method: 'POST', body: { email: 'second@example.test', password: PASSWORD } })).status, 403);
+  await admin('/api/admin/flags', { method: 'PATCH', headers: { 'x-aether-csrf': csrf }, body: { registrations: true } });
+  assert.equal((await other('/api/auth/register', { method: 'POST', body: { email: 'second@example.test', password: PASSWORD } })).status, 201);
+});
+
 test('local HTTP: proxy stack is mounted and requires an account', async t => {
   const app = await bootAether({ AETHER_DEPLOYMENT: 'local' });
   t.after(() => app.close());

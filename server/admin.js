@@ -13,21 +13,23 @@ export function createAdminService({ config, accounts, profiles, catalog, report
 
   router.use(requireAdmin);
 
-  router.get('/overview', async (_req, res) => {
-    const storage = await profiles.storageStats();
-    res.json({
-      version: config.version,
-      deployment: config.deployment,
-      accounts: await accounts.countAccounts(),
-      activeSessions: accounts.sessionCount,
-      profiles: storage.profiles,
-      profileBytes: storage.bytes,
-      openReports: reports.openCount,
-      catalog: catalog.summary(),
-      flags: flags.get(),
-      uptimeSeconds: Math.round(process.uptime()),
-      memory: process.memoryUsage().rss,
-    });
+  router.get('/overview', async (req, res, next) => {
+    try {
+      const storage = await profiles.storageStats();
+      res.json({
+        version: config.version,
+        deployment: config.deployment,
+        accounts: await accounts.countAccounts(),
+        activeSessions: accounts.sessionCount,
+        profiles: storage.profiles,
+        profileBytes: storage.bytes,
+        openReports: reports.openCount,
+        catalog: catalog.summary(),
+        flags: flags.get(),
+        uptimeSeconds: Math.round(process.uptime()),
+        memory: process.memoryUsage().rss,
+      });
+    } catch (error) { next(error); }
   });
 
   router.get('/users', async (req, res, next) => {
@@ -63,13 +65,15 @@ export function createAdminService({ config, accounts, profiles, catalog, report
 
   router.get('/analytics', (_req, res) => res.json({ analytics: analytics.snapshot() }));
 
-  router.get('/health', async (_req, res) => {
-    const storage = await profiles.storageStats();
-    res.json({
-      ok: true, version: config.version, uptimeSeconds: Math.round(process.uptime()),
-      memory: process.memoryUsage(), storage, sessions: accounts.sessionCount,
-      catalog: catalog.summary(), flags: flags.get(),
-    });
+  router.get('/health', async (_req, res, next) => {
+    try {
+      const storage = await profiles.storageStats();
+      res.json({
+        ok: true, version: config.version, uptimeSeconds: Math.round(process.uptime()),
+        memory: process.memoryUsage(), storage, sessions: accounts.sessionCount,
+        catalog: catalog.summary(), flags: flags.get(),
+      });
+    } catch (error) { next(error); }
   });
 
   router.get('/audit', async (req, res, next) => {
@@ -102,18 +106,22 @@ export function createAdminService({ config, accounts, profiles, catalog, report
 
   // Backups are local snapshots with a manifest. Restore is a deliberately separate
   // offline CLI step, never an HTTP shell or an unreviewed production restore.
-  router.get('/backup/status', async (_req, res) => {
-    const backups = [];
+  router.get('/backup/status', async (req, res, next) => {
     try {
-      for (const name of await readdir(backupRoot)) {
-        const info = await stat(join(backupRoot, name, 'manifest.json')).catch(() => null);
-        if (!info) continue;
-        const manifest = JSON.parse(await readFile(join(backupRoot, name, 'manifest.json'), 'utf8'));
-        backups.push({ name, createdAt: manifest.createdAt, bytes: manifest.bytes, files: manifest.files, sha256: manifest.sha256 });
-      }
-    } catch (error) { if (error.code !== 'ENOENT') throw error; }
-    backups.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-    return void res.json({ backups: backups.slice(0, 20), restore: 'Stop Aether and run: node tools/restore-backup.mjs <backup-name> --confirm' });
+      const backups = [];
+      try {
+        for (const name of await readdir(backupRoot)) {
+          const info = await stat(join(backupRoot, name, 'manifest.json')).catch(() => null);
+          if (!info) continue;
+          const manifest = JSON.parse(await readFile(join(backupRoot, name, 'manifest.json'), 'utf8'));
+          backups.push({ name, createdAt: manifest.createdAt, bytes: manifest.bytes, files: manifest.files, sha256: manifest.sha256 });
+        }
+      } catch (error) { if (error.code !== 'ENOENT') throw error; }
+      backups.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+      // Bounded retention: old snapshots are never deleted automatically, but the
+      // list is capped so the UI stays bounded. The owner removes old backups.
+      res.json({ backups: backups.slice(0, 20), restore: 'Stop Aether and run: node tools/restore-backup.mjs <backup-name> --confirm' });
+    } catch (error) { next(error); }
   });
 
   router.post('/backup/create', requireCsrf, async (req, res, next) => {

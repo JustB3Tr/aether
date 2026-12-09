@@ -36,6 +36,7 @@ COPY server/ ./server/
 COPY security/ ./security/
 COPY public/ ./public/
 COPY data/ ./data/
+COPY tools/restore-backup.mjs ./tools/restore-backup.mjs
 
 RUN mkdir -p /app/userdata && chown -R node:node /app/userdata
 

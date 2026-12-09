@@ -130,8 +130,12 @@ $env:AETHER_DEPLOYMENT='local'; $env:PORT='15000'; $env:USERS_DIR='.aether-6.0\l
 - The container runs as the unprivileged `node` user with dropped capabilities and
   `no-new-privileges` (see `deploy/docker-compose.yml`).
 - The application needs no cloud credentials and no Docker socket.
-- Bootstrap admin by setting `AETHER_ADMIN_EMAIL` before creating that account; there are no
-  default credentials.
+- Recommended admin bootstrap: create the account in the UI, stop Aether, run
+  `node tools/bootstrap-admin.mjs owner@example.com`, then start Aether. The one-time
+  `AETHER_ADMIN_EMAIL` path exists for development but only applies once while no administrator
+  exists, so do not expose a fresh instance before the owner's account exists.
+- Behind Caddy/Cloudflare, set `AETHER_TRUSTED_PROXY_IPS` to the exact proxy peer address. The
+  compose template pins Caddy to `172.28.0.3` and configures that value.
 
 ## 9. Persistence
 

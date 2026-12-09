@@ -14,7 +14,7 @@ production-ready. See [the release packet](docs/aether-6.0/RELEASE-CANDIDATE.md)
   the account menu. Mobile uses a compact bottom navigation.
 - Real accounts: email and password, passkeys, optional Google OIDC, recovery codes, session
   management, per-user profile authorization and a role-gated admin area.
-- Sync for favorites, recents, settings, bookmarks and opt-in private browser history.
+- Sync for favorites, recents, settings and opt-in private browser history.
 - The local browser proxy is local-only. The hosted build mounts no proxy, Wisp, Bare or
   Rammerhead endpoint and offers a direct-link launcher instead.
 - Aether Originals, Focus, the tools shelf and the 5.x shell are archived under `archive/5.x/`

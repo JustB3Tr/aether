@@ -25,7 +25,7 @@ const packageDir = name => dirname(require.resolve(name));
 
 // Local-only proxy stack. Hosted deployments never import or mount this module's routes.
 
-export function createProxy({ config, accounts, security, version }) {
+export function createProxy({ config, accounts, flags, security, version }) {
   const { clientIP, trustedPeer, requestOrigin } = security;
   const app = express.Router();
   const destinations = new PublicDestinations({
@@ -155,8 +155,12 @@ export function createProxy({ config, accounts, security, version }) {
     const token = sessionToken(req);
     const session = token ? await accounts.validateSession(token) : null;
     if (!session) { res.statusCode = 401; res.setHeader('Cache-Control', 'no-store'); return res.end('Sign in to use the Aether Browser'); }
+    if (flags && !flags.get().browser) { res.statusCode = 403; return res.end('The Aether Browser is disabled by the administrator'); }
     if (!requestLimits.take(clientIP(req)) || !globalRequests.take('all')) {
       res.statusCode = 429; res.setHeader('Retry-After', '10'); return res.end('Request limit reached. Try again shortly.');
+    }
+    if (pathname === '/newsession' && (!sessionLimits.take(clientIP(req)) || !globalSessions.take('all'))) {
+      res.statusCode = 429; res.setHeader('Retry-After', '10'); return res.end('Browser session limit reached. Try again shortly.');
     }
     next();
   });

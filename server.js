@@ -72,6 +72,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     console.log(`\n${signal}: shutting down`);
     await started.aether.accounts.persistSessions(true).catch(() => {});
     await started.aether.analytics.flush().catch(() => {});
+    await started.aether.audit.flush().catch(() => {});
     await started.close();
     process.exit(0);
   };

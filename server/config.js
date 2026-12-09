@@ -26,14 +26,16 @@ export function loadConfig(env = process.env) {
   }
   const appOrigin = parseOrigin(env.AETHER_APP_ORIGIN, 'AETHER_APP_ORIGIN', { production });
   const proxyOrigin = parseOrigin(env.AETHER_PROXY_ORIGIN, 'AETHER_PROXY_ORIGIN', { production });
-  if (Boolean(appOrigin) !== Boolean(proxyOrigin) || (appOrigin && appOrigin === proxyOrigin)) {
-    throw new Error('Configure both AETHER_APP_ORIGIN and AETHER_PROXY_ORIGIN as distinct origins');
-  }
-  if (production && !appOrigin) {
-    throw new Error('Production requires AETHER_APP_ORIGIN');
-  }
-  if (deployment === 'hosted' && proxyOrigin) {
-    throw new Error('Hosted deployment must not be configured with a proxy origin');
+  if (deployment === 'hosted') {
+    if (proxyOrigin) throw new Error('Hosted deployment must not be configured with a proxy origin');
+    if (production && !appOrigin) throw new Error('Production requires AETHER_APP_ORIGIN');
+  } else {
+    if (Boolean(appOrigin) !== Boolean(proxyOrigin)) {
+      throw new Error('Configure both AETHER_APP_ORIGIN and AETHER_PROXY_ORIGIN as distinct origins');
+    }
+    if (appOrigin && appOrigin === proxyOrigin) {
+      throw new Error('AETHER_APP_ORIGIN and AETHER_PROXY_ORIGIN must be distinct');
+    }
   }
   const accessMode = env.AETHER_ACCESS_MODE || 'off';
   if (!['off', 'access'].includes(accessMode)) throw new Error('AETHER_ACCESS_MODE must be off or access');
@@ -47,7 +49,7 @@ export function loadConfig(env = process.env) {
     production,
     deployment,
     hosted: deployment === 'hosted',
-    port: Number(env.PORT) || 3000,
+    port: env.PORT === undefined || env.PORT === '' ? 3000 : Number(env.PORT),
     usersDir: env.USERS_DIR ? resolve(env.USERS_DIR) : join(ROOT, 'userdata'),
     appOrigin,
     proxyOrigin,

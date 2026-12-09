@@ -9,8 +9,5 @@ aether.example.com {
 	}
 }
 
-# Local deployment only: the proxy needs its own origin and must never be exposed
-# by the hosted artifact. Uncomment in a local/owner deployment.
-# proxy.aether.example.com {
-# 	reverse_proxy aether:3000
-# }
+# The 6.0 client runs the local browser on the same origin behind the account gate.
+# It does not use a second proxy hostname.

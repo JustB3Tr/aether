@@ -165,7 +165,9 @@ export function createProfileService({ usersDir, now = Date.now }) {
   }
 
   function checksum(saves) {
-    return createHash('sha256').update(JSON.stringify(saves, Object.keys(saves).sort())).digest('hex').slice(0, 16);
+    // Full nested content, in a stable key order, so imports cannot silently differ.
+    const canonical = JSON.stringify(Object.keys(saves).sort().map(key => [key, saves[key]]));
+    return createHash('sha256').update(canonical).digest('hex').slice(0, 16);
   }
 
   // Conflict rule: per key, the newest client timestamp wins. Equal timestamps keep the
@@ -204,8 +206,7 @@ export function createProfileService({ usersDir, now = Date.now }) {
     const legacy = await readProfile(legacyId);
     if (!legacy) throw apiError(404, 'Profile recovery key was not found');
     if (legacy.accountId && legacy.accountId !== account.id) throw apiError(403, 'That profile is already linked to another account');
-    const claimData = await claims.read('legacy-claims', { schemaVersion: 1, claims: {} });
-    const existingClaim = claimData.claims[legacyId];
+    const existingClaim = (await claims.read('legacy-claims', { schemaVersion: 1, claims: {} })).claims[legacyId];
     if (existingClaim && existingClaim !== account.id) throw apiError(409, 'That profile has already been imported');
     const summary = {
       profileId: legacyId,
@@ -217,21 +218,30 @@ export function createProfileService({ usersDir, now = Date.now }) {
       alreadyImported: existingClaim === account.id,
     };
     if (dryRun) return summary;
-    const target = await ensureProfile(account);
-    if (existingClaim === account.id) return { ...summary, imported: 0, skipped: summary.saveCount };
-    let imported = 0;
-    for (const [key, value] of Object.entries(legacy.saves)) {
-      if (Object.hasOwn(target.saves, key)) continue;
-      target.saves[key] = value;
-      target.saveMeta[key] = { updatedAt: Date.parse(legacy.updated || legacy.created || 0) || 0, clientId: 'legacy-import' };
-      imported++;
-    }
-    target.importedFrom = target.importedFrom || [];
-    target.importedFrom.push({ profileId: legacyId, at: new Date(now()).toISOString(), checksum: summary.checksum, saveCount: summary.saveCount });
-    await persistProfile(target);
-    claimData.claims[legacyId] = account.id;
-    await claims.write('legacy-claims', claimData);
-    return { ...summary, imported, skipped: summary.saveCount - imported };
+    // Reserve the claim atomically before copying, so two accounts cannot both import.
+    await claims.update('legacy-claims', { schemaVersion: 1, claims: {} }, document => {
+      document.claims ||= {};
+      if (document.claims[legacyId] && document.claims[legacyId] !== account.id) throw apiError(409, 'That profile has already been imported');
+      document.claims[legacyId] = account.id;
+      return document;
+    });
+    return withLock(account.profileId, async () => {
+      const target = await ensureProfile(account);
+      if ((target.importedFrom || []).some(entry => entry.profileId === legacyId)) {
+        return { ...summary, imported: 0, skipped: summary.saveCount, alreadyImported: true };
+      }
+      let imported = 0;
+      for (const [key, value] of Object.entries(legacy.saves)) {
+        if (Object.hasOwn(target.saves, key)) continue;
+        target.saves[key] = value;
+        target.saveMeta[key] = { updatedAt: Date.parse(legacy.updated || legacy.created || 0) || 0, clientId: 'legacy-import' };
+        imported++;
+      }
+      target.importedFrom = target.importedFrom || [];
+      target.importedFrom.push({ profileId: legacyId, at: new Date(now()).toISOString(), checksum: summary.checksum, saveCount: summary.saveCount });
+      await persistProfile(target);
+      return { ...summary, imported, skipped: summary.saveCount - imported };
+    });
   }
 
   async function clearProfile(profileId) {

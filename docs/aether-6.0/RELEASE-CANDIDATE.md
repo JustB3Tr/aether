@@ -1,9 +1,11 @@
 # Aether 6.0 release candidate packet
 
 **Verdict: NOT READY.** The local release candidate is coherent and tested in the areas
-listed below, but three acceptance gates are explicitly unmet: full catalog playability,
-ARM64 image validation, and cross-browser/device verification. Nothing was hidden to make the
-verdict look better. No infrastructure was provisioned, no DNS changed, nothing was published.
+listed below. The remaining unmet acceptance gates are full catalog playability, native ARM64
+hardware validation, cross-browser/screen-reader verification, and open dependency advisories.
+An independent reviewer audited the diff; its critical/high/medium findings were fixed and the
+suite re-run except where noted below. Nothing was hidden to make the verdict look better. No
+infrastructure was provisioned, no DNS changed, nothing was published.
 
 ## 1. Baseline and candidate
 
@@ -79,16 +81,20 @@ node tools/catalog-matrix.mjs
 node tools/load-test.mjs http://127.0.0.1:15100 20 12
 ```
 
-15/15 6.0 tests pass; the 5.x baseline was 70/70 JS and 30/30 updater before archiving. Details
-in `QA.md`.
+30/30 tests pass (`node --test` across `test/` and `security/`); the 5.x baseline was 70/70 JS
+and 30/30 updater before archiving. Details in `QA.md`.
 
 ## 7. Security
 
-Reviewed in `SECURITY.md`: auth bypass, CSRF, session rotation, admin escalation and
-cross-account access are covered by tests. Open items: dependency DoS advisories (proxy chain
-in local builds; `body-parser`/`qs` in hosted), email verification requiring SMTP, unverified
-third-party embeds, and same-origin proxy exposure in local mode when no separate proxy origin
-is configured. No critical issue was found; no external penetration test was performed.
+Reviewed in `SECURITY.md`. An independent reviewer audit found one critical configuration bug
+(hosted production could not start), three high findings (proxy-header/rate-limit trust,
+admin bootstrap) and several medium issues (passkey reauth, OIDC linking, sync retry loop,
+legacy metadata, missing catalog ids, hosted viewer files, ineffective flags, missing CSP,
+async error paths, import races). All were fixed and the affected suites re-run. Remaining
+open/accepted items: dependency DoS advisories (proxy chain in local builds;
+`body-parser`/`qs` in hosted), email verification requiring SMTP, unverified third-party
+embeds, and same-origin proxy exposure in local mode. No external penetration test was
+performed.
 
 ## 8. Performance and load
 
@@ -104,9 +110,7 @@ Sync uses per-key newest-timestamp-wins with server-wins ties. Details in `MIGRA
 
 ## 10. ARM64 evidence
 
-Multi-arch base image and a Dockerfile that builds `bufferutil` for arm64; hosted builds omit
-the proxy stack entirely. **No ARM64 image was built or started** because the Docker daemon was
-not running in this session. `ARM64 VALIDATION: PENDING`.
+Multi-arch `node:22-alpine` base and a Dockerfile that builds `bufferutil` for arm64 when the local proxy stack is included. On 2026-12-09 the hosted and local images were built and started under QEMU emulation: `aarch64`, non-root `node`, health 200, hosted proxy routes 404, local `proxyEnabled: true`. **Native ARM64 hardware validation is still pending**; emulation is preliminary only.
 
 ## 11. Oracle Always Free plan
 
@@ -136,19 +140,18 @@ availability, home-region constraint. Full plan in `DEPLOYMENT.md`.
 | Sync and legacy preservation proven with fixtures | **Pass** |
 | No hosted proxy/bypass endpoints | **Pass** (clean no-proxy install boots; routes 404) |
 | Keyboard/mobile/reduced-motion checks | **Partial** (keyboard and mobile overflow pass; 200% zoom and screen reader not tested) |
-| No critical/high exploitable vulnerability | **Partial** (no critical; open dependency DoS advisories documented) |
-| ARM64 validation and verified $0 plan | **Partial** (plan verified; arm64 hosted image built and started under emulation, native hardware pending) |
-| Local hosted smoke, restart persistence, restore/rollback drill | **Partial** (smoke and restore drill pass; restart persistence exercised in dev, rollback drill not on a real volume) |
+| No critical/high exploitable vulnerability | **Partial** (no critical; open dependency DoS advisories documented and mitigated) |
+| ARM64 validation and verified $0 plan | **Partial** (plan verified; arm64 images built and started under emulation, native hardware pending) |
+| Local hosted smoke, restart persistence, restore/rollback drill | **Partial** (hosted smoke on amd64+arm64 images and the restore drill pass; restart persistence exercised in dev; a real production-volume rollback drill was not run) |
 
 ## 14. Known limitations
 
 - Catalog gameplay is unverified; Poki/CrazyGames and other publishers may block proxying or
   embedding. Hosted mode only launches direct links or unverified direct embeds.
 - No email delivery by default: recovery codes instead of email resets.
+- The local proxy shares the app origin; the 6.0 client does not support a separate proxy origin.
 - Passkey and Google OIDC browser flows were not exercised with real credentials.
 - Firefox/WebKit, real phones, screen readers and 200% zoom are untested.
-- Docker (amd64 or arm64) could not be built in this session.
-- The local proxy shares the app origin unless `AETHER_PROXY_ORIGIN` is configured.
 
 ## 15. Approval checklist
 

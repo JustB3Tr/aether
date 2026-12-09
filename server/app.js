@@ -34,17 +34,6 @@ export async function createAether(config, { createProxy } = {}) {
   await reports.initialize();
   const flags = createFlags({ usersDir: config.usersDir });
   await flags.initialize();
-  const auth = createAuth({ config, accounts, profiles, audit: audit.record, analytics });
-  const admin = createAdminService({
-    config, accounts, profiles, catalog, reports, analytics, audit, flags,
-    requireAdmin: auth.requireAdmin, requireCsrf: auth.requireCsrf, requireReauth: auth.requireReauth,
-  });
-  const artwork = createArtworkService({
-    allowedURLs: new Set(catalog.allItems().flatMap(item => {
-      if (typeof item.logo !== 'string' || !/^https?:\/\//i.test(item.logo)) return [];
-      try { const url = new URL(item.logo); if (url.username || url.password) return []; url.hash = ''; return [url.href]; } catch { return []; }
-    })),
-  });
 
   const trustedProxyIPs = new Set(['127.0.0.1', '::1', ...config.trustedProxyIPs].map(normalizeIP));
   for (const address of trustedProxyIPs) if (!isIP(address)) throw new Error('AETHER_TRUSTED_PROXY_IPS must contain exact IP addresses');
@@ -64,6 +53,18 @@ export async function createAether(config, { createProxy } = {}) {
       ['localhost', '127.0.0.1', '[::1]'].includes(String(req.headers.host || '').split(':')[0].replace(/^\[|\]$/g, '').toLowerCase());
   };
 
+  const auth = createAuth({ config, accounts, profiles, audit: audit.record, analytics, flags, clientIP, requestOrigin });
+  const admin = createAdminService({
+    config, accounts, profiles, catalog, reports, analytics, audit, flags,
+    requireAdmin: auth.requireAdmin, requireCsrf: auth.requireCsrf, requireReauth: auth.requireReauth,
+  });
+  const artwork = createArtworkService({
+    allowedURLs: new Set(catalog.allItems().flatMap(item => {
+      if (typeof item.logo !== 'string' || !/^https?:\/\//i.test(item.logo)) return [];
+      try { const url = new URL(item.logo); if (url.username || url.password) return []; url.hash = ''; return [url.href]; } catch { return []; }
+    })),
+  });
+
   const app = express();
   app.disable('x-powered-by');
   const apiLimits = new TokenBuckets({ capacity: 300, perSecond: 20 });
@@ -72,7 +73,7 @@ export async function createAether(config, { createProxy } = {}) {
 
   let proxy = null;
   if (createProxy && !config.hosted) {
-    proxy = createProxy({ config, accounts, version: VERSION, security: { clientIP, trustedPeer, requestOrigin } });
+    proxy = createProxy({ config, accounts, flags, version: VERSION, security: { clientIP, trustedPeer, requestOrigin } });
   }
 
   app.use((req, res, next) => {
@@ -81,6 +82,10 @@ export async function createAether(config, { createProxy } = {}) {
     res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=(), usb=()');
     res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
     res.setHeader('Cross-Origin-Resource-Policy', 'same-origin');
+    if (!req.path.startsWith('/api/') && req.path !== '/health') {
+      // The proxy viewer route replaces this with its own frame-ancestors policy.
+      res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: http: data: blob:; font-src 'self'; connect-src 'self'; frame-src 'self' https: http: blob:; media-src 'self' https: http:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'");
+    }
     if (config.production && (req.socket.encrypted || String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim() === 'https')) {
       res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
     }
@@ -163,10 +168,13 @@ export async function createAether(config, { createProxy } = {}) {
   });
 
   // ---- API gate ----
+  // Top-level GET navigations that carry their own token/state validation (email
+  // verification, OIDC callback) are allowed to arrive cross-site from webmail or Google.
+  const crossSiteExempt = req => ['GET', 'HEAD'].includes(req.method) && ['/api/auth/verify-email', '/api/auth/oidc/google/callback'].includes(req.path);
   app.use('/api', (req, res, next) => {
     res.setHeader('Cache-Control', 'no-store');
-    if (!auth.sameOrigin(req)) return res.status(403).json({ error: 'API requests must come from this Aether origin' });
-    if (req.headers['sec-fetch-site'] === 'cross-site') return res.status(403).json({ error: 'Cross-site API requests are blocked' });
+    if (!auth.sameOrigin(req) && !crossSiteExempt(req)) return res.status(403).json({ error: 'API requests must come from this Aether origin' });
+    if (req.headers['sec-fetch-site'] === 'cross-site' && !crossSiteExempt(req)) return res.status(403).json({ error: 'Cross-site API requests are blocked' });
     const ip = clientIP(req);
     if (!apiLimits.take(ip)) return res.status(429).json({ error: 'Request limit reached. Try again shortly' });
     if (!['GET', 'HEAD', 'OPTIONS'].includes(req.method)) {

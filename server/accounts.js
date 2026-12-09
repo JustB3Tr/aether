@@ -10,7 +10,8 @@ const scrypt = promisify(scryptCallback);
 // on linux/amd64 and linux/arm64. Parameters are versioned in the stored string.
 const PASSWORD = { N: 65536, r: 8, p: 1, keylen: 64, maxmem: 128 * 1024 * 1024, version: 1 };
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const RECOVERY_ALPHABET = 'ABCDEFGHJKMNPQRSTVWXYZ23456789';
+// 32 symbols: a power of two, so byte % 32 is unbiased.
+const RECOVERY_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const SESSION_BYTES = 32;
 
 export function normalizeEmail(value) {
@@ -50,9 +51,10 @@ export async function verifyPassword(password, stored) {
 const digest = value => createHash('sha256').update(value).digest('hex');
 
 export function generateRecoveryCode() {
+  const bytes = randomBytes(12);
   let raw = '';
-  for (const byte of randomBytes(8)) raw += RECOVERY_ALPHABET[byte % RECOVERY_ALPHABET.length];
-  return `${raw.slice(0, 4)}-${raw.slice(4)}`;
+  for (const byte of bytes) raw += RECOVERY_ALPHABET[byte % 32];
+  return `${raw.slice(0, 4)}-${raw.slice(4, 8)}-${raw.slice(8)}`;
 }
 
 function publicAccount(account) {
@@ -183,6 +185,9 @@ export function createAccounts({ usersDir, sessionDays = 30, audit = () => {}, n
       createdAt: created,
       expiresAt: created + sessionDays * 24 * 60 * 60 * 1000,
       lastSeenAt: created,
+      // A freshly authenticated session counts as a recent reauthentication for
+      // sensitive actions; after the window the user must confirm again.
+      reauthAt: created,
       userAgent: String(userAgent).slice(0, 180),
       epoch: account.sessionEpoch || 1,
     });
@@ -337,6 +342,8 @@ export function createAccounts({ usersDir, sessionDays = 30, audit = () => {}, n
     const mapKey = `${provider}:${identity.sub}`;
     const existing = byOidc.get(mapKey);
     if (existing && existing !== accountId) throw Object.assign(new Error('That provider account is linked elsewhere'), { status: 409, expose: true });
+    const previous = account.oidc?.[provider]?.sub;
+    if (previous && previous !== identity.sub) byOidc.delete(`${provider}:${previous}`);
     account.oidc ||= {};
     account.oidc[provider] = { sub: identity.sub, email: identity.email, linkedAt: new Date(now()).toISOString() };
     await saveAccount(account);

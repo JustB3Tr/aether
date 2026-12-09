@@ -38,26 +38,28 @@ export function createJsonStore({ root }) {
     }
   }
 
+  async function writeUnlocked(id, value) {
+    const file = fileFor(id);
+    const temporary = `${file}.${randomUUID()}.tmp`;
+    try {
+      await writeFile(temporary, JSON.stringify(value), { encoding: 'utf8', mode: 0o600 });
+      await rename(temporary, file);
+    } catch (error) {
+      await unlink(temporary).catch(() => {});
+      throw error;
+    }
+    return value;
+  }
+
   async function write(id, value) {
-    return withLock(id, async () => {
-      const file = fileFor(id);
-      const temporary = `${file}.${randomUUID()}.tmp`;
-      try {
-        await writeFile(temporary, JSON.stringify(value), { encoding: 'utf8', mode: 0o600 });
-        await rename(temporary, file);
-      } catch (error) {
-        await unlink(temporary).catch(() => {});
-        throw error;
-      }
-      return value;
-    });
+    return withLock(id, () => writeUnlocked(id, value));
   }
 
   async function update(id, fallback, change) {
     return withLock(id, async () => {
       const current = await read(id, fallback);
       const next = await change(structuredClone(current));
-      await write(id, next);
+      await writeUnlocked(id, next);
       return next;
     });
   }

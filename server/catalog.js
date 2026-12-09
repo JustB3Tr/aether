@@ -29,10 +29,14 @@ export function createCatalog({ gamesData, usersDir, deployment, now = Date.now 
 
   function baseRecord(item, kind) {
     const record = { ...item, kind };
+    if (typeof record.id !== 'string' || !record.id) {
+      const slug = String(item.name || 'entry').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'entry';
+      record.id = `${slug}-${createHash('sha256').update(String(item.url || item.name || '')).digest('hex').slice(0, 6)}`;
+    }
     const url = item.url || '';
     const local = Boolean(item.local) || ARCHIVED_PREFIXES.some(prefix => String(url).startsWith(prefix));
-    const duplicateOf = seenUrls.get(normalizeURL(url) || `id:${item.id}`);
-    if (seenIds.has(item.id)) record.quarantine = { reason: 'Duplicate catalog id', code: 'duplicate-id' };
+    const duplicateOf = seenUrls.get(normalizeURL(url) || `id:${record.id}`);
+    if (seenIds.has(record.id)) record.quarantine = { reason: 'Duplicate catalog id', code: 'duplicate-id' };
     else if (duplicateOf) record.quarantine = { reason: `Duplicate of ${duplicateOf}`, code: 'duplicate-url' };
     else if (!isRemote(url) && !local) record.quarantine = { reason: 'No valid launch URL', code: 'invalid-url' };
     else if (local) record.quarantine = { reason: 'Aether Originals and local tools are archived in 6.0; source remains in archive/5.x', code: 'archived-original', archive: 'archive/5.x' };
@@ -40,8 +44,8 @@ export function createCatalog({ gamesData, usersDir, deployment, now = Date.now 
     else record.artwork = { status: 'remote' };
     if (record.quarantine) record.available = false;
     if (!record.quarantine) {
-      seenUrls.set(normalizeURL(url) || `id:${item.id}`, item.id);
-      seenIds.add(item.id);
+      seenUrls.set(normalizeURL(url) || `id:${record.id}`, record.id);
+      seenIds.add(record.id);
     }
     record.embedding = 'unverified';
     record.verified = {

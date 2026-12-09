@@ -14,5 +14,6 @@ container-port.txt
 design
 tools/*
 !tools/patch-hammerhead-tls.mjs
+!tools/restore-backup.mjs
 outputs
 docs/research-catalog.json
