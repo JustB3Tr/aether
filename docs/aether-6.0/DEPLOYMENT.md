@@ -89,8 +89,9 @@ Evidence gathered locally:
 (under QEMU emulation). The arm64 container reported `uname -m` = `aarch64`, ran as the
 non-root `node` user (uid 1000), answered `/health` and `/api/games` with 200, and returned 404
 for `/proxy-viewer`. The amd64 hosted image passed the same smoke test. A `linux/arm64` local
-build including the proxy stack (which compiles `bufferutil`) is recorded separately in the
-release packet.
+build including the proxy stack (which compiles `bufferutil`) also built and started:
+`proxyEnabled: true` in `/aether-config.js`, `/health` 200, running as `aarch64` under
+emulation.
 
 **Still pending:** validation on native ARM64 hardware. Emulation is preliminary evidence
 only, as the brief requires. Do not deploy on the strength of emulation alone.

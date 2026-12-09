@@ -92,6 +92,9 @@ Docker (arm64, hosted, QEMU emulation): image architecture `linux/arm64`; contai
 = `aarch64`, uid 1000 `node`; `/health` 200, `/api/games` 200, `/proxy-viewer` 404. Native
 ARM64 hardware was not available, so this is preliminary evidence.
 
+Docker (arm64, local, QEMU emulation): proxy stack included (`bufferutil` compiled for arm64);
+`/health` 200 with `deployment: local`, and `/aether-config.js` reports `proxyEnabled: true`.
+
 A clean install with `npm ci --omit=dev --omit=optional` (outside the project tree) contained
 **0 `@mercuryworkshop` packages and no `ws`**, and booted: `/health` 200, `/api/games` 200,
 `/proxy-viewer` 404, `/uv/sw.js` 404. The in-repo HTTP tests also assert 404 for
