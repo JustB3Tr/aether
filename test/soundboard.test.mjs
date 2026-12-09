@@ -23,6 +23,10 @@ test('soundboard bundles 12-16 original local clips', () => {
     assert.equal(bytes.subarray(0, 4).toString('ascii'), 'RIFF');
     assert.equal(bytes.subarray(8, 12).toString('ascii'), 'WAVE');
     assert.ok(bytes.length > 44);
+    // Not silence: mean square energy of the PCM payload.
+    let energy = 0;
+    for (let index = 44; index + 1 < bytes.length; index += 2) { const value = bytes.readInt16LE(index) / 32768; energy += value * value; }
+    assert.ok(energy / ((bytes.length - 44) / 2) > 1e-4, `${sound.name} contains audible signal`);
     total += bytes.length;
   }
   assert.ok(total < 1024 * 1024, 'the whole board stays under 1 MB');

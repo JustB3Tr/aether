@@ -103,7 +103,12 @@ function pad(sound) {
   </button>`;
 }
 
+function audioSupported() {
+  return typeof window !== 'undefined' && Boolean(window.AudioContext || window.webkitAudioContext);
+}
+
 export function soundboardView() {
+  const supported = audioSupported();
   return `<div class="page page-narrow soundboard-page">
     <p class="eyebrow"><a href="#tools">Tools</a> / Meme Soundboard</p>
     <div class="row-between soundboard-head">
@@ -112,6 +117,7 @@ export function soundboardView() {
         <p class="page-lede">Fourteen original comic effects, bundled locally. Tap a pad, stack a few, then stop the noise.</p>
       </div>
     </div>
+    ${supported ? '' : '<p class="form-error" role="alert">This browser does not expose Web Audio, so sounds cannot play here. Everything else on the page still works.</p>'}
 
     <section class="panel soundboard-controls" aria-label="Soundboard controls">
       <div class="sound-recents-row">

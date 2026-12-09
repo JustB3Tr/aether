@@ -159,7 +159,9 @@ const SOUNDS = [
 
 const manifest = [];
 for (const sound of SOUNDS) {
-  const buffer = normalize(sound.render(seconds(sound.duration)) || seconds(sound.duration));
+  const buffer = seconds(sound.duration);
+  sound.render(buffer);
+  normalize(buffer);
   const wav = encodeWav(buffer);
   writeFileSync(join(OUT, `${sound.id}.wav`), wav);
   manifest.push({ id: sound.id, name: sound.name, group: sound.group, file: `/sounds/${sound.id}.wav`, duration: Number(sound.duration.toFixed(2)), bytes: wav.length });

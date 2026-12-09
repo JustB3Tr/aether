@@ -136,16 +136,23 @@ for (const name of requested) {
     await page.waitForSelector('.tools-grid');
     await page.click('.tool-card[href="#tools/soundboard"]');
     await page.waitForSelector('.soundboard-page');
-    await page.click('[data-sound="squeaky-fart"]');
-    await page.click('[data-sound="boing"]');
-    await page.waitForTimeout(600);
-    const recents = await page.locator('[data-sound-recents]').innerText();
-    check(engineReport, recents.includes('Squeaky Fart') && recents.includes('Boing'), 'soundboard records recent sounds');
-    await page.click('[data-filter="Farts"]');
-    const visibleSections = await page.locator('[data-sound-section]:not([hidden])').count();
-    check(engineReport, visibleSections === 1, 'sound category filter narrows to one section');
-    await page.click('[data-action="stop-sounds"]');
-    check(engineReport, audioRequests.length > 0 && audioRequests.every(url => url.startsWith(`${base}/sounds/`)), `all audio requests are local (${audioRequests.length})`);
+    const audioSupported = await page.evaluate(() => Boolean(window.AudioContext || window.webkitAudioContext));
+    engineReport.soundboard = { audioSupported };
+    if (audioSupported) {
+      await page.click('[data-sound="squeaky-fart"]');
+      await page.click('[data-sound="boing"]');
+      await page.waitForTimeout(600);
+      const recents = await page.locator('[data-sound-recents]').innerText();
+      check(engineReport, recents.includes('Squeaky Fart') && recents.includes('Boing'), 'soundboard records recent sounds');
+      await page.click('[data-filter="Farts"]');
+      const visibleSections = await page.locator('[data-sound-section]:not([hidden])').count();
+      check(engineReport, visibleSections === 1, 'sound category filter narrows to one section');
+      await page.click('[data-action="stop-sounds"]');
+      check(engineReport, audioRequests.length > 0 && audioRequests.every(url => url.startsWith(`${base}/sounds/`)), `all audio requests are local (${audioRequests.length})`);
+    } else {
+      // Playwright's WebKit build on Windows exposes no Web Audio; record it as unsupported.
+      check(engineReport, (await page.locator('.form-error').count()) === 1, 'unsupported audio is explained in the UI');
+    }
   } catch (error) {
     let detail = '';
     try { detail = await page.evaluate(() => ({ hash: location.hash, text: (document.querySelector('main')?.innerText || '').slice(0, 160) })); }

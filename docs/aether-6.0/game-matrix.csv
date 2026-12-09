@@ -26,7 +26,7 @@ aether-sudoku,Still Sudoku,game,Aether Originals,/arcade/,local,all,both,none,20
 aether-color,Hue Hunt,game,Aether Originals,/arcade/,local,all,both,none,2026-10-08,quarantined,,no,n/a,,Aether Originals and local tools are archived in 6.0; source remains in archive/5.x,quarantined
 aether-orbit,Orbit Lock,game,Aether Originals,/arcade/,local,all,both,none,2026-10-08,quarantined,,no,n/a,,Aether Originals and local tools are archived in 6.0; source remains in archive/5.x,quarantined
 slope,Slope,game,Y8,https://www.y8.com/games/slope,proxy,Desktop,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
-slope,Slope,game,Y8,https://www.y8.com/games/slope,proxy,Desktop,local,proxy,2026-12-09,empty-document,,no,third-party storage; not checked,.aether-6.0/shots/game-slope.png,"Viewer navigated and opened an upstream stream to www.y8.com, but the inspected document had no text or canvas after 30 s; may be an intermediate document. Playability not verified.",unverified
+slope,Slope,game,Y8,https://www.y8.com/games/slope,proxy,Desktop,local,proxy,2026-12-09,dom-rendered,,yes,third-party storage; not checked,.aether-6.0/shots/game-slope.png,,observed-input-change
 slope,Slope,game,Y8,https://www.y8.com/games/slope,proxy,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 1v1-lol,1v1.LOL,game,CrazyGames,https://www.crazygames.com/game/1v1-lol,proxy,Mobile,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 1v1-lol,1v1.LOL,game,CrazyGames,https://www.crazygames.com/game/1v1-lol,proxy,Tablet,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
@@ -103,7 +103,7 @@ little-alchemy-2,Little Alchemy 2,game,Little Alchemy,https://littlealchemy2.com
 little-alchemy-2,Little Alchemy 2,game,Little Alchemy,https://littlealchemy2.com/,proxy,Desktop,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 little-alchemy-2,Little Alchemy 2,game,Little Alchemy,https://littlealchemy2.com/,proxy,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 2048,2048,game,Gabriele Cirulli,https://play2048.co/,proxy,Desktop,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
-2048,2048,game,Gabriele Cirulli,https://play2048.co/,proxy,Desktop,local,proxy,2026-12-09,empty-document,,no,third-party storage; not checked,".aether-6.0/shots/2048-before.png, .aether-6.0/shots/2048-after-wait.png, .aether-6.0/shots/game-2048.png","Two runs (Brave manual, Playwright Chromium): the Ultraviolet viewer reached the proxied document and opened an upstream Wisp stream to play2048.co, but no playable board was observed after ~30 s and the inspected document had no text or canvas. An empty inspected document can be an intermediate frame, so this is not proof the game is broken - only that playability was not verified.",unverified
+2048,2048,game,Gabriele Cirulli,https://play2048.co/,proxy,Desktop,local,proxy,2026-12-09,canvas-rendered,,yes,third-party storage; not checked,.aether-6.0/shots/game-2048.png,,observed-input-change
 2048,2048,game,Gabriele Cirulli,https://play2048.co/,proxy,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 chess,Chess,game,Chess official site,https://www.chess.com/play/computer,proxy,Desktop,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 chess,Chess,game,Chess official site,https://www.chess.com/play/computer,proxy,Desktop,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
@@ -112,7 +112,7 @@ tetris,Tetris,game,Tetris official site,https://tetris.com/play-tetris,proxy,Des
 tetris,Tetris,game,Tetris official site,https://tetris.com/play-tetris,proxy,Desktop,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 tetris,Tetris,game,Tetris official site,https://tetris.com/play-tetris,proxy,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 wordle,Wordle,game,Wordle official site,https://www.nytimes.com/games/wordle/,proxy,Desktop,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
-wordle,Wordle,game,Wordle official site,https://www.nytimes.com/games/wordle/,proxy,Desktop,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
+wordle,Wordle,game,Wordle official site,https://www.nytimes.com/games/wordle/,proxy,Desktop,local,proxy,2026-12-09,dom-rendered,,yes,third-party storage; not checked,.aether-6.0/shots/game-wordle.png,,observed-input-change
 wordle,Wordle,game,Wordle official site,https://www.nytimes.com/games/wordle/,proxy,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 bloons-td,Bloons TD,game,CrazyGames,https://www.crazygames.com/game/bloons-tower-defense,proxy,Mobile,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 bloons-td,Bloons TD,game,CrazyGames,https://www.crazygames.com/game/bloons-tower-defense,proxy,Tablet,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
@@ -157,7 +157,7 @@ drift-hunters,Drift Hunters,game,CrazyGames,https://www.crazygames.com/game/drif
 drift-hunters,Drift Hunters,game,CrazyGames,https://www.crazygames.com/game/drift-hunters,proxy,Tablet,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 drift-hunters,Drift Hunters,game,CrazyGames,https://www.crazygames.com/game/drift-hunters,proxy,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 cookie-clicker,Cookie Clicker,game,Orteil,https://orteil.dashnet.org/cookieclicker/,proxy,Desktop,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
-cookie-clicker,Cookie Clicker,game,Orteil,https://orteil.dashnet.org/cookieclicker/,proxy,Desktop,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
+cookie-clicker,Cookie Clicker,game,Orteil,https://orteil.dashnet.org/cookieclicker/,proxy,Desktop,local,proxy,2026-12-09,challenge-page,,no,not tested,.aether-6.0/shots/game-cookie-clicker.png,Cloudflare 'Just a moment...' interstitial. Aether does not attempt to solve CAPTCHAs; the user can complete verification manually in the local browser when the site allows it.,blocked-by-challenge
 cookie-clicker,Cookie Clicker,game,Orteil,https://orteil.dashnet.org/cookieclicker/,proxy,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 clicker-heroes,Clicker Heroes,game,Playsaurus,https://clickerheroes.com/play,proxy,Desktop,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 clicker-heroes,Clicker Heroes,game,Playsaurus,https://clickerheroes.com/play,proxy,Desktop,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
@@ -211,7 +211,7 @@ checkers,Checkers,game,Checkers official site,https://www.247checkers.com/,proxy
 checkers,Checkers,game,Checkers official site,https://www.247checkers.com/,proxy,Desktop,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 checkers,Checkers,game,Checkers official site,https://www.247checkers.com/,proxy,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 tic-tac-toe,Tic Tac Toe,game,Tic Tac Toe official site,https://playtictactoe.org/,proxy,Desktop,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
-tic-tac-toe,Tic Tac Toe,game,Tic Tac Toe official site,https://playtictactoe.org/,proxy,Desktop,local,proxy,2026-12-09,empty-document,,no,third-party storage; not checked,.aether-6.0/shots/game-tic-tac-toe.png,"Viewer navigated and opened an upstream stream to playtictactoe.org, but the inspected document had no text or canvas after 30 s; may be an intermediate document. Playability not verified.",unverified
+tic-tac-toe,Tic Tac Toe,game,Tic Tac Toe official site,https://playtictactoe.org/,proxy,Desktop,local,proxy,2026-12-09,dom-rendered,,no,third-party storage; not checked,.aether-6.0/shots/game-tic-tac-toe.png,,loaded-input-unverified
 tic-tac-toe,Tic Tac Toe,game,Tic Tac Toe official site,https://playtictactoe.org/,proxy,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 bubble-shooter,Bubble Shooter,game,Bubble Shooter official site,https://www.bubbleshooter.net/,proxy,Desktop,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 bubble-shooter,Bubble Shooter,game,Bubble Shooter official site,https://www.bubbleshooter.net/,proxy,Desktop,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
@@ -1016,7 +1016,7 @@ chess-grandmaster,Chess Grandmaster,game,Poki,https://poki.com/en/g/chess-grandm
 chess-grandmaster,Chess Grandmaster,game,Poki,https://poki.com/en/g/chess-grandmaster,proxy,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 a-dark-room,A Dark Room,game,doublespeak games,https://adarkroom.doublespeakgames.com/,direct,Desktop,hosted,direct-embed,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 a-dark-room,A Dark Room,game,doublespeak games,https://adarkroom.doublespeakgames.com/,direct,Desktop,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
-a-dark-room,A Dark Room,game,doublespeak games,https://adarkroom.doublespeakgames.com/,direct,Desktop,local,direct-embed,2026-10-08,unverified,,no,n/a,,,shipped-unverified
+a-dark-room,A Dark Room,game,doublespeak games,https://adarkroom.doublespeakgames.com/,direct,Desktop,local,direct-embed,2026-12-09,dom-rendered,,no,third-party storage; not checked,.aether-6.0/shots/game-a-dark-room.png,,loaded-input-unverified
 a-dark-room,A Dark Room,game,doublespeak games,https://adarkroom.doublespeakgames.com/,direct,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 gridland,Gridland,game,doublespeak games,https://gridland.doublespeakgames.com/,direct,Desktop,hosted,direct-embed,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 gridland,Gridland,game,doublespeak games,https://gridland.doublespeakgames.com/,direct,Desktop,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
@@ -1060,7 +1060,7 @@ adventures-with-anxiety,Adventures with Anxiety,game,Nicky Case,https://ncase.me
 adventures-with-anxiety,Adventures with Anxiety,game,Nicky Case,https://ncase.me/anxiety/,direct,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 hexgl,HexGL,game,Thibaut Despoulain,https://hexgl.bkcore.com/play/,direct,Desktop,hosted,direct-embed,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 hexgl,HexGL,game,Thibaut Despoulain,https://hexgl.bkcore.com/play/,direct,Desktop,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
-hexgl,HexGL,game,Thibaut Despoulain,https://hexgl.bkcore.com/play/,direct,Desktop,local,direct-embed,2026-10-08,unverified,,no,n/a,,,shipped-unverified
+hexgl,HexGL,game,Thibaut Despoulain,https://hexgl.bkcore.com/play/,direct,Desktop,local,direct-embed,2026-12-09,dom-rendered,,no,third-party storage; not checked,.aether-6.0/shots/game-hexgl.png,,loaded-input-unverified
 hexgl,HexGL,game,Thibaut Despoulain,https://hexgl.bkcore.com/play/,direct,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 astray,Astray,game,Rye Terrell,https://wwwtyro.github.io/Astray/,direct,Desktop,hosted,direct-embed,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 astray,Astray,game,Rye Terrell,https://wwwtyro.github.io/Astray/,direct,Desktop,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
@@ -1112,7 +1112,7 @@ ghosted,Ghosted,game,js13kGames 2024,https://js13kgames.com/2024/games/ghosted,p
 ghosted,Ghosted,game,js13kGames 2024,https://js13kgames.com/2024/games/ghosted,proxy,Desktop,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 ghosted,Ghosted,game,js13kGames 2024,https://js13kgames.com/2024/games/ghosted,proxy,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 13-steps-to-escape,13 Steps to Escape,game,js13kGames 2024,https://js13kgames.com/2024/games/13-steps-to-escape,proxy,Desktop,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
-13-steps-to-escape,13 Steps to Escape,game,js13kGames 2024,https://js13kgames.com/2024/games/13-steps-to-escape,proxy,Desktop,local,proxy,2026-12-09,empty-document,,no,third-party storage; not checked,.aether-6.0/shots/game-13-steps-to-escape.png,"Viewer navigated and opened an upstream stream to play.js13kgames.com, but the inspected document had no text or canvas after 30 s; may be an intermediate document. Playability not verified.",unverified
+13-steps-to-escape,13 Steps to Escape,game,js13kGames 2024,https://js13kgames.com/2024/games/13-steps-to-escape,proxy,Desktop,local,proxy,2026-12-09,canvas-rendered,,no,third-party storage; not checked,.aether-6.0/shots/game-13-steps-to-escape.png,,loaded-input-unverified
 13-steps-to-escape,13 Steps to Escape,game,js13kGames 2024,https://js13kgames.com/2024/games/13-steps-to-escape,proxy,Desktop,local,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 the-way-of-the-dodo,The Way of the Dodo,game,js13kGames 2024,https://js13kgames.com/2024/games/the-way-of-the-dodo,proxy,Desktop,hosted,external-link,2026-10-08,unverified,,no,n/a,,,shipped-unverified
 the-way-of-the-dodo,The Way of the Dodo,game,js13kGames 2024,https://js13kgames.com/2024/games/the-way-of-the-dodo,proxy,Desktop,local,proxy,2026-10-08,unverified,,no,n/a,,,shipped-unverified

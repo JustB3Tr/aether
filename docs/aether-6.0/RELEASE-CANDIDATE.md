@@ -48,6 +48,10 @@ Diff `d13efe8..HEAD`: **206 files changed, 10,792 insertions, 2,354 deletions** 
   bearer-UUID profile model.
 - Originals/Focus/tools archived; remote catalog preserved with explicit availability states.
 
+- A minimal Tools > Meme Soundboard: a Tools grid card, 14 bundled original WAV clips (farts,
+  reactions, cartoon), category filters, recent sounds, a low default volume, an always-visible
+  Stop All, retriggering and a 6-voice cap, all served locally from `/sounds/`.
+
 ## 4. Screenshot index
 
 Local evidence in `.aether-6.0/shots/` (git-ignored):
@@ -69,10 +73,11 @@ Additional: `6-auth-desktop.png`, `6-recovery-codes.png`, `6-player-desktop.png`
 
 `docs/aether-6.0/game-matrix.csv` has **1,346 rows** covering all 275 catalog entries across
 deployment mode, authorized method and supported platform. Every shipped entry is marked
-`shipped-unverified` except four sampled proxy launches (2048, Tic Tac Toe, 13 Steps to Escape,
-Slope), each recorded as `unverified` with an empty inspectable document - not as passes.
-29 entries are quarantined with reasons (archived Originals and local tools). **No game is
-claimed playable end-to-end.** This gate fails.
+`shipped-unverified` except eight sampled entries: 2048, Slope and Wordle rendered and showed a
+state change after input; Tic Tac Toe, 13 Steps to Escape, A Dark Room and HexGL rendered with
+input not verified; Cookie Clicker hit a Cloudflare challenge and is marked blocked. 29 entries
+are quarantined with reasons (archived Originals and local tools). **No game is verified
+playable end-to-end.** This gate fails, though coverage is no longer zero.
 
 ## 6. Tests
 
@@ -82,7 +87,7 @@ node tools/catalog-matrix.mjs
 node tools/load-test.mjs http://127.0.0.1:15100 20 12
 ```
 
-32/32 tests pass (`node --test` across `test/` and `security/`); the 5.x baseline was 70/70 JS
+34/34 tests pass (`node --test` across `test/` and `security/`); the 5.x baseline was 70/70 JS
 and 30/30 updater before archiving. Details in `QA.md`.
 
 ## 7. Security
@@ -111,7 +116,7 @@ Sync uses per-key newest-timestamp-wins with server-wins ties. Details in `MIGRA
 
 ## 10. ARM64 evidence
 
-Multi-arch `node:22-alpine` base and a Dockerfile that builds `bufferutil` for arm64 when the local proxy stack is included. On 2026-12-09 the hosted and local images were built and started under QEMU emulation: `aarch64`, non-root `node`, health 200, hosted proxy routes 404, local `proxyEnabled: true`. **Native ARM64 hardware validation is still pending**; emulation is preliminary only.
+Multi-arch `node:22-alpine` base. On 2026-12-09 the **hosted** image built and ran for linux/amd64 and linux/arm64 under QEMU (`aarch64`, non-root `node`, health 200, hosted proxy routes 404); the **local** arm64 image also built (compiling `bufferutil`) and started with `proxyEnabled: true`. Native ARM64 hardware validation is still pending; emulation is preliminary only.
 
 ## 11. Oracle Always Free plan
 
