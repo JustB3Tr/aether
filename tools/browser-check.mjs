@@ -71,6 +71,17 @@ for (const name of requested) {
   try {
     await register(page, `${name}-${Date.now()}@example.test`);
     check(engineReport, await page.locator('.primary-nav a').count() === 3, 'primary navigation has three links');
+
+    // Accessibility tree (what a screen reader consumes): landmarks, names and roles.
+    const aria = await page.locator('body').ariaSnapshot();
+    engineReport.aria = aria.slice(0, 1200);
+    for (const expected of [/banner/, /navigation "Primary"/, /main/, /button "Search games"/, /button "Account menu/]) {
+      check(engineReport, expected.test(aria), `accessibility tree exposes ${expected}`);
+    }
+    await page.keyboard.press('/');
+    const dialog = await page.locator('#searchDialog').ariaSnapshot();
+    check(engineReport, /dialog/.test(dialog) && /combobox "Search games"/.test(dialog), 'search dialog is exposed as a dialog with a labelled combobox');
+    await page.keyboard.press('Escape');
     await page.goto(`${base}/#games`);
     await page.waitForSelector('.game-card');
     const cards = await page.locator('.game-card').count();

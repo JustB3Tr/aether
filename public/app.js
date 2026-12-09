@@ -378,6 +378,7 @@ function renderAccountChrome() {
   const account = state.auth.account;
   const label = account ? account.email.split('@')[0] : 'Sign in';
   $('accountLabel').textContent = label;
+  $('accountButton').setAttribute('aria-label', account ? `Account menu, signed in as ${account.email}` : 'Account menu, signed out');
   $('accountAvatar').textContent = account ? initials(account.email) : 'A';
   $('signOutButton').hidden = !account;
   $('signInButton').hidden = Boolean(account);
