@@ -1948,5 +1948,35 @@
     "evidence_path": ".aether-6.0/shots/game-deadshot-io.png",
     "failure_reason": "",
     "disposition": "loaded-input-unverified"
+  },
+  "kour-io|direct-embed|Desktop|local": {
+    "date": "2026-12-10",
+    "load_outcome": "canvas-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-kour-io.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "repuls-io|direct-embed|Desktop|local": {
+    "date": "2026-12-10",
+    "load_outcome": "canvas-rendered",
+    "time_to_playable_s": 2.9,
+    "input_verified": "yes",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-repuls-io.png",
+    "failure_reason": "",
+    "disposition": "observed-input-change"
+  },
+  "war-brokers|direct-embed|Desktop|local": {
+    "date": "2026-12-10",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": 3.3,
+    "input_verified": "yes",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-war-brokers.png",
+    "failure_reason": "",
+    "disposition": "observed-input-change"
   }
 }
