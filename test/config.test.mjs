@@ -38,6 +38,14 @@ test('origin parsing rejects paths, credentials and non-https production origins
   assert.throws(() => parseOrigin('http://aether.example.com', 'X', { production: true }), /HTTPS/);
 });
 
+test('invite lists are parsed and administrators must be allowed', () => {
+  const config = loadConfig({ AETHER_DEPLOYMENT: 'hosted', AETHER_ALLOWED_EMAILS: 'A@Example.com, b@example.com', AETHER_ADMIN_EMAILS: 'a@example.com' });
+  assert.deepEqual(config.allowedEmails, ['a@example.com', 'b@example.com']);
+  assert.deepEqual(config.adminEmails, ['a@example.com']);
+  assert.throws(() => loadConfig({ AETHER_DEPLOYMENT: 'hosted', AETHER_ALLOWED_EMAILS: 'a@example.com', AETHER_ADMIN_EMAILS: 'x@example.com' }), /subset/);
+  assert.deepEqual(loadConfig({ AETHER_DEPLOYMENT: 'hosted' }).allowedEmails, []);
+});
+
 test('port zero and an explicit empty value are handled', () => {
   assert.equal(loadConfig({ AETHER_DEPLOYMENT: 'hosted', PORT: '0' }).port, 0);
   assert.equal(loadConfig({ AETHER_DEPLOYMENT: 'hosted' }).port, 3000);

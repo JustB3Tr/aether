@@ -45,6 +45,14 @@ export function loadConfig(env = process.env) {
     throw new Error('Access mode requires AETHER_ACCESS_TEAM_DOMAIN and AETHER_APP_ACCESS_AUDIENCE');
   }
   const adminEmail = String(env.AETHER_ADMIN_EMAIL || '').trim().toLowerCase();
+  const parseEmails = value => [...new Set(String(value || '').split(',').map(item => item.trim().toLowerCase()).filter(Boolean))];
+  const allowedEmails = parseEmails(env.AETHER_ALLOWED_EMAILS);
+  const adminEmails = parseEmails(env.AETHER_ADMIN_EMAILS);
+  for (const email of adminEmails) {
+    if (allowedEmails.length && !allowedEmails.includes(email)) {
+      throw new Error('AETHER_ADMIN_EMAILS must be a subset of AETHER_ALLOWED_EMAILS');
+    }
+  }
   return {
     production,
     deployment,
@@ -59,6 +67,8 @@ export function loadConfig(env = process.env) {
     proxyAccessAudience: env.AETHER_PROXY_ACCESS_AUDIENCE || '',
     trustedProxyIPs: String(env.AETHER_TRUSTED_PROXY_IPS || '').split(',').map(v => v.trim()).filter(Boolean),
     adminEmail,
+    allowedEmails,
+    adminEmails,
     googleClientId: env.AETHER_GOOGLE_CLIENT_ID || '',
     googleClientSecret: env.AETHER_GOOGLE_CLIENT_SECRET || '',
     smtpUrl: env.AETHER_SMTP_URL || '',

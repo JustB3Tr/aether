@@ -150,6 +150,35 @@ test('admin bootstrap happens once and is not repeated after demotion', async t 
   assert.equal((await call('/api/admin/overview')).status, 403);
 });
 
+test('invite-only allowlist restricts entry and derives admin roles', async t => {
+  const app = await bootAether({
+    AETHER_DEPLOYMENT: 'hosted',
+    AETHER_ALLOWED_EMAILS: 'allowed@example.test, owner@example.test',
+    AETHER_ADMIN_EMAILS: 'owner@example.test',
+  });
+  t.after(() => app.close());
+  const allowed = client(app.base);
+  const owner = client(app.base);
+  const blocked = client(app.base);
+
+  assert.equal((await allowed('/api/auth/register', { method: 'POST', body: { email: 'allowed@example.test', password: PASSWORD } })).status, 201);
+  const ownerRegistration = await owner('/api/auth/register', { method: 'POST', body: { email: 'owner@example.test', password: PASSWORD } });
+  assert.equal(ownerRegistration.status, 201);
+  assert.ok(ownerRegistration.json.account.roles.includes('admin'), 'configured admin email gets admin');
+  assert.equal((await owner('/api/admin/overview')).status, 200);
+
+  assert.equal((await blocked('/api/auth/register', { method: 'POST', body: { email: 'stranger@example.test', password: PASSWORD } })).status, 403);
+
+  // An existing account whose email is not on the list cannot sign in.
+  await app.aether.accounts.createAccount({ email: 'legacy@example.test', password: PASSWORD });
+  assert.equal((await blocked('/api/auth/login', { method: 'POST', body: { email: 'legacy@example.test', password: PASSWORD } })).status, 401);
+
+  const allowedLogin = await allowed('/api/auth/login', { method: 'POST', body: { email: 'allowed@example.test', password: PASSWORD } });
+  assert.equal(allowedLogin.status, 200);
+  assert.ok(!allowedLogin.json.account.roles.includes('admin'), 'non-listed admin email stays a plain user');
+  assert.equal((await allowed('/api/admin/overview')).status, 403);
+});
+
 test('local HTTP: proxy stack is mounted and requires an account', async t => {
   const app = await bootAether({ AETHER_DEPLOYMENT: 'local' });
   t.after(() => app.close());

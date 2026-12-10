@@ -129,6 +129,9 @@ export function createAuth({ config, accounts, profiles, audit, analytics, flags
     return { ...accounts.publicAccount(account), csrf: null };
   }
 
+  // Invite-only gate. With no configured list, any email is allowed (development default).
+  const emailAllowed = email => !config.allowedEmails.length || config.allowedEmails.includes(normalizeEmail(email));
+
   async function maybeBootstrapAdmin(account) {
     if (!config.adminEmail || account.email !== config.adminEmail || account.roles.includes('admin')) return account;
     // Bootstrap happens once per installation. A later demotion is not undone by a login,
@@ -144,8 +147,21 @@ export function createAuth({ config, accounts, profiles, audit, analytics, flags
     return updated;
   }
 
+  // When AETHER_ADMIN_EMAILS is configured it is the source of truth for roles:
+  // listed accounts are administrators, every other allowed account is a plain user.
+  async function applyConfiguredRoles(account) {
+    if (!config.adminEmails.length) return maybeBootstrapAdmin(account);
+    const shouldBeAdmin = config.adminEmails.includes(account.email);
+    const isAdmin = account.roles.includes('admin');
+    if (shouldBeAdmin === isAdmin) return account;
+    const roles = shouldBeAdmin ? [...new Set([...account.roles, 'admin'])] : account.roles.filter(role => role !== 'admin');
+    const updated = await accounts.updateRoles(account.id, roles.length ? roles : ['user']);
+    audit({ action: 'admin.roles_synced', actor: 'system', target: account.id, detail: { roles: updated.roles } });
+    return updated;
+  }
+
   async function loginAccount(req, res, account, { rotate = null } = {}) {
-    account = await maybeBootstrapAdmin(account);
+    account = await applyConfiguredRoles(account);
     const previous = rotate || req.sessionToken;
     const { token, csrf } = previous
       ? accounts.rotateSession(previous, account, { userAgent: req.headers['user-agent'] || '' })
@@ -220,6 +236,7 @@ export function createAuth({ config, accounts, profiles, audit, analytics, flags
       if (!limits.register.take(clientIP(req))) throw apiError(429, 'Too many account attempts. Try again later');
       const email = normalizeEmail(req.body?.email);
       if (!validEmail(email)) throw apiError(400, 'Enter a valid email address');
+      if (!emailAllowed(email)) throw apiError(403, 'This Aether instance is invite-only');
       validatePassword(req.body?.password);
       if (req.body?.password !== req.body?.confirm && req.body?.confirm !== undefined) throw apiError(400, 'Passwords do not match');
       const account = await accounts.createAccount({ email, password: req.body.password });
@@ -246,7 +263,7 @@ export function createAuth({ config, accounts, profiles, audit, analytics, flags
       const email = normalizeEmail(req.body?.email);
       if (!limits.login.take(clientIP(req)) || !limits.login.take(`email:${email}`)) throw apiError(429, 'Too many sign-in attempts. Try again shortly');
       const account = await accounts.verifyCredentials(email, req.body?.password);
-      if (!account) { audit({ action: 'auth.login_failed', actor: null, target: null }); throw apiError(401, 'Email or password is incorrect'); }
+      if (!account || !emailAllowed(account.email)) { audit({ action: 'auth.login_failed', actor: null, target: null }); throw apiError(401, 'Email or password is incorrect'); }
       req.authMethod = 'password';
       const result = await loginAccount(req, res, account);
       res.json(result);
@@ -299,7 +316,7 @@ export function createAuth({ config, accounts, profiles, audit, analytics, flags
       requireFreshRequest(req);
       if (!limits.recovery.take(clientIP(req))) throw apiError(429, 'Too many recovery attempts. Try again later');
       const account = await accounts.consumeRecoveryCode(req.body?.email, req.body?.code);
-      if (!account) throw apiError(401, 'Email or recovery code is incorrect');
+      if (!account || !emailAllowed(account.email)) throw apiError(401, 'Email or recovery code is incorrect');
       validatePassword(req.body?.newPassword);
       await accounts.setPassword(account.id, req.body.newPassword);
       const fresh = await accounts.loadAccount(account.id);
@@ -405,7 +422,7 @@ export function createAuth({ config, accounts, profiles, audit, analytics, flags
       const pending = takeChallenge(req.body?.challengeId, 'login');
       const credentialId = req.body?.response?.id;
       const found = await accounts.findPasskey(credentialId);
-      if (!found) throw apiError(401, 'Passkey is not recognized');
+      if (!found || !emailAllowed(found.account.email)) throw apiError(401, 'Passkey is not recognized');
       if (pending.accountId && pending.accountId !== found.account.id) throw apiError(401, 'Passkey is not recognized');
       const verification = await verifyAuthenticationResponse({
         response: req.body.response,
@@ -475,6 +492,7 @@ export function createAuth({ config, accounts, profiles, audit, analytics, flags
       if (payload.nonce !== pending.nonce) return fail('Google sign-in could not be verified');
       const email = normalizeEmail(payload.email);
       if (!payload.email_verified || !validEmail(email)) return fail('Google did not provide a verified email');
+      if (!emailAllowed(email)) return fail('This Aether instance is invite-only');
       if (pending.linkAccountId) {
         const target = await accounts.loadAccount(pending.linkAccountId);
         if (!target) return fail('Account no longer exists');
@@ -491,7 +509,7 @@ export function createAuth({ config, accounts, profiles, audit, analytics, flags
         await profiles.ensureProfile(account);
         analytics.signup();
       }
-      await maybeBootstrapAdmin(account);
+      await applyConfiguredRoles(account);
       const { token } = accounts.createSession(account, { userAgent: req.headers['user-agent'] || '' });
       res.cookie(isSecure(req) ? SECURE_SESSION_COOKIE : SESSION_COOKIE, token, {
         httpOnly: true, sameSite: 'lax', secure: isSecure(req), path: '/', maxAge: config.sessionDays * 24 * 60 * 60 * 1000,
