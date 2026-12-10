@@ -1978,5 +1978,75 @@
     "evidence_path": ".aether-6.0/shots/game-war-brokers.png",
     "failure_reason": "",
     "disposition": "observed-input-change"
+  },
+  "lurkers-io|direct-embed|Desktop|local": {
+    "date": "2026-12-10",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-lurkers-io.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "kart-bros|direct-embed|Desktop|local": {
+    "date": "2026-12-10",
+    "load_outcome": "canvas-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-kart-bros.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "soccer-bros|direct-embed|Desktop|local": {
+    "date": "2026-12-10",
+    "load_outcome": "canvas-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-soccer-bros.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "baseball-bros|direct-embed|Desktop|local": {
+    "date": "2026-12-10",
+    "load_outcome": "no-document",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-baseball-bros.png",
+    "failure_reason": "No game frame appeared",
+    "disposition": "unverified"
+  },
+  "basket-bros|direct-embed|Desktop|local": {
+    "date": "2026-12-10",
+    "load_outcome": "no-document",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-basket-bros.png",
+    "failure_reason": "No game frame appeared",
+    "disposition": "unverified"
+  },
+  "hockey-bros|direct-embed|Desktop|local": {
+    "date": "2026-12-10",
+    "load_outcome": "canvas-rendered",
+    "time_to_playable_s": 2.4,
+    "input_verified": "yes",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-hockey-bros.png",
+    "failure_reason": "",
+    "disposition": "observed-input-change"
+  },
+  "wrestle-bros|direct-embed|Desktop|local": {
+    "date": "2026-12-10",
+    "load_outcome": "canvas-rendered",
+    "time_to_playable_s": 3.3,
+    "input_verified": "yes",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-wrestle-bros.png",
+    "failure_reason": "",
+    "disposition": "observed-input-change"
   }
 }
