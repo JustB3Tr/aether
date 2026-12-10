@@ -3,8 +3,8 @@
 A monochrome browser arcade: a curated library of games from the open web, one quiet player,
 and an account that keeps your favorites, recents, settings and supported saves together.
 
-Aether 6.0 is a local release candidate. It is not deployed, and it is not claimed to be
-production-ready. See [the release packet](docs/aether-6.0/RELEASE-CANDIDATE.md).
+Aether 6.0 is live at <https://aether.thetrademaster.trade>. The repository is the source of
+that deployment; see [the release packet](docs/aether-6.0/RELEASE-CANDIDATE.md).
 
 ## What changed in 6.0
 
@@ -19,8 +19,10 @@ production-ready. See [the release packet](docs/aether-6.0/RELEASE-CANDIDATE.md)
   cartoon), category filters, recent sounds, a voice cap and Stop All - all local WAV files -
   plus a licensed 4,924-clip meme pack kept as private server-side media and served only to
   signed-in users through `/api/sounds`.
-- The local browser proxy is local-only. The hosted build mounts no proxy, Wisp, Bare or
-  Rammerhead endpoint and offers a direct-link launcher instead.
+- The Aether Browser is account-gated on every deployment. Any http(s) address, every remote
+  title and the game library open through the proxy; viewer and engine assets return 401 without
+  a session. The admin `browser` flag disables it, and a slim image built without proxy packages
+  falls back to direct links. Aether never runs an anonymous open proxy.
 - Aether Originals, Focus, the tools shelf and the 5.x shell are archived under `archive/5.x/`
   (preserved in version control, excluded from the 6.0 release). See
   [migration and restoration](docs/aether-6.0/MIGRATION.md).
@@ -43,14 +45,19 @@ npm start
 
 Open http://127.0.0.1:15000/ and create an account with the administrator email. Local
 development defaults to `AETHER_DEPLOYMENT=local`, which includes the full browser proxy.
-Set `AETHER_DEPLOYMENT=hosted` to exercise the public artifact. No API keys are required.
+Set `AETHER_DEPLOYMENT=hosted` to exercise the public artifact, where the proxy is mounted behind
+the same account gate. No API keys are required.
 
 ## Deployment modes
 
 | Mode | Browser | Use |
 | --- | --- | --- |
-| `local` (default in development) | Full local proxy browser | Your own machine |
-| `hosted` (default in production) | Direct-link launcher only | Public instance |
+| `local` (default in development) | Authenticated proxy browser | Your own machine |
+| `hosted` (default in production) | Authenticated proxy browser on the app origin | Public instance |
+
+Both modes ship the proxy when its optional packages are installed (`AETHER_INCLUDE_PROXY=1`,
+the default in the Dockerfile). A slim image built with `AETHER_INCLUDE_PROXY=0` boots without
+the proxy and offers the direct-link library only.
 
 Production requires `AETHER_APP_ORIGIN`. See [deployment readiness](docs/aether-6.0/DEPLOYMENT.md)
 for the zero-cost Oracle plan, TLS, persistence, backup and rollback runbooks, and

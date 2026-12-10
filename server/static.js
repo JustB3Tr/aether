@@ -8,7 +8,7 @@ const gzipAsync = promisify(gzip);
 const brotliAsync = promisify(brotliCompress);
 
 // Compresses local text assets in memory. Proxy response streams bypass this.
-export function staticFiles(root, { version, immutable = true }) {
+export function staticFiles(root) {
   const absoluteRoot = resolve(root);
   const cache = new Map();
   const pending = new Map();
@@ -30,7 +30,10 @@ export function staticFiles(root, { version, immutable = true }) {
     const path = req.path.toLowerCase();
     const worker = /(?:^|\/)(?:sw|.*[-.]sw|.*\.worker)\.js$/.test(path);
     if (extname(filename).toLowerCase() === '.html' || worker) return 'no-cache';
-    if (req.query.v === version) return immutable ? 'public, max-age=31536000, immutable' : 'public, max-age=3600';
+    // The ?v= value is the release version, which does not change between patch
+    // deploys. Revalidate instead of caching immutably so a deploy cannot leave a
+    // client on stale application code.
+    if (req.query.v !== undefined) return 'no-cache';
     return 'public, max-age=3600, stale-while-revalidate=86400';
   }
 

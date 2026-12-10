@@ -12,6 +12,10 @@ test('hosted HTTP: auth gate, CSRF, admin authorization and fail-closed routes',
   assert.equal((await call('/health')).status, 200);
   assert.equal((await call('/api/profile')).status, 401);
   assert.equal((await call('/api/admin/overview')).status, 401);
+  // The browser is mounted on hosted deployments but never answers anonymously.
+  for (const path of ['/proxy-viewer', '/aether-proxy-config.js', '/uv/sw.js', '/bare/', '/wisp/', '/rammerhead.js', '/scramjet-sw.js']) {
+    assert.equal((await call(path)).status, 401, `${path} must require a session`);
+  }
 
   const registered = await call('/api/auth/register', { method: 'POST', body: { email: 'admin@example.test', password: PASSWORD } });
   assert.equal(registered.status, 201);
@@ -29,10 +33,16 @@ test('hosted HTTP: auth gate, CSRF, admin authorization and fail-closed routes',
   assert.equal(synced.status, 200);
   assert.equal(synced.json.saves.__meta__settings.theme, 'oled');
 
-  // Hosted artifact exposes no proxy, bypass, or archived route.
-  for (const path of ['/proxy-viewer', '/aether-proxy-config.js', '/uv/sw.js', '/bare/', '/wisp/', '/rammerhead.js', '/scramjet-sw.js', '/arcade/index.html', '/tools/index.html']) {
-    const response = await call(path);
-    assert.equal(response.status, 404, `${path} must fail closed`);
+  // Signed in, the viewer and engine assets are served from the same origin.
+  for (const path of ['/proxy-viewer', '/aether-proxy-config.js', '/uv/sw.js', '/rammerhead.js']) {
+    assert.equal((await call(path)).status, 200, `${path} must serve the signed-in browser`);
+  }
+  const configScript = await call('/aether-config.js');
+  assert.equal(configScript.status, 200);
+  assert.match(configScript.text, /"proxyEnabled":true/);
+  // Archived Originals stay closed on every deployment.
+  for (const path of ['/arcade/index.html', '/tools/index.html']) {
+    assert.equal((await call(path)).status, 404, `${path} must stay archived`);
   }
   // Hash routing needs the shell only at the root; unknown paths stay 404.
   assert.equal((await call('/')).status, 200);
@@ -49,7 +59,10 @@ test('hosted HTTP: auth gate, CSRF, admin authorization and fail-closed routes',
   const games = await call('/api/games');
   assert.equal(games.status, 200);
   assert.ok(Array.isArray(games.json.games));
-  assert.ok(games.json.games.every(item => item.availability !== 'proxy' && item.availability !== 'archived'));
+  assert.ok(games.json.games.every(item => item.availability !== 'archived'), 'originals remain archived on hosted');
+  const proxied = games.json.games.filter(item => item.availability === 'proxy');
+  assert.ok(proxied.length > 0 && proxied.every(item => item.canProxy), 'hosted titles play in the Aether Browser');
+  assert.ok(games.json.games.every(item => item.availability !== 'link-only' && item.availability !== 'direct-embed-unverified'), 'the installed proxy covers every remote title');
 
   const loggedOut = await call('/api/auth/logout', { method: 'POST', headers: { 'x-aether-csrf': csrf } });
   assert.equal(loggedOut.status, 200);

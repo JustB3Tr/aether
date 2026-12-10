@@ -4,16 +4,23 @@ import { loadConfig, VERSION } from './server/config.js';
 import { createAether } from './server/app.js';
 
 export async function startAether({ config = loadConfig(), port } = {}) {
-  // The proxy module (and its optional proxy packages) is only imported in a local
-  // deployment. A hosted artifact can be installed with --omit=optional.
-  const createProxy = config.hosted ? undefined : (await import('./server/proxy.js')).createProxy;
+  // The proxy packages are optional so a slim image can omit them. When present,
+  // the browser is mounted for local and hosted deployments alike; every viewer,
+  // engine and upgrade request still requires an account session.
+  let createProxy;
+  try {
+    ({ createProxy } = await import('./server/proxy.js'));
+  } catch (error) {
+    console.warn(`Browser proxy unavailable: ${error.message}`);
+  }
   const aether = await createAether(config, { createProxy });
   const server = createServer((req, res) => {
     void (async () => {
       const pathname = (() => { try { return new URL(req.url, 'http://localhost').pathname; } catch { return '/'; } })();
       const proxy = aether.proxy;
       const proxyRequest = proxy && (proxy.owns(pathname) || proxy.bareShouldRoute(req) || proxy.rammerheadShouldRoute(req));
-      // The local browser is an account feature even though it never leaves the machine.
+      // The local browser is an account feature and is gated the same way on a
+      // hosted deployment.
       if (proxyRequest) {
         const cookies = aether.auth.parseCookies(req.headers.cookie);
         const token = cookies[aether.auth.sessionCookieName(req)];
@@ -66,7 +73,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const config = loadConfig();
   const started = await startAether({ config });
   console.log(`Aether v${VERSION} (${config.deployment}) on :${config.port}`);
-  if (started.aether.proxy) console.log('Browser proxy stack: local only');
+  if (started.aether.proxy) console.log('Browser proxy stack: authenticated');
   console.log(`Users dir: ${config.usersDir}`);
   const shutdown = async signal => {
     console.log(`\n${signal}: shutting down`);

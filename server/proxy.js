@@ -24,7 +24,8 @@ const ROOT = join(__dirname, '..');
 const require = createRequire(import.meta.url);
 const packageDir = name => dirname(require.resolve(name));
 
-// Local-only proxy stack. Hosted deployments never import or mount this module's routes.
+// Authenticated browser proxy. Every viewer, engine and upgrade request is gated
+// by an account session; the admin browser flag can disable it at any time.
 
 export function createProxy({ config, accounts, flags, security, version }) {
   const { clientIP, trustedPeer, requestOrigin } = security;

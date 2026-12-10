@@ -27,8 +27,6 @@ export async function createAether(config, { createProxy } = {}) {
   await accounts.initialize();
   const profiles = createProfileService({ usersDir: config.usersDir });
   await profiles.initialize();
-  const catalog = createCatalog({ gamesData, usersDir: config.usersDir, deployment: config.deployment });
-  await catalog.initialize();
   const analytics = createAnalytics({ usersDir: config.usersDir });
   await analytics.initialize();
   const reports = createReportService({ usersDir: config.usersDir });
@@ -54,6 +52,20 @@ export async function createAether(config, { createProxy } = {}) {
       ['localhost', '127.0.0.1', '[::1]'].includes(String(req.headers.host || '').split(':')[0].replace(/^\[|\]$/g, '').toLowerCase());
   };
 
+  // The browser proxy is available whenever its packages are installed. It never
+  // answers anonymously: proxy.js validates a session for every viewer, engine and
+  // upgrade request, and the admin "browser" flag can disable it entirely.
+  let proxy = null;
+  if (createProxy) {
+    proxy = createProxy({ config, accounts, flags, version: VERSION, security: { clientIP, trustedPeer, requestOrigin } });
+  }
+
+  const catalog = createCatalog({
+    gamesData, usersDir: config.usersDir, deployment: config.deployment,
+    proxyAvailable: Boolean(proxy),
+  });
+  await catalog.initialize();
+
   const auth = createAuth({ config, accounts, profiles, audit: audit.record, analytics, flags, clientIP, requestOrigin });
   const admin = createAdminService({
     config, accounts, profiles, catalog, reports, analytics, audit, flags,
@@ -71,11 +83,6 @@ export async function createAether(config, { createProxy } = {}) {
   const apiLimits = new TokenBuckets({ capacity: 300, perSecond: 20 });
   const writeLimits = new TokenBuckets({ capacity: 60, perSecond: 2 });
   const reportLimits = new TokenBuckets({ capacity: 6, perSecond: 6 / 3600 });
-
-  let proxy = null;
-  if (createProxy && !config.hosted) {
-    proxy = createProxy({ config, accounts, flags, version: VERSION, security: { clientIP, trustedPeer, requestOrigin } });
-  }
 
   app.use((req, res, next) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
@@ -97,18 +104,21 @@ export async function createAether(config, { createProxy } = {}) {
     next();
   });
 
-  // Origin enforcement. In hosted mode only the application origin is valid.
+  // Origin enforcement. A local deployment may give the proxy its own origin; a
+  // hosted deployment serves the app and the proxy from the same origin.
   app.use((req, res, next) => {
     if (localHealthRequest(req)) return next();
     let origin;
     try { origin = requestOrigin(req).origin; } catch { return res.status(400).send('Invalid request host'); }
-    if (config.appOrigin && origin !== config.appOrigin && !proxy) return res.status(421).send('Unknown Aether origin');
-    if (proxy && config.proxyOrigin) {
-      const pathname = req.path;
-      const isProxy = proxy.owns(pathname) || proxy.bareShouldRoute(req) || proxy.rammerheadShouldRoute(req);
-      if (isProxy && origin !== config.proxyOrigin) return res.status(421).send('Unknown Aether proxy origin');
-      if (!isProxy && origin !== config.appOrigin) return res.status(421).send('Unknown Aether origin');
+    if (!proxy) {
+      if (config.appOrigin && origin !== config.appOrigin) return res.status(421).send('Unknown Aether origin');
+      return next();
     }
+    const pathname = req.path;
+    const proxyRequest = proxy.owns(pathname) || proxy.bareShouldRoute(req) || proxy.rammerheadShouldRoute(req);
+    const proxyOrigin = config.proxyOrigin || config.appOrigin;
+    if (proxyRequest && proxyOrigin && origin !== proxyOrigin) return res.status(421).send('Unknown Aether proxy origin');
+    if (!proxyRequest && config.appOrigin && origin !== config.appOrigin) return res.status(421).send('Unknown Aether origin');
     next();
   });
 
@@ -300,35 +310,26 @@ export async function createAether(config, { createProxy } = {}) {
   if (proxy) app.use(proxy.app);
 
   app.use((req, res, next) => {
-    // Hosted artifacts must not serve proxy engine or viewer assets that still exist
-    // in the repository for local deployment.
-    if (config.hosted && /^\/(?:uv|bare|baremux|epoxy|epoxy-v3|scramjet|controller|utils|libcurl|service|service-sj|wisp)(?:\/|$)/.test(req.path)) {
+    // A build without the proxy packages must not serve the viewer or engine files
+    // that still exist in the repository for local deployment.
+    if (proxy) return next();
+    if (/^\/(?:uv|bare|baremux|epoxy|epoxy-v3|scramjet|controller|utils|libcurl|service|service-sj|wisp)(?:\/|$)/.test(req.path) ||
+        ['/proxy-viewer', '/proxy-viewer.html', '/proxy-viewer.js', '/proxy-viewer.css', '/aether-proxy-config.js', '/rammerhead.js', '/scramjet-sw.js'].includes(req.path)) {
       return res.status(404).type('text').send('Not found');
     }
     next();
   });
 
-  app.use(staticFiles(join(ROOT, 'public'), { version: VERSION }));
+  app.use(staticFiles(join(ROOT, 'public')));
 
   app.use('/api', (_req, res) => res.status(404).json({ error: 'Unknown API route' }));
-
-  // Paths that belong to archived features or the local-only proxy must fail closed on
-  // the hosted artifact instead of being answered by the single-page fallback.
-  const failClosed = pathname => {
-    if (/^\/(?:arcade|tools)(?:\/|$)/.test(pathname)) return true;
-    if (/^\/(?:proxy-viewer|aether-proxy-config\.js)(?:\/|$)/.test(pathname)) return true;
-    if (!config.hosted) return false;
-    return /^\/(?:uv|bare|baremux|epoxy|epoxy-v3|scramjet|controller|utils|libcurl|service|service-sj|wisp)(?:\/|$)/.test(pathname) ||
-      ['/rammerhead.js', '/scramjet-sw.js', '/newsession', '/editsession', '/sessionexists', '/deletesession', '/needpassword', '/syncLocalStorage', '/mainport'].includes(pathname) ||
-      /^\/[a-f0-9]{32}(?:\/|$)/i.test(pathname);
-  };
 
   // The client uses hash routing, so only the root document needs the shell.
   // Returning index.html for arbitrary paths made scanners see 200 responses
   // for probes like /server or /about and generated needless traffic.
   const shellPaths = new Set(['/', '/index.html']);
   app.use((req, res, next) => {
-    if (req.method !== 'GET' || !req.accepts('html') || !shellPaths.has(req.path) || failClosed(req.path)) return next();
+    if (req.method !== 'GET' || !req.accepts('html') || !shellPaths.has(req.path)) return next();
     res.sendFile(join(ROOT, 'public', 'index.html'));
   });
 

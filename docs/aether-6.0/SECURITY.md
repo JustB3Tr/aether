@@ -10,7 +10,7 @@ engineering review with tests, not an external penetration test.
 | Account credentials, sessions, passkeys | `userdata/accounts`, `userdata/system/sessions.json` | Only the auth API touches them; cookies are HttpOnly |
 | Profile saves | `userdata/<uuid>.json` | Every route checks the session account owns the profile |
 | Admin controls | `/api/admin/*`, `#admin` | Role checked server-side on every request; UI hiding is not the control |
-| Local browser proxy | `server/proxy.js`, only in local deployment | Account session required; destination guard; never mounted hosted |
+| Authenticated browser proxy | `server/proxy.js`, mounted wherever its optional packages are installed | Account session required on every viewer, engine and upgrade path; destination guard; admin `browser` flag; never anonymous |
 | Third-party game content | iframes from remote origins | Sandboxed, isolated origin, no Aether cookies expected (credentialless where supported) |
 
 ## 2. Threat model and controls
@@ -26,12 +26,12 @@ engineering review with tests, not an external penetration test.
 | XSS in the shell | No `innerHTML` with untrusted values without `esc()`; CSP `script-src 'self'`, `object-src 'none'`, `base-uri 'none'`, no inline scripts | `server/app.js`, `public/app.js` |
 | Malicious game embed | iframe `sandbox` without top-navigation or same-origin escape to Aether, `credentialless` for direct embeds, `postMessage` accepted only from the exact viewer window/origin/launch id | `public/app.js` message handler |
 | SSRF via artwork | Only catalog URLs accepted; DNS resolved once and pinned; only public unicast addresses; bounded size, redirects and timeout; MIME/signature check | `server/artwork.js` |
-| Proxy abuse | Destination guard blocks private/loopback/external-proxy chaining; port 80/443 only; per-IP request, connection and byte budgets; account session required; hosted build has no proxy | `server/proxy.js`, `security/public-guard.js`, `test/http.test.mjs` |
+| Proxy abuse | Destination guard blocks private/loopback/external-proxy chaining; port 80/443 only; per-IP request, connection and byte budgets; account session required on viewer, engine and WebSocket paths; admin `browser` flag; a slim image omits the proxy entirely | `server/proxy.js`, `security/public-guard.js`, `test/http.test.mjs` |
 | Open redirect | OAuth callback is fixed; no user-supplied redirect target | `server/auth.js` |
 | Passkey phishing | Exact `expectedOrigin` and RP ID from the configured origin; user verification required; counter checked | `server/auth.js` |
 | OAuth forgery | PKCE S256, state, nonce, ID token signature via Google JWKS, issuer and audience checks | `server/auth.js` |
 | DoS | Body limit 9 MiB, per-IP token buckets on API/auth/report/proxy paths, bounded queues and caches, timeouts | `server/*.js` |
-| Supply chain | Exact dependency versions, lockfile, no secrets in the bundle; optional proxy deps omitted from hosted installs | `package.json`, `package-lock.json` |
+| Supply chain | Exact dependency versions, lockfile, no secrets in the bundle; proxy packages are optional and omitted from slim installs | `package.json`, `package-lock.json` |
 
 ## 3. Findings
 
@@ -40,23 +40,23 @@ Severity reflects exploitability in the 6.0 configuration.
 | # | Severity | Finding | Status |
 | --- | --- | --- | --- |
 | S1 | High (5.5.2) | No account authentication; profile UUID was a bearer capability | **Fixed** in 6.0 (accounts + server-side authorization) |
-| S2 | High (local only) | Dependency advisories in the local proxy chain (`ws` pong DoS, `ip` SSRF classification, Hammerhead/RH chain) | **Accepted by the owner (2026-12-10)** - local-only build, account-gated, bounded buffers/rates; the hosted artifact omits the proxy entirely and audits clean |
-| S3 | High | `body-parser`/`qs` DoS advisories (Express 4) | **Resolved for the hosted artifact** - the lockfile now resolves body-parser 1.20.9 and qs 6.16.2; `npm audit --omit=optional` reports **0 vulnerabilities**. The full local tree still reports proxy-chain advisories (S2). |
+| S2 | High | Dependency advisories in the proxy chain (`ws` pong DoS, `ip` SSRF classification, Hammerhead/RH chain) | **Accepted by the owner (2026-12-10)** - the browser is account-gated, destination-guarded and rate-limited on every deployment. A public instance should keep registrations invite-only; the admin `browser` flag is the kill switch. A slim image built with `AETHER_INCLUDE_PROXY=0` omits the proxy and its audit is clean. |
+| S3 | High | `body-parser`/`qs` DoS advisories (Express 4) | **Resolved** - the lockfile now resolves body-parser 1.20.9 and qs 6.16.2; `npm audit --omit=optional` reports **0 vulnerabilities**. A full image with the proxy still carries the proxy-chain advisories in S2. |
 | S5 | Moderate | Email verification needs SMTP; without it accounts are not email-verified | **Open / documented** - recovery codes provide safe password recovery. A hosted launch that requires verified email must configure SMTP (OCI Email Delivery has a free monthly allowance). |
 | S6 | Moderate | Third-party game embeds are unverified; a site can refuse framing or behave maliciously | **Open / by design** - sandbox, credentialless frames, external fallback, no Aether saves exposed to them. Not claimed playable until tested. |
-| S7 | Moderate (local only) | The local proxy shares the app origin (the 6.0 client does not wire a second proxy origin). Proxied content is same-origin with the API: it cannot read the HttpOnly session cookie, but it can read same-origin GET responses and the CSRF value returned by `/api/auth/status`. | **Open / accepted for local mode** - the browser is an owner-only local feature behind the account gate; use it only for destinations you trust. Hosted mode has no proxy. A fully isolated proxy origin remains future work. |
+| S7 | Moderate | The proxy shares the app origin: proxied content can read same-origin GET responses and the CSRF value returned by `/api/auth/status`. It cannot read the HttpOnly session cookie, and mutations still require the CSRF header plus Origin/Sec-Fetch-Site checks. | **Open / accepted for the hosted browser** - the owner asked for proxying on the live instance. Keep registrations restricted and use the `browser` flag to disable it. A separate proxy origin remains the durable fix. |
 | S8 | Low | In-memory rate limits and sessions reset on restart | **Accepted** - single-instance design; sessions are persisted, rate buckets are not. |
 | S9 | Low | Legacy local artwork had unrecorded provenance | **Mitigated** - legacy logos are not served in 6.0; monogram covers are generated instead, files preserved in the archive. |
-| S10 | Low (local only) | Proxy WebSocket upgrades checked only the account session, not the admin browser flag or request origin | **Fixed** - `security/upgrade-guard.js` now requires a session, an enabled browser flag and the exact expected origin before Wisp/Bare/Rammerhead upgrades; unit tests added |
+| S10 | Low | Proxy WebSocket upgrades checked only the account session, not the admin browser flag or request origin | **Fixed** - `security/upgrade-guard.js` now requires a session, an enabled browser flag and the exact expected origin before Wisp/Bare/Rammerhead upgrades; unit tests added |
 
 ## 4. Verification performed
 
 - `npm audit --omit=dev`: 11 advisories (5 high, 6 moderate, 0 critical), mostly proxy chain.
 - Hosted install (`--omit=optional`): 2 advisories (body-parser high, qs moderate).
 - Automated tests cover auth, CSRF, admin authorization, cross-account isolation, hosted
-  fail-closed routes, config validation, proxy-header trust, proxy upgrade authorization and
-  backup checksum/tamper refusal.
-- Browser check: hosted shell has no console errors; local proxy loaded example.com through
+  proxy gating (401 anonymous, 200 signed in), config validation, proxy-header trust, proxy
+  upgrade authorization and backup checksum/tamper refusal.
+- Browser check: the hosted shell has no console errors; the proxy loaded example.com through
   Ultraviolet, Scramjet and Rammerhead.
 
 ## 5. Independent review round (2026-12-09)
@@ -86,7 +86,7 @@ A separate reviewer subagent audited the 6.0 diff read-only. Its findings and di
 
 ## 6. Launch blockers
 
-1. ~~Address S2/S3 or formally accept them~~ - S2 accepted by the owner on 2026-12-10; the hosted dependency audit is clean (S3 resolved for the hosted artifact).
+1. ~~Address S2/S3 or formally accept them~~ - S2 accepted by the owner on 2026-12-10 for the authenticated browser; S3 resolved. Keep registrations restricted while the browser is enabled.
 2. Configure SMTP if verified email is required (S5) - the owner may skip it; recovery codes cover resets.
-3. Validate on native ARM64 hardware (emulated arm64 build/start passed).
-4. A real independent review must confirm this table before launch.
+3. Validate on native ARM64 hardware if the Oracle A1 path is retried (emulated arm64 build/start passed).
+4. A real independent review must confirm this table before broad promotion.

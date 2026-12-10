@@ -130,14 +130,37 @@ SPA shell with HTTP 200. The client uses hash routing, so only `/` and `/index.h
 shell. Every other unknown path now reaches the 404 handler. This reduces misleading 200
 responses and wasted bandwidth. Regression assertions were added to `test/http.test.mjs`.
 
+### 3.10 The hosted browser became a real, session-gated proxy browser
+
+The live instance reported `proxyEnabled:false`, so the Browser page was a wall of direct links
+and games could not play in-app. The proxy packages were also excluded from the published image.
+That contradicted the product: a browser should open any address inside the app.
+
+- `server.js` imports the proxy in a guarded dynamic import for every deployment; a slim image
+  without the packages still boots and logs why.
+- `server/app.js` mounts the router without the `!config.hosted` guard, enforces the app origin
+  when no separate proxy origin exists, and fails closed on viewer paths only when the proxy is
+  absent. `config.proxyEnabled` now reflects the mount.
+- `server/catalog.js` derives `canProxy` from the installed proxy instead of the deployment name,
+  so all 205 remote titles play in the browser while the 26 Originals stay archived.
+- `Dockerfile` and `publish-image.yml` build with `AETHER_INCLUDE_PROXY=1`.
+- The client Browser view gained back/forward/reload/home, an address bar that accepts a URL or a
+  search, engine selection, persisted history, `Ctrl+L`, `Alt+Arrow` and a start page.
+- Game pages no longer auto-embed a third-party page; they offer Play in the browser, the
+  original source and copy-link.
+- The viewer, engine assets and upgrades still return `401` without a session; tests assert both
+  the anonymous and signed-in states.
+
+Residual risk S7 (same-origin proxied content) is documented in `SECURITY.md`.
+
 ## 4. Verification after this pass
 
 | Check | Result |
 | --- | --- |
 | `npm test` | **60 pass, 0 fail** |
-| Line coverage | **81.35%** (from 74.50%) |
-| Branch coverage | **73.81%** (from 71.76%) |
-| Function coverage | **74.66%** (from 66.94%) |
+| Line coverage | **81.77%** (from 74.50%) |
+| Branch coverage | **73.31%** (from 71.76%) |
+| Function coverage | **75.41%** (from 66.94%) |
 | `npm audit --omit=optional` | 0 vulnerabilities |
 | Reports | 100.00% line |
 | Static delivery | 95.56% line |

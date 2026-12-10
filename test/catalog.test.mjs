@@ -37,16 +37,21 @@ test('catalog quarantines archived, duplicate and invalid entries without deleti
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
-test('hosted mode never reports a proxied availability; local mode does', async () => {
+test('proxy availability follows the installed proxy, not the deployment name', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'aether-catalog-'));
   try {
-    const hosted = createCatalog({ gamesData, usersDir: dir, deployment: 'hosted' });
+    const slim = createCatalog({ gamesData, usersDir: dir, deployment: 'hosted' });
+    await slim.initialize();
+    assert.equal(slim.get('legacy-art').availability, 'link-only');
+    assert.equal(slim.get('legacy-art').canProxy, false);
+    const hosted = createCatalog({ gamesData, usersDir: dir, deployment: 'hosted', proxyAvailable: true });
     await hosted.initialize();
-    assert.equal(hosted.get('legacy-art').availability, 'link-only');
-    assert.equal(hosted.get('legacy-art').canProxy, false);
-    const local = createCatalog({ gamesData, usersDir: dir, deployment: 'local' });
+    assert.equal(hosted.get('legacy-art').availability, 'proxy');
+    assert.equal(hosted.get('legacy-art').canProxy, true);
+    assert.equal(hosted.get('kept-game').availability, 'proxy', 'direct embeds are proxied when the proxy is installed');
+    assert.equal(hosted.get('kept-game').canProxy, true);
+    const local = createCatalog({ gamesData, usersDir: dir, deployment: 'local', proxyAvailable: true });
     await local.initialize();
-    assert.equal(local.get('legacy-art').availability, 'proxy');
     assert.equal(local.get('legacy-art').canProxy, true);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });

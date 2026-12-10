@@ -20,7 +20,7 @@ function isRemote(value) {
 
 // The 6.0 catalog is derived from the preserved 5.x catalog. Nothing is deleted:
 // excluded entries stay in data/games.json and are marked unavailable with a reason.
-export function createCatalog({ gamesData, usersDir, deployment, now = Date.now }) {
+export function createCatalog({ gamesData, usersDir, deployment, proxyAvailable = false, now = Date.now }) {
   const overridesStore = createJsonStore({ root: join(usersDir, 'system') });
   let overrides = { schemaVersion: 1, overrides: {} };
   const seenUrls = new Map();
@@ -71,12 +71,15 @@ export function createCatalog({ gamesData, usersDir, deployment, now = Date.now 
     let availability;
     if (record.quarantine || override.quarantined) availability = 'quarantined';
     else if (record.launch === 'local') availability = 'archived';
-    else if (deployment === 'hosted') availability = record.launch === 'direct' ? 'direct-embed-unverified' : 'link-only';
-    else availability = record.launch === 'direct' ? 'direct-embed-unverified' : 'proxy';
+    // With the proxy installed every remote title opens in the Aether Browser,
+    // including those previously kept as direct embeds.
+    else if (record.launch === 'direct') availability = proxyAvailable ? 'proxy' : 'direct-embed-unverified';
+    else if (proxyAvailable) availability = 'proxy';
+    else availability = 'link-only';
     record.availability = availability;
     record.canEmbed = availability === 'direct-embed-unverified';
-    record.canProxy = deployment === 'local' && (availability === 'proxy' || record.launch === 'proxy' || record.launch === 'rammer');
     record.directLink = isRemote(record.sourceUrl) ? record.sourceUrl : isRemote(record.url) ? record.url : null;
+    record.canProxy = proxyAvailable && availability === 'proxy' && Boolean(record.directLink);
     return record;
   }
 

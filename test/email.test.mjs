@@ -6,7 +6,10 @@ import { bootAether, client, PASSWORD } from './helpers.mjs';
 // Minimal SMTP sink: enough of the protocol for nodemailer's plain SMTP transport.
 function fakeSMTP() {
   const messages = [];
+  const sockets = new Set();
   const server = net.createServer(socket => {
+    sockets.add(socket);
+    socket.on('close', () => sockets.delete(socket));
     socket.write('220 localhost ESMTP\r\n');
     let data = '';
     let inData = false;
@@ -29,7 +32,7 @@ function fakeSMTP() {
     server.listen(0, '127.0.0.1', () => resolve({
       port: server.address().port,
       messages,
-      close: () => new Promise(closed => server.close(closed)),
+      close: () => new Promise(closed => { for (const socket of sockets) socket.destroy(); server.close(closed); }),
     }));
   });
 }

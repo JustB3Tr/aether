@@ -47,7 +47,7 @@ const state = {
   route: { name: 'home', param: null, query: new URLSearchParams() },
   library: { query: '', category: 'all', sort: 'name', favorites: false, kind: 'game', limit: 60 },
   player: { id: null, launchId: null, engine: null, transport: 'libcurl', loading: null },
-  browser: { engine: 'uv', url: '' },
+  browser: { engine: 'uv', input: '', target: '', active: null, stack: [], index: -1 },
   sync: { inFlight: false, timer: null, status: navigator.onLine ? 'idle' : 'offline' },
   online: navigator.onLine,
   clientId: local('aether6_client', null) || (() => { const id = randomId(); store('aether6_client', id); return id; })(),
@@ -322,6 +322,73 @@ function addHistory(url, title) {
   const list = Array.isArray(profileMeta(META.history, [])) ? profileMeta(META.history, []) : [];
   list.unshift({ url: String(url).slice(0, 2000), title: String(title || '').slice(0, 200), at: Date.now() });
   queueChange(META.history, list.slice(0, 200));
+}
+
+function browserTarget(value) {
+  const raw = String(value || '').trim();
+  if (!raw) return null;
+  const hasScheme = /^[a-z][a-z0-9+.-]*:/i.test(raw);
+  if (hasScheme && !/^https?:/i.test(raw)) return null;
+  const looksHost = /^(?:[\w-]+\.)+[a-z]{2,}(?::\d+)?(?:[/?#]|$)/i.test(raw) || /^localhost(?::\d+)?(?:[/?#]|$)/i.test(raw);
+  const candidate = /^https?:\/\//i.test(raw) ? raw : looksHost ? `https://${raw}` : null;
+  try {
+    const url = new URL(candidate || `https://duckduckgo.com/?q=${encodeURIComponent(raw)}`);
+    return ['http:', 'https:'].includes(url.protocol) ? url : null;
+  } catch { return null; }
+}
+
+function hostName(value) {
+  try { return new URL(value).hostname.replace(/^www\./, ''); } catch { return ''; }
+}
+
+function formatBytes(bytes) {
+  const value = Number(bytes) || 0;
+  if (value < 1024) return `${Math.round(value)} B`;
+  if (value < 1024 * 1024) return `${(value / 1024).toFixed(value < 10 * 1024 ? 1 : 0)} KB`;
+  if (value < 1024 * 1024 * 1024) return `${(value / 1024 / 1024).toFixed(value < 10 * 1024 * 1024 ? 1 : 0)} MB`;
+  return `${(value / 1024 / 1024 / 1024).toFixed(1)} GB`;
+}
+
+function proxyViewerHref(target, engine = 'uv', launchId = randomId()) {
+  const viewer = new URL('/proxy-viewer', location.origin);
+  viewer.searchParams.set('engine', engine);
+  viewer.searchParams.set('url', typeof target === 'string' ? target : target.href);
+  viewer.searchParams.set('transport', 'libcurl');
+  viewer.searchParams.set('launchId', launchId);
+  viewer.searchParams.set('motion', reducedMotion() ? 'reduced' : 'system');
+  return viewer.pathname + viewer.search;
+}
+
+function openBrowser(target, { engine = state.browser.engine, push = true } = {}) {
+  const href = target.href;
+  if (push) {
+    // The start page is the first history entry, so Back behaves like a browser
+    // instead of dead-ending on the first destination.
+    if (!state.browser.stack.length) {
+      state.browser.stack = [''];
+      state.browser.index = 0;
+    }
+    state.browser.stack = state.browser.stack.slice(0, state.browser.index + 1);
+    state.browser.stack.push(href);
+    state.browser.index = state.browser.stack.length - 1;
+  }
+  state.browser.engine = engine;
+  state.browser.target = href;
+  state.browser.input = href;
+  state.browser.active = proxyViewerHref(href, engine);
+  addHistory(href, hostName(href));
+  renderCurrent();
+}
+
+function browserStep(delta) {
+  const next = state.browser.index + delta;
+  if (next < 0 || next >= state.browser.stack.length) return;
+  state.browser.index = next;
+  const href = state.browser.stack[next];
+  state.browser.target = href || '';
+  state.browser.input = href || '';
+  state.browser.active = href ? proxyViewerHref(href, state.browser.engine) : null;
+  renderCurrent();
 }
 
 // ---------- Auth ----------
@@ -638,6 +705,11 @@ function availabilityLabel(item) {
   }
 }
 
+function availabilityCounts(counts) {
+  const labels = { proxy: 'playable', quarantined: 'quarantined', 'link-only': 'external', 'direct-embed-unverified': 'direct' };
+  return Object.entries(counts || {}).map(([key, count]) => `${count} ${labels[key] || key}`).join(' · ') || 'Empty';
+}
+
 function gameCard(item, { rail = false } = {}) {
   const art = artworkSrc(item);
   const favorite = state.favorites.has(item.id);
@@ -690,7 +762,7 @@ function homeView() {
   </section>
   <section class="section">
     <div class="browser-shortcut">
-      <div><h2>${config.hosted ? 'Open a source in a new tab' : 'The browser, when you want it'}</h2><p>${config.hosted ? 'Aether links to publisher pages; proxying runs only in the local build.' : 'A local-only browsing space for the open web, kept away from your profile.'}</p></div>
+      <div><h2>The browser, when you want it</h2><p>A separate window to the open web, signed in, proxied and kept away from your profile.</p></div>
       <a class="button ghost" href="#browser">${icon('globe')} Open browser</a>
     </div>
   </section>`;
@@ -707,12 +779,14 @@ function gamesView() {
   const shown = items.slice(0, state.library.limit);
   const cats = categories().slice(0, 14);
   const active = state.library;
+  const playableGames = state.catalog.items.filter(item => item.kind === 'game').length;
+  const playableApps = state.catalog.items.filter(item => item.kind === 'app').length;
   return `<div class="page">
     <header class="page-head">
       <div>
         <p class="eyebrow">Library</p>
         <h1>Games</h1>
-        <p class="page-lede">${state.catalog.summary?.games || 0} games and ${state.catalog.summary?.apps || 0} apps, kept as links to their creators and publishers.</p>
+        <p class="page-lede">${playableGames} games and ${playableApps} apps, playable in the Aether Browser with a link back to each source.</p>
       </div>
       <div class="row">
         <a class="button ghost small" href="#browser">${icon('globe')} Browser</a>
@@ -769,19 +843,13 @@ function playerView(id) {
     </div>
   </header>`;
 
-  let stage = '';
-  if (item.canEmbed) {
-    stage = `<iframe class="player-frame" id="playerFrame" src="${esc(item.url)}" title="${esc(item.name)}" allow="fullscreen; autoplay; gamepad; clipboard-read; clipboard-write" allowfullscreen sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals allow-downloads allow-pointer-lock" credentialless referrerpolicy="strict-origin-when-cross-origin"></iframe>
-      <div class="player-loading" id="playerLoading"><span class="spinner"></span><span>Connecting to ${esc(new URL(item.url).hostname)}</span><a class="text-link" href="${esc(item.directLink || item.url)}" target="_blank" rel="noopener noreferrer" style="margin-left:auto">Open source site</a></div>`;
-  } else if (item.canProxy) {
-    stage = launchPanel(item, { engines: true });
-  } else {
-    stage = launchPanel(item, { engines: false });
-  }
+  // Landing on a game page never embeds or proxies a third-party page on its own;
+  // the visitor chooses Play or the original site.
+  const stage = launchPanel(item, { engines: Boolean(item.canProxy), embed: Boolean(item.canEmbed) });
   return `<div class="player">${bar}<div class="player-stage" id="playerStage">${stage}</div></div>`;
 }
 
-function launchPanel(item, { engines = false } = {}) {
+function launchPanel(item, { engines = false, embed = false } = {}) {
   const external = item.directLink || (item.url && /^https?:/i.test(item.url) ? item.url : null);
   const engine = state.player.engine || (item.launch === 'rammer' ? 'rammer' : 'uv');
   return `<div class="launch-panel">
@@ -789,16 +857,17 @@ function launchPanel(item, { engines = false } = {}) {
     <h2>${esc(item.name)}</h2>
     <p class="launch-desc">${esc(item.description || 'A game from the open web.')}</p>
     <p class="launch-note">${engines
-      ? 'This title runs through the local browser proxy. Loading depends on the publisher; Aether cannot guarantee third-party gameplay.'
-      : config.hosted ? 'Aether links to the publisher instead of proxying it. You will play on the original site.' : 'This title opens on its original site.'}</p>
+      ? 'Runs in the Aether Browser. Loading depends on the publisher; some sites refuse to be proxied.'
+      : 'Opens on the original publisher site.'}</p>
     ${engines ? `<div class="route-picker" role="group" aria-label="Browser engine">
       <button class="chip" type="button" data-engine="uv" aria-pressed="${engine === 'uv'}">Ultraviolet</button>
       <button class="chip" type="button" data-engine="scramjet" aria-pressed="${engine === 'scramjet'}">Scramjet</button>
       <button class="chip" type="button" data-engine="rammer" aria-pressed="${engine === 'rammer'}">Rammerhead</button>
     </div>` : ''}
     <div class="launch-actions">
-      ${engines ? `<button class="button" type="button" data-action="start-proxy">${icon('play')} Start game</button>` : ''}
-      ${external ? `<a class="button ${engines ? 'ghost' : ''}" href="${esc(external)}" target="_blank" rel="noopener noreferrer">${icon('external')} Open source site</a>` : ''}
+      ${engines ? `<button class="button" type="button" data-action="start-proxy">${icon('play')} Play</button>`
+        : embed ? `<button class="button" type="button" data-action="start-embed">${icon('play')} Play</button>` : ''}
+      ${external ? `<a class="button ${engines || embed ? 'ghost' : ''}" href="${esc(external)}" target="_blank" rel="noopener noreferrer">${icon('external')} Open source site</a>` : ''}
       <button class="button quiet" type="button" data-action="copy-link">${icon('copy')} Copy link</button>
     </div>
   </div>`;
@@ -827,34 +896,52 @@ function browserView() {
     return `<div class="page">${emptyState('The browser is disabled', 'An administrator turned off the Aether Browser on this instance.', '<a class="button ghost" href="#games">Browse games</a>')}</div>`;
   }
   if (!config.proxyEnabled) {
-    const destinations = state.catalog.items.filter(item => item.directLink && item.kind === 'game').slice(0, 24);
-    return `<div class="browser-hosted">
-      <p class="eyebrow">Browser</p>
-      <h1 style="font-size:var(--text-3xl);letter-spacing:var(--tracking-display)">The browser is local only</h1>
-      <p class="page-lede">On this hosted instance Aether is a direct-link launcher. The proxy browser ships only in the local build, where it runs on your own machine. There is no public proxy or bypass endpoint here.</p>
-      <div class="panel" style="margin-top:var(--space-8)">
-        <div class="panel-head"><div><h2>Approved destinations</h2><p>Official publisher and creator pages already in the library. Each opens in a new tab on its own origin.</p></div></div>
-        <div class="destination-list">
-          ${destinations.map(item => `<a class="destination" href="${esc(item.directLink)}" target="_blank" rel="noopener noreferrer"><span>${esc(item.name)}</span>${icon('external')}</a>`).join('')}
-        </div>
-      </div>
-    </div>`;
+    return `<div class="page">${emptyState('The browser is unavailable', 'This build does not include the browser proxy. Games and publisher links still open normally.', '<a class="button ghost" href="#games">Browse games</a>')}</div>`;
   }
+  const recent = (Array.isArray(profileMeta(META.history, [])) ? profileMeta(META.history, []) : [])
+    .filter(entry => entry && typeof entry.url === 'string')
+    .slice(0, 6);
+  const canBack = state.browser.index > 0;
+  const canForward = state.browser.index >= 0 && state.browser.index < state.browser.stack.length - 1;
+  const engines = [['uv', 'Ultraviolet'], ['scramjet', 'Scramjet'], ['rammer', 'Rammerhead']];
+  const start = `<div class="browser-start">
+    <p class="eyebrow">Browser</p>
+    <h2>Every site, one window</h2>
+    <p>Enter an address or a search. Pages open through Aether's proxy in a separate session, and the original site stays one click away.</p>
+    ${recent.length ? `<div class="browser-recents" aria-label="Recent pages">
+      ${recent.map(entry => `<button class="browser-recent" type="button" data-browser-open="${esc(entry.url)}">
+        ${icon('globe')}
+        <span class="browser-recent-title">${esc(entry.title || hostName(entry.url))}</span>
+        <span class="browser-recent-host">${esc(hostName(entry.url))}</span>
+      </button>`).join('')}
+    </div>` : ''}
+    <p class="browser-note">Respect each site's terms. Aether does not solve CAPTCHAs or evade rate limits.</p>
+  </div>`;
   return `<div class="browser-page">
-    <form class="browser-bar" id="browserForm">
-      <input class="input browser-url" id="browserUrl" type="text" inputmode="url" placeholder="Enter a URL or search" aria-label="Address" value="${esc(state.browser.url)}" autocomplete="off">
-      <label class="visually-hidden" for="browserEngine">Browser engine</label>
-      <select class="select browser-engine" id="browserEngine">
-        <option value="uv" ${state.browser.engine === 'uv' ? 'selected' : ''}>Ultraviolet</option>
-        <option value="scramjet" ${state.browser.engine === 'scramjet' ? 'selected' : ''}>Scramjet</option>
-        <option value="rammer" ${state.browser.engine === 'rammer' ? 'selected' : ''}>Rammerhead</option>
-      </select>
-      <button class="button" type="submit">Go</button>
+    <form class="browser-toolbar" id="browserForm">
+      <div class="browser-nav">
+        <button class="icon-button" type="button" data-browser-nav="back" aria-label="Back" ${canBack ? '' : 'disabled'}>${icon('back')}</button>
+        <button class="icon-button" type="button" data-browser-nav="forward" aria-label="Forward" ${canForward ? '' : 'disabled'}>${icon('forward')}</button>
+        <button class="icon-button" type="button" data-browser-nav="reload" aria-label="Reload page" ${state.browser.active ? '' : 'disabled'}>${icon('refresh')}</button>
+        <button class="icon-button" type="button" data-browser-nav="home" aria-label="Start page">${icon('home')}</button>
+      </div>
+      <div class="browser-address">
+        ${icon('globe')}
+        <input id="browserUrl" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="Search or enter address" aria-label="Address or search" value="${esc(state.browser.input)}">
+        <button class="browser-submit" type="submit" aria-label="Open address">${icon('forward')}</button>
+      </div>
+      <div class="browser-actions">
+        <label class="visually-hidden" for="browserEngine">Browser engine</label>
+        <select class="select browser-engine" id="browserEngine">
+          ${engines.map(([value, label]) => `<option value="${value}" ${state.browser.engine === value ? 'selected' : ''}>${label}</option>`).join('')}
+        </select>
+        <button class="icon-button" type="button" data-browser-nav="external" aria-label="Open the original site" ${state.browser.target ? '' : 'disabled'}>${icon('external')}</button>
+      </div>
     </form>
     <div class="browser-view" id="browserView">
       ${state.browser.active
         ? `<iframe id="browserFrame" title="Browser session" src="${esc(state.browser.active)}" allow="fullscreen; autoplay; gamepad; clipboard-read; clipboard-write" allowfullscreen></iframe>`
-        : `<div class="launch-panel"><div class="launch-mono" aria-hidden="true">Æ</div><h2>A local window to the web</h2><p class="launch-desc">Enter an address above. Traffic stays on this machine; this proxy is never exposed by the hosted build.</p><p class="launch-note">Respect each site's terms. Aether does not solve CAPTCHAs or evade rate limits.</p></div>`}
+        : start}
     </div>
   </div>`;
 }
@@ -1100,35 +1187,52 @@ function wireView(name) {
   }
   if (name === 'auth') wireAuth();
   if (name === 'tools' && state.route.param === 'soundboard') wireSoundboard();
-  if (name === 'browser') {
-    $('browserForm')?.addEventListener('submit', event => {
-      event.preventDefault();
-      const value = $('browserUrl').value.trim();
-      if (!value) return;
-      let target;
-      try {
-        target = /^https?:\/\//i.test(value) ? new URL(value) : /^[\w-]+(\.[\w-]+)+(\/|$)/.test(value) ? new URL(`https://${value}`) : new URL(`https://duckduckgo.com/?q=${encodeURIComponent(value)}`);
-      } catch { toast('Enter a valid address', { error: true }); return; }
-      if (!['http:', 'https:'].includes(target.protocol)) { toast('Only http and https addresses are supported', { error: true }); return; }
-      state.browser.url = value;
-      state.browser.engine = $('browserEngine').value;
-      const viewer = new URL('/proxy-viewer', location.origin);
-      viewer.searchParams.set('engine', state.browser.engine);
-      viewer.searchParams.set('url', target.href);
-      viewer.searchParams.set('transport', 'libcurl');
-      viewer.searchParams.set('launchId', randomId());
-      viewer.searchParams.set('motion', reducedMotion() ? 'reduced' : 'system');
-      state.browser.active = viewer.pathname + viewer.search;
-      addHistory(target.href, target.hostname);
-      renderCurrent();
-    });
-  }
+  if (name === 'browser') wireBrowser();
   if (name === 'settings') {
     void loadSessions();
   }
   if (name === 'admin') {
     void loadAdminTab(state.admin.tab);
   }
+}
+
+function wireBrowser() {
+  $('browserForm')?.addEventListener('submit', event => {
+    event.preventDefault();
+    const target = browserTarget($('browserUrl')?.value || '');
+    if (!target) { toast('Enter an address or search term', { error: true }); return; }
+    openBrowser(target);
+  });
+  $('browserUrl')?.addEventListener('focus', event => event.target.select());
+  document.querySelectorAll('[data-browser-nav]').forEach(button => {
+    button.addEventListener('click', () => {
+      const action = button.dataset.browserNav;
+      if (action === 'back') return browserStep(-1);
+      if (action === 'forward') return browserStep(1);
+      if (action === 'reload') return renderCurrent();
+      if (action === 'home') {
+        state.browser.active = null;
+        state.browser.target = '';
+        state.browser.input = '';
+        state.browser.stack = [];
+        state.browser.index = -1;
+        return renderCurrent();
+      }
+      if (action === 'external' && state.browser.target) window.open(state.browser.target, '_blank', 'noopener');
+    });
+  });
+  $('browserEngine')?.addEventListener('change', event => {
+    state.browser.engine = event.target.value;
+    if (!state.browser.target) return;
+    state.browser.active = proxyViewerHref(state.browser.target, state.browser.engine);
+    renderCurrent();
+  });
+  document.querySelectorAll('[data-browser-open]').forEach(button => {
+    button.addEventListener('click', () => {
+      const target = browserTarget(button.dataset.browserOpen);
+      if (target) openBrowser(target);
+    });
+  });
 }
 
 function authError(error) {
@@ -1174,15 +1278,19 @@ function wireAuth() {
 function startProxyLaunch() {
   const item = itemById(state.player.id);
   if (!item) return;
-  const viewer = new URL('/proxy-viewer', location.origin);
-  viewer.searchParams.set('engine', state.player.engine || 'uv');
-  viewer.searchParams.set('url', item.url);
-  viewer.searchParams.set('transport', state.player.transport);
-  viewer.searchParams.set('launchId', state.player.launchId);
-  viewer.searchParams.set('motion', reducedMotion() ? 'reduced' : 'system');
+  const viewer = proxyViewerHref(item.url, state.player.engine || 'uv', state.player.launchId);
   const stage = $('playerStage');
-  stage.innerHTML = `<iframe class="player-frame" id="playerFrame" src="${esc(viewer.pathname + viewer.search)}" title="${esc(item.name)}" allow="fullscreen; autoplay; gamepad; clipboard-read; clipboard-write" allowfullscreen></iframe>
+  stage.innerHTML = `<iframe class="player-frame" id="playerFrame" src="${esc(viewer)}" title="${esc(item.name)}" allow="fullscreen; autoplay; gamepad; clipboard-read; clipboard-write" allowfullscreen></iframe>
     <div class="player-loading" id="playerLoading"><span class="spinner"></span><span id="playerLoadingText">Starting ${esc(state.player.engine === 'rammer' ? 'Rammerhead' : state.player.engine === 'scramjet' ? 'Scramjet' : 'Ultraviolet')}</span><button class="text-link" type="button" data-action="cancel-launch" style="margin-left:auto">Cancel</button></div>`;
+}
+
+function startEmbedLaunch() {
+  const item = itemById(state.player.id);
+  if (!item?.canEmbed) return;
+  const stage = $('playerStage');
+  const external = esc(item.directLink || item.url);
+  stage.innerHTML = `<iframe class="player-frame" id="playerFrame" src="${esc(item.url)}" title="${esc(item.name)}" allow="fullscreen; autoplay; gamepad; clipboard-read; clipboard-write" allowfullscreen sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals allow-downloads allow-pointer-lock" credentialless referrerpolicy="strict-origin-when-cross-origin"></iframe>
+    <div class="player-loading" id="playerLoading"><span class="spinner"></span><span>Connecting to ${esc(hostName(item.url))}</span><a class="text-link" href="${external}" target="_blank" rel="noopener noreferrer" style="margin-left:auto">Open source site</a></div>`;
 }
 
 window.addEventListener('message', event => {
@@ -1273,13 +1381,13 @@ async function loadAdminTab(tab) {
       target.innerHTML = `<h2>Overview</h2><div class="panel-grid">
         <dl class="stat"><dt>Accounts</dt><dd>${data.accounts}</dd></dl>
         <dl class="stat"><dt>Profiles</dt><dd>${data.profiles}</dd></dl>
-        <dl class="stat"><dt>Profile storage</dt><dd>${(data.profileBytes / 1024 / 1024).toFixed(1)} MB</dd></dl>
+        <dl class="stat"><dt>Profile storage</dt><dd>${formatBytes(data.profileBytes)}</dd></dl>
         <dl class="stat"><dt>Active sessions</dt><dd>${data.activeSessions}</dd></dl>
         <dl class="stat"><dt>Open reports</dt><dd>${data.openReports}</dd></dl>
         <dl class="stat"><dt>Uptime</dt><dd>${Math.round(data.uptimeSeconds / 60)} min</dd></dl>
       </div><dl class="key-value" style="margin-top:var(--space-6)">
         <dt>Version</dt><dd>${esc(data.version)} · ${esc(data.deployment)}</dd>
-        <dt>Catalog</dt><dd>${esc(JSON.stringify(data.catalog.availability))}</dd>
+        <dt>Catalog</dt><dd>${esc(availabilityCounts(data.catalog.availability))}</dd>
         <dt>Maintenance</dt><dd>${data.flags.maintenance ? 'On' : 'Off'}</dd>
         <dt>Memory (RSS)</dt><dd>${(data.memory / 1024 / 1024).toFixed(0)} MB</dd>
       </dl>`;
@@ -1321,7 +1429,7 @@ async function loadAdminTab(tab) {
       const data = await api('/api/admin/backup/status');
       target.innerHTML = `<h2>Backup</h2>
         <div class="panel"><div class="panel-head"><div><h2>Local snapshots</h2><p>Profiles, system state and accounts with a SHA-256 manifest. Kept inside userdata/backups; never uploaded.</p></div><button class="button small" data-action="create-backup">Create backup</button></div>
-        ${data.backups.length ? `<div class="table-wrap"><table><thead><tr><th>Backup</th><th>Created</th><th>Files</th><th>Size</th><th>SHA-256</th></tr></thead><tbody>${data.backups.map(backup => `<tr><td class="mono">${esc(backup.name)}</td><td class="mono">${esc(backup.createdAt)}</td><td class="tabular">${backup.files}</td><td class="tabular">${(backup.bytes / 1024).toFixed(0)} KB</td><td class="mono">${esc(String(backup.sha256).slice(0, 16))}…</td></tr>`).join('')}</tbody></table></div>` : '<p class="muted">No snapshots yet.</p>'}
+        ${data.backups.length ? `<div class="table-wrap"><table><thead><tr><th>Backup</th><th>Created</th><th>Files</th><th>Size</th><th>SHA-256</th></tr></thead><tbody>${data.backups.map(backup => `<tr><td class="mono">${esc(backup.name)}</td><td class="mono">${esc(backup.createdAt)}</td><td class="tabular">${backup.files}</td><td class="tabular">${formatBytes(backup.bytes)}</td><td class="mono">${esc(String(backup.sha256).slice(0, 16))}…</td></tr>`).join('')}</tbody></table></div>` : '<p class="muted">No snapshots yet.</p>'}
         <p class="form-note">${esc(data.restore)}</p></div>`;
     }
   } catch (error) {
@@ -1355,9 +1463,22 @@ function bindShell() {
   });
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape' && !menu.hidden) { closeMenu(); accountButton.focus(); }
-    if ((event.key === '/' || ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k')) && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || '') && !document.querySelector('dialog[open]')) {
+    const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || '');
+    const slash = event.key === '/' && state.route.name !== 'browser';
+    if ((slash || ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k')) && !typing && !document.querySelector('dialog[open]')) {
       event.preventDefault();
       openSearch();
+    }
+    // Browser shortcuts: Ctrl/Cmd+L focuses the address bar, Alt+arrows move
+    // through the in-app history, and / jumps to the address bar.
+    if (state.route.name !== 'browser') return;
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'l') {
+      event.preventDefault(); $('browserUrl')?.focus(); $('browserUrl')?.select(); return;
+    }
+    if (event.altKey && event.key === 'ArrowLeft') { event.preventDefault(); browserStep(-1); return; }
+    if (event.altKey && event.key === 'ArrowRight') { event.preventDefault(); browserStep(1); return; }
+    if (event.key === '/' && !typing && !document.querySelector('dialog[open]')) {
+      event.preventDefault(); $('browserUrl')?.focus();
     }
   });
   $('signOutButton').addEventListener('click', () => { closeMenu(); void signOut(); });
@@ -1427,6 +1548,7 @@ function bindShell() {
       case 'report': void reportGame(); break;
       case 'copy-link': void navigator.clipboard?.writeText(location.href).then(() => toast('Link copied')).catch(() => toast('Could not copy', { error: true })); break;
       case 'start-proxy': startProxyLaunch(); break;
+      case 'start-embed': startEmbedLaunch(); break;
       case 'cancel-launch': state.player.launchId = randomId(); renderCurrent(); break;
       case 'sync-now': void flushSync(); break;
       case 'toggle-history': void persistSettings({ historyEnabled: !state.settings.historyEnabled }).then(renderCurrent); break;

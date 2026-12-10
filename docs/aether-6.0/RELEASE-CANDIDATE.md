@@ -7,6 +7,14 @@ An independent reviewer audited the diff; its critical/high/medium findings were
 suite re-run except where noted below. Nothing was hidden to make the verdict look better. No
 infrastructure was provisioned, no DNS changed, nothing was published.
 
+> **Update 2026-12-10 (post-packet):** Aether 6.0 is live at
+> <https://aether.thetrademaster.trade> on a Google Cloud VM. The hosted image now includes the
+> authenticated browser proxy (`AETHER_INCLUDE_PROXY=1`), so every remote title and any http(s)
+> address opens in the Aether Browser. Viewer, engine and WebSocket paths return 401 without a
+> session; archived Originals and tools still 404. Statements below about a hosted direct-link
+> launcher or omitted proxy packages record the earlier candidate and are superseded by
+> `README.md`, `SECURITY.md` (S2/S7) and `DEPLOYMENT.md`.
+
 ## 1. Baseline and candidate
 
 | | |
@@ -23,9 +31,10 @@ infrastructure was provisioned, no DNS changed, nothing was published.
 - API: `/health`, `/aether-config.js`, `/api/auth/*`, `/api/admin/*`, `/api/games`,
   `/api/games/:id`, `/api/artwork`, `/api/profile`, `/api/profile/sync`, `/api/profile/import`,
   `/api/profile/export`, `/api/profile` (DELETE), `/api/reports`, `/api/events/launch`.
-- Local-only proxy routes (absent in hosted): `/proxy-viewer`, `/aether-proxy-config.js`,
-  `/uv/*`, `/bare/*`, `/baremux/*`, `/epoxy/*`, `/epoxy-v3/*`, `/scramjet/*`, `/controller/*`,
-  `/utils/*`, `/libcurl/*`, `/wisp/*`, Rammerhead routes, `/rammerhead.js`, `/scramjet-sw.js`.
+- Proxy routes (hosted and local, every path session-gated): `/proxy-viewer`,
+  `/aether-proxy-config.js`, `/uv/*`, `/bare/*`, `/baremux/*`, `/epoxy/*`, `/epoxy-v3/*`,
+  `/scramjet/*`, `/controller/*`, `/utils/*`, `/libcurl/*`, `/wisp/*`, Rammerhead routes,
+  `/rammerhead.js`, `/scramjet-sw.js`.
 - Archived to `archive/5.x/`: 26 Aether Originals (`arcade/`), the tools shelf (`tools/`),
   the Focus workspace and all old shell pages (`shell/`), legacy logos (`logos/`), and the
   5.5.2 server reference (`server-5.5.2.js`). Restoration is documented in `MIGRATION.md`.
@@ -39,11 +48,12 @@ Diff `d13efe8..HEAD`: **206 files changed, 10,792 insertions, 2,354 deletions** 
 - New server architecture (`server/`): config, atomic JSON store, accounts/sessions, auth
   (password, passkeys, OIDC), legacy-compatible profile sync, catalog service with quarantine
   and admin overrides, admin API, reports, aggregate analytics, redacted audit log, feature
-  flags, SSRF-safe artwork, static delivery, and the local-only proxy.
+  flags, SSRF-safe artwork, static delivery, and the session-gated browser proxy.
 - New frontend (`public/`): monochrome token system with light/dark/OLED themes, Home, Games,
   Player, Browser, Profile, Settings, Auth and Admin views, keyboard search, mobile bottom nav,
   reduced-motion support.
-- Hosted/local deployment split; hosted installs omit proxy packages entirely.
+- Deployment modes share one authenticated browser; the image includes proxy packages by
+  default, and `AETHER_INCLUDE_PROXY=0` builds a slim direct-link artifact.
 - Accounts, server-side authorization, CSRF, admin roles and audit trail replace the 5.x
   bearer-UUID profile model.
 - Originals/Focus/tools archived; remote catalog preserved with explicit availability states.
@@ -118,7 +128,7 @@ Sync uses per-key newest-timestamp-wins with server-wins ties. Details in `MIGRA
 
 ## 10. ARM64 evidence
 
-Multi-arch `node:22-alpine` base. On 2026-12-09 the **hosted** image built and ran for linux/amd64 and linux/arm64 under QEMU (`aarch64`, non-root `node`, health 200, hosted proxy routes 404); the **local** arm64 image also built (compiling `bufferutil`) and started with `proxyEnabled: true`. Native ARM64 hardware validation is still pending; emulation is preliminary only.
+Multi-arch `node:22-alpine` base. On 2026-12-09 the then-slim **hosted** image built and ran for linux/amd64 and linux/arm64 under QEMU (`aarch64`, non-root `node`, health 200, proxy routes 404); the current hosted image includes the proxy and returns 401 there without a session. The **local** arm64 image also built (compiling `bufferutil`) and started with `proxyEnabled: true`. Native ARM64 hardware validation is still pending; emulation is preliminary only.
 
 ## 11. Oracle Always Free plan
 
@@ -146,7 +156,7 @@ availability, home-region constraint. Full plan in `DEPLOYMENT.md`.
 | All shipped games verified playable | **Fail** (none verified end-to-end; 964-row matrix) |
 | Public account gate and secure admin access | **Pass** (tests + browser) |
 | Sync and legacy preservation proven with fixtures | **Pass** |
-| No hosted proxy/bypass endpoints | **Pass** (clean no-proxy install boots; routes 404) |
+| Hosted proxy exposure | **Pass** (authenticated browser; viewer, engine and upgrade paths return 401 anonymously, 200 with a session; a slim build fails closed with 404) |
 | Keyboard/mobile/reduced-motion checks | **Pass** (automated in Chromium/Firefox/WebKit, including 320-390 px and 200% text; the owner accepted this instead of a manual screen-reader session, targeting laptop/desktop) |
 | No critical/high exploitable vulnerability | **Accepted** (no critical; hosted audit clean; the 8 local-proxy DoS advisories were accepted by the owner on 2026-12-10 with mitigations) |
 | ARM64 validation and verified $0 plan | **Partial** (plan verified; arm64 images built and started under emulation, native hardware pending) |

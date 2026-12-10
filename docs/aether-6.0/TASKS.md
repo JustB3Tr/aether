@@ -41,7 +41,7 @@ Status: `[ ]` todo, `[~]` in progress, `[x]` done, `[!]` blocked/unverified, `[-
 - [x] Home hero, search, continue/favorites rails, browser shortcut, empty states
 - [x] Games grid, search, categories, sort, favorites, apps toggle, availability states
 - [x] Player chrome, sandboxed direct embeds, launch panels, route choice, report
-- [x] Browser: local proxy mode and hosted direct-link launcher
+- [x] Browser: authenticated proxy browser on hosted and local, with back/forward/reload/home, address-or-search, engine choice and open-original (2026-12-10)
 - [x] Profile and Settings (theme, motion, privacy, security, sessions, data)
 - [x] Auth screens incl. recovery codes
 - [x] Admin screens (overview, users, catalog, reports, flags, audit, backup)
@@ -51,9 +51,10 @@ Status: `[ ]` todo, `[~]` in progress, `[x]` done, `[!]` blocked/unverified, `[-
 - [x] Motion layer with reduced-motion support
 - [~] Accessibility: axe WCAG A/AA scans pass in Chromium/Firefox/WebKit at 200% text and mobile widths; a real screen-reader session is untested
 
-## Phase 5 - proxy / hosted split
-- [x] Deployment mode split; hosted mounts no proxy engine/viewer/bare/wisp/RH
-- [x] Hosted fail-closed routes covered by tests and a proxy-free install boot
+## Phase 5 - proxy deployment
+- [x] Deployment mode split; both modes mount the authenticated proxy when its packages are installed
+- [x] Session-gated viewer/engine/upgrade paths covered by tests; slim install boots and fails closed
+- [x] Hosted image includes proxy packages by default (`AETHER_INCLUDE_PROXY=1`); `0` keeps a slim artifact
 - [~] Browser request audit: documented existing dedupe/session reuse/guards; no upstream
       CAPTCHA or traffic measurement performed
 - [x] No CAPTCHA automation, identity rotation or fingerprint spoofing

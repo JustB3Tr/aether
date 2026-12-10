@@ -1,20 +1,22 @@
 # Aether 6.0 deployment readiness (no provisioning performed)
 
-Status: **deployment automation built; nothing provisioned**. The Oracle bundle lives in
-`deploy/oracle/` and the step-by-step procedure is [ORACLE-SETUP.md](ORACLE-SETUP.md). Nothing was
-provisioned, purchased, deployed, or changed in DNS. This document is part of the
-release-candidate packet and requires owner approval before any infrastructure action.
+Status: **live on a Google Cloud VM** at <https://aether.thetrademaster.trade> (instance
+`instance-20261210-043232`, `us-central1-f`), deployed from the published GHCR image and updated
+with `sudo /opt/aether/update.sh`. The Oracle bundle in `deploy/oracle/` remains an alternative
+plan; see [ORACLE-SETUP.md](ORACLE-SETUP.md).
 
 ## 1. Deployment modes
 
 | Mode | `AETHER_DEPLOYMENT` | Browser | Proxy engines | Intended use |
 | --- | --- | --- | --- | --- |
-| Hosted | `hosted` | Direct-link launcher only | Not mounted | Public instance |
-| Local | `local` | Full local proxy browser | Ultraviolet, Scramjet, Rammerhead, Bare, Wisp | Owner's machine only |
+| Hosted | `hosted` | Authenticated proxy browser on the app origin | Ultraviolet, Scramjet, Rammerhead, Bare, Wisp | Public instance |
+| Local | `local` | Authenticated proxy browser | Same engines | Owner's machine |
 
-The hosted artifact does not import or mount the proxy stack. Verified in `test/http.test.mjs`:
-`/proxy-viewer`, `/aether-proxy-config.js`, `/uv/sw.js`, `/bare/`, `/wisp/`, `/rammerhead.js`,
-`/scramjet-sw.js`, `/arcade/index.html` and `/tools/index.html` all return 404 in hosted mode.
+Both modes mount the proxy when its optional packages are installed (`AETHER_INCLUDE_PROXY=1`,
+the Dockerfile default). The viewer, engine assets and WebSocket upgrades return **401** without
+a session and **200** with one; `/arcade/index.html` and `/tools/index.html` stay 404. Verified in
+`test/http.test.mjs`. A slim image built with `AETHER_INCLUDE_PROXY=0` boots without the proxy,
+serves the direct-link library and fails closed on viewer paths.
 
 ## 2. Oracle Always Free facts (verified 2026-12-08)
 
@@ -81,28 +83,28 @@ Evidence gathered locally:
 - One transitive dependency of the local proxy stack, `bufferutil@4.1.0` (a `ws` performance
   helper), ships prebuilds for darwin-arm64/x64, linux-x64 and win32 but **not linux-arm64**.
   The Dockerfile installs `python3 make g++` only during `npm ci` and removes them afterwards.
-- The hosted artifact omits proxy packages entirely (`npm ci --omit=optional`). Verified in a
-  clean directory: 0 `@mercuryworkshop` packages, no `ws`, and the hosted server boots and
-  serves `/health` and `/api/games` while `/proxy-viewer` and `/uv/sw.js` return 404.
+- The published image includes the proxy by default (`AETHER_INCLUDE_PROXY=1`); build with
+  `AETHER_INCLUDE_PROXY=0` for a slim artifact that installs with `npm ci --omit=optional`.
+  A slim install has 0 `@mercuryworkshop` packages and no `ws`; it boots, serves `/health` and
+  `/api/games`, and fails closed on proxy paths.
 - Wasm assets (Scramjet) are architecture-independent.
 
-**Verified 2026-12-09:** the hosted image was built for `linux/amd64` and for `linux/arm64`
-(under QEMU emulation). The arm64 container reported `uname -m` = `aarch64`, ran as the
-non-root `node` user (uid 1000), answered `/health` and `/api/games` with 200, and returned 404
-for `/proxy-viewer`. The amd64 hosted image passed the same smoke test. A `linux/arm64` local
+**Verified 2026-12-09:** the image was built for `linux/amd64` and for `linux/arm64` (under
+QEMU emulation). The arm64 container reported `uname -m` = `aarch64`, ran as the non-root `node`
+user (uid 1000), and answered `/health` and `/api/games` with 200. The slim variant returned 404
+for `/proxy-viewer`; the full image returns 401 there without a session. A `linux/arm64` full
 build including the proxy stack (which compiles `bufferutil`) also built and started:
-`proxyEnabled: true` in `/aether-config.js`, `/health` 200, running as `aarch64` under
-emulation.
+`proxyEnabled: true` in `/aether-config.js`.
 
 **Still pending:** validation on native ARM64 hardware. Emulation is preliminary evidence
 only, as the brief requires. Do not deploy on the strength of emulation alone.
 
 ## 6. Build and run
 
-Hosted (public artifact):
+Hosted (public artifact, proxy included):
 
 ```powershell
-docker build --build-arg AETHER_VERSION=6.0.0 -t aether:6.0.0 .
+docker build --build-arg AETHER_VERSION=6.0.0 --build-arg AETHER_INCLUDE_PROXY=1 -t aether:6.0.0 .
 docker run -d --name aether -e NODE_ENV=production -e AETHER_DEPLOYMENT=hosted `
   -e AETHER_APP_ORIGIN=https://aether.example.com -e AETHER_ADMIN_EMAIL=owner@example.com `
   -p 127.0.0.1:3000:3000 -v aether-data:/app/userdata `
@@ -161,17 +163,14 @@ backups (`system/`, `backups/`). Mount it explicitly. Container replacement must
   snapshot, run the previous image, check `/health` before serving.
 - No arbitrary shell commands or untrusted production restores are exposed over HTTP.
 
-## 11. Approval checklist (each requires explicit owner approval)
+## 11. Approval checklist
 
-- [ ] Provision the Oracle instance and volumes
-- [ ] Point production DNS at the instance
-- [ ] Open ingress ports / configure the tunnel
-- [ ] Create the production admin account and configure secrets
-- [ ] Copy any real user data
-- [ ] Publish the image or release
-- [ ] Go live
+Completed for the Google Cloud deployment on 2026-12-10 (owner-approved): instance, DNS,
+ingress/TLS, admin account, image publication and go-live. Still owner decisions:
 
-Until then the deliverable is a local release candidate only.
+- [ ] Enable SMTP for verified email (optional; recovery codes work)
+- [ ] Decide whether public registration stays open while the browser proxy is available
+- [ ] Validate on native ARM64 if the Oracle A1 path is retried
 
 ## 12. Oracle deployment bundle
 

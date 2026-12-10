@@ -16,7 +16,7 @@ async function setup() {
   writeFileSync(join(dir, 'asset.js'), largeSource);
   writeFileSync(join(dir, 'small.js'), smallSource);
   const app = express();
-  app.use(staticFiles(dir, { version: '1.2.3' }));
+  app.use(staticFiles(dir));
   const server = createServer(app);
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   return {
@@ -68,8 +68,8 @@ test('static delivery compresses, caches and validates conditional requests', as
   assert.equal(head.headers['content-encoding'], 'gzip');
   assert.equal(head.body.length, 0);
 
-  const immutable = await rawRequest(app.port, '/asset.js?v=1.2.3', { headers: { 'accept-encoding': 'gzip' } });
-  assert.match(immutable.headers['cache-control'], /immutable/);
+  const versioned = await rawRequest(app.port, '/asset.js?v=1.2.3', { headers: { 'accept-encoding': 'gzip' } });
+  assert.match(versioned.headers['cache-control'], /no-cache/);
 });
 
 test('static delivery falls back for small files, ranges and non-read methods', async t => {
