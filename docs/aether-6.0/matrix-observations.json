@@ -1818,5 +1818,135 @@
     "evidence_path": ".aether-6.0/shots/game-13th-floor.png",
     "failure_reason": "",
     "disposition": "observed-input-change"
+  },
+  "the-way-of-the-dodo|proxy|Desktop|local": {
+    "date": "2026-12-10",
+    "load_outcome": "canvas-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-the-way-of-the-dodo.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "brewing-disaster|proxy|Desktop|local": {
+    "date": "2026-12-10",
+    "load_outcome": "canvas-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-brewing-disaster.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "phantomicus|proxy|Desktop|local": {
+    "date": "2026-12-10",
+    "load_outcome": "canvas-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-phantomicus.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "dr1v3n-wild|proxy|Desktop|local": {
+    "date": "2026-12-10",
+    "load_outcome": "canvas-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-dr1v3n-wild.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "clawstrike|proxy|Desktop|local": {
+    "date": "2026-12-10",
+    "load_outcome": "canvas-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-clawstrike.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "witchcat|proxy|Desktop|local": {
+    "date": "2026-12-10",
+    "load_outcome": "canvas-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-witchcat.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "triska-the-ninja-cat|proxy|Desktop|local": {
+    "date": "2026-12-10",
+    "load_outcome": "canvas-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-triska-the-ninja-cat.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "catculus|proxy|Desktop|local": {
+    "date": "2026-12-10",
+    "load_outcome": "canvas-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-catculus.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "non-mewtonian-cat|proxy|Desktop|local": {
+    "date": "2026-12-10",
+    "load_outcome": "canvas-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-non-mewtonian-cat.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "whiskers-witch-adventure|proxy|Desktop|local": {
+    "date": "2026-12-10",
+    "load_outcome": "canvas-rendered",
+    "time_to_playable_s": 3.8,
+    "input_verified": "yes",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-whiskers-witch-adventure.png",
+    "failure_reason": "",
+    "disposition": "observed-input-change"
+  },
+  "kuro-neko-market|proxy|Desktop|local": {
+    "date": "2026-12-10",
+    "load_outcome": "canvas-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-kuro-neko-market.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "venge-io-official|direct-embed|Desktop|local": {
+    "date": "2026-12-10",
+    "load_outcome": "canvas-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-venge-io-official.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "deadshot-io|direct-embed|Desktop|local": {
+    "date": "2026-12-10",
+    "load_outcome": "empty-document",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-deadshot-io.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
   }
 }

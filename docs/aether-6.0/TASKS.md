@@ -47,6 +47,7 @@ Status: `[ ]` todo, `[~]` in progress, `[x]` done, `[!]` blocked/unverified, `[-
 - [x] Admin screens (overview, users, catalog, reports, flags, audit, backup)
 - [x] Tools grid and Meme Soundboard (14 bundled original WAV clips, filters, recents,
       low default volume, Stop All, retrigger, 6-voice cap, stops on route change)
+- [x] Private owner-only sound overlay (gitignored, excluded from images, empty in hosted)
 - [x] Motion layer with reduced-motion support
 - [~] Accessibility: axe WCAG A/AA scans pass in Chromium/Firefox/WebKit at 200% text and mobile widths; a real screen-reader session is untested
 
@@ -60,11 +61,11 @@ Status: `[ ]` todo, `[~]` in progress, `[x]` done, `[!]` blocked/unverified, `[-
 ## Phase 6 - QA
 - [x] Unit/integration tests (15 passing)
 - [x] Hosted local smoke test
-- [~] Restart persistence: sessions persist across restarts; production volume rollback untested
+- [x] Restart persistence: automated drill re-boots on the same data directory and proves the saved profile and session survive (`test/persistence.test.mjs`)
 - [x] Restore drill with checksum and tamper refusal
 - [~] Browser journeys: desktop flows and all three engines observed; passkey/OIDC/Firefox/WebKit
       and real devices untested
-- [~] Catalog matrix generated (1,346 rows); 86 entries sampled, 11 with an observed input
+- [~] Catalog matrix generated (1,346 rows); 182 entries sampled, 17 with an observed input
       effect, no game verified playable end-to-end
 - [x] Performance: LCP 284 ms, CLS 0.001 locally; INP unmeasured
 - [x] Controlled load test with synthetic users
