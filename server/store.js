@@ -1,5 +1,5 @@
 import { mkdirSync } from 'node:fs';
-import { readFile, rename, unlink, writeFile } from 'node:fs/promises';
+import { readdir, readFile, rename, unlink, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { randomUUID } from 'node:crypto';
 
@@ -7,7 +7,6 @@ import { randomUUID } from 'node:crypto';
 // Documents stay human-readable on disk so an owner can inspect and back them up.
 export function createJsonStore({ root }) {
   mkdirSync(root, { recursive: true });
-  const queues = new Map();
   const locks = new Map();
 
   function fileFor(id) {
@@ -70,8 +69,9 @@ export function createJsonStore({ root }) {
     });
   }
 
-  function listIds() {
-    return import('node:fs/promises').then(({ readdir }) => readdir(root)).then(files => files.filter(f => f.endsWith('.json')).map(f => f.slice(0, -5)));
+  async function listIds() {
+    const files = await readdir(root);
+    return files.filter(f => f.endsWith('.json')).map(f => f.slice(0, -5));
   }
 
   return { root, fileFor, read, write, update, remove, listIds, withLock };

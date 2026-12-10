@@ -17,6 +17,7 @@ const MAX_SAVE_BYTES = 2 * 1024 * 1024;
 const MAX_SAVE_KEYS = 2000;
 const MAX_PROFILES = 10_000;
 const MAX_TOTAL_BYTES = 512 * 1024 * 1024;
+const INIT_CONCURRENCY = 32;
 
 export function validProfileId(value) {
   return typeof value === 'string' && UUID.test(value);
@@ -46,12 +47,26 @@ export function createProfileService({ usersDir, now = Date.now }) {
   async function initialize() {
     if (initialized) return initialized;
     initialized = (async () => {
-      for (const filename of await readdir(usersDir)) {
-        if (!filename.endsWith('.json') || !validProfileId(filename.slice(0, -5))) continue;
-        const info = await stat(join(usersDir, filename));
-        profileSizes.set(filename.slice(0, -5), info.size);
-        profileStorageBytes += info.size;
-      }
+      const filenames = (await readdir(usersDir)).filter(filename =>
+        filename.endsWith('.json') && validProfileId(filename.slice(0, -5)));
+      let next = 0;
+      // Bounded parallelism: a 10,000-profile directory should not be scanned
+      // one blocking stat at a time, nor with 10,000 open file handles.
+      const workers = Array.from({ length: Math.min(INIT_CONCURRENCY, filenames.length) }, async () => {
+        while (next < filenames.length) {
+          const filename = filenames[next++];
+          let info;
+          try {
+            info = await stat(join(usersDir, filename));
+          } catch (error) {
+            if (error.code === 'ENOENT') continue;
+            throw error;
+          }
+          profileSizes.set(filename.slice(0, -5), info.size);
+          profileStorageBytes += info.size;
+        }
+      });
+      await Promise.all(workers);
     })();
     return initialized;
   }
@@ -196,7 +211,8 @@ export function createProfileService({ usersDir, now = Date.now }) {
         profile.saveMeta[key] = { updatedAt: updatedAt || now(), clientId: String(clientId).slice(0, 64) };
         applied.push(key);
       }
-      await persistProfile(profile);
+      // A fully rejected sync is an idempotent retry: no disk write is needed.
+      if (applied.length) await persistProfile(profile);
       return { profile, applied, rejected };
     });
   }

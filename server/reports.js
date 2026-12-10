@@ -11,6 +11,9 @@ export function createReportService({ usersDir, now = Date.now }) {
   async function initialize() {
     data = await store.read('reports', data);
     data.reports ||= [];
+    // Repair legacy or partially written documents so ids never become NaN.
+    const maxId = data.reports.reduce((max, report) => Math.max(max, Number(report.id) || 0), 0);
+    data.nextId = Math.max(1, Number(data.nextId) || 0, maxId + 1);
     loaded = true;
   }
 

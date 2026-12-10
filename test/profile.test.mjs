@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync, readdirSync, writeFileSync, readFileSync } from 'node:fs';
+import { mkdtempSync, rmSync, readdirSync, writeFileSync, readFileSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createProfileService, validProfileId } from '../server/profile.js';
@@ -37,8 +37,11 @@ test('per-key conflict rule keeps the newest timestamp', async () => {
     const account = { id: 'acct-1', profileId: UUID };
     await profiles.ensureProfile(account);
     await profiles.applyChanges(UUID, { key: { value: 'newer', updatedAt: 200 } }, 'client-a');
+    const file = join(dir, `${UUID}.json`);
+    const mtimeBeforeReject = statSync(file, { bigint: true }).mtimeNs;
     let result = await profiles.applyChanges(UUID, { key: { value: 'older', updatedAt: 100 } }, 'client-b');
     assert.deepEqual(result.rejected, ['key']);
+    assert.equal(statSync(file, { bigint: true }).mtimeNs, mtimeBeforeReject, 'a fully rejected sync does not rewrite the file');
     assert.equal(result.profile.saves.key, 'newer');
     result = await profiles.applyChanges(UUID, { key: { value: 'newest', updatedAt: 300 }, other: { value: 1, updatedAt: 300 } }, 'client-c');
     assert.deepEqual(result.applied.sort(), ['key', 'other']);
@@ -69,6 +72,23 @@ test('legacy import is idempotent, dry-runnable and cross-account safe', async (
     const second = await profiles.claimLegacy(accountA, OTHER);
     assert.equal(second.alreadyImported, true);
     await assert.rejects(profiles.claimLegacy(accountB, OTHER), /already been imported/);
+  } finally { cleanup(); }
+});
+
+test('startup indexes every existing profile and its bytes', async () => {
+  const { dir, cleanup } = setup();
+  try {
+    const ids = Array.from({ length: 80 }, (_, index) => `00000000-0000-4000-8000-${String(index).padStart(12, '0')}`);
+    let expectedBytes = 0;
+    for (const id of ids) {
+      const body = JSON.stringify({ uuid: id, version: 3, saves: {}, saveMeta: {} });
+      writeFileSync(join(dir, `${id}.json`), body);
+      expectedBytes += Buffer.byteLength(body);
+    }
+    const profiles = createProfileService({ usersDir: dir });
+    const stats = await profiles.storageStats();
+    assert.equal(stats.profiles, ids.length);
+    assert.equal(stats.bytes, expectedBytes);
   } finally { cleanup(); }
 });
 

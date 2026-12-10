@@ -1,9 +1,9 @@
 import { createHash } from 'node:crypto';
 import { lookup } from 'node:dns/promises';
-import { isIP } from 'node:net';
 import { request as requestHTTP } from 'node:http';
 import { request as requestHTTPS } from 'node:https';
 import { createGunzip, createBrotliDecompress, createInflate } from 'node:zlib';
+import { publicAddress } from '../security/public-guard.js';
 
 // Catalog artwork fetcher. It is deliberately not a general proxy: only URLs present
 // in the catalog are accepted, and the destination must resolve to public addresses.
@@ -13,25 +13,6 @@ const artworkTypes = new Set(['image/png', 'image/jpeg', 'image/gif', 'image/web
 
 function apiError(status, message) {
   return Object.assign(new Error(message), { status, expose: true });
-}
-
-export function isPublicArtworkAddress(address) {
-  const family = isIP(address);
-  if (family === 4) {
-    const [a, b, c] = address.split('.').map(Number);
-    return !(a === 0 || a === 10 || a === 127 || a >= 224 ||
-      (a === 100 && b >= 64 && b <= 127) || (a === 169 && b === 254) ||
-      (a === 172 && b >= 16 && b <= 31) ||
-      (a === 192 && ((b === 168) || (b === 0 && (c === 0 || c === 2)) || (b === 88 && c === 99))) ||
-      (a === 198 && ((b === 18 || b === 19) || (b === 51 && c === 100))) ||
-      (a === 203 && b === 0 && c === 113));
-  }
-  if (family === 6) {
-    const [first, second = '0'] = address.toLowerCase().split(':');
-    const a = parseInt(first, 16), b = parseInt(second || '0', 16);
-    return a >= 0x2000 && a <= 0x3ffe && a !== 0x2002 && !(a === 0x2001 && (b < 0x200 || b === 0xdb8));
-  }
-  return false;
 }
 
 function artworkURL(value) {
@@ -63,7 +44,7 @@ async function fetchArtwork(url, deadline, redirects = 0) {
     lookup(hostname, { all: true, verbatim: true }),
     new Promise((_resolve, reject) => { dnsTimeout = setTimeout(() => reject(new Error('Artwork DNS timed out')), Math.max(1, Math.min(5000, deadline - Date.now()))); dnsTimeout.unref(); }),
   ]).finally(() => clearTimeout(dnsTimeout));
-  if (!addresses.length || addresses.some(item => !isPublicArtworkAddress(item.address))) throw new Error('Artwork destination must resolve only to public addresses');
+  if (!addresses.length || addresses.some(item => !publicAddress(item.address))) throw new Error('Artwork destination must resolve only to public addresses');
   if (Date.now() >= deadline) throw new Error('Artwork request timed out');
   const response = await new Promise((resolveRequest, rejectRequest) => {
     let timeout;
@@ -115,7 +96,7 @@ async function fetchArtwork(url, deadline, redirects = 0) {
   return fetchArtwork(nextURL, deadline, redirects + 1);
 }
 
-export function createArtworkService({ allowedURLs }) {
+export function createArtworkService({ allowedURLs, imageFetcher = fetchArtwork, now = Date.now }) {
   const cache = new Map();
   const jobs = new Map();
   const failures = new Map();
@@ -127,15 +108,15 @@ export function createArtworkService({ allowedURLs }) {
     while (active < 8 && queue.length) {
       const job = queue.shift();
       active++;
-      fetchArtwork(artworkURL(job.url), job.deadline).then(item => {
-        item.expires = Date.now() + 24 * 60 * 60 * 1000;
+      imageFetcher(artworkURL(job.url), job.deadline).then(item => {
+        item.expires = now() + 24 * 60 * 60 * 1000;
         item.etag = `"artwork-${createHash('sha256').update(item.type).update(item.body).digest('hex').slice(0, 24)}"`;
         if (cache.has(job.url)) { bytes -= cache.get(job.url).body.length; cache.delete(job.url); }
         cache.set(job.url, item); bytes += item.body.length;
         while (cache.size > 256 || bytes > 32 * 1024 * 1024) { const oldest = cache.keys().next().value; bytes -= cache.get(oldest).body.length; cache.delete(oldest); }
         job.resolve(item);
       }, () => {
-        failures.set(job.url, Date.now() + 60_000);
+        failures.set(job.url, now() + 60_000);
         while (failures.size > 256) failures.delete(failures.keys().next().value);
         job.reject(apiError(502, 'Catalog artwork is temporarily unavailable'));
       }).finally(() => { active--; jobs.delete(job.url); pump(); });
@@ -144,12 +125,12 @@ export function createArtworkService({ allowedURLs }) {
 
   function load(url) {
     const cached = cache.get(url);
-    if (cached && cached.expires > Date.now()) { cache.delete(url); cache.set(url, cached); return Promise.resolve(cached); }
-    if ((failures.get(url) || 0) > Date.now()) return Promise.reject(apiError(502, 'Catalog artwork is temporarily unavailable'));
+    if (cached && cached.expires > now()) { cache.delete(url); cache.set(url, cached); return Promise.resolve(cached); }
+    if ((failures.get(url) || 0) > now()) return Promise.reject(apiError(502, 'Catalog artwork is temporarily unavailable'));
     failures.delete(url);
     if (jobs.has(url)) return jobs.get(url);
     if (jobs.size >= 64) return Promise.reject(apiError(503, 'Artwork queue is busy. Please retry shortly.'));
-    const job = new Promise((resolve, reject) => queue.push({ url, deadline: Date.now() + 15_000, resolve, reject }));
+    const job = new Promise((resolve, reject) => queue.push({ url, deadline: now() + 15_000, resolve, reject }));
     jobs.set(url, job);
     pump();
     return job;
