@@ -1658,5 +1658,165 @@
     "evidence_path": ".aether-6.0/shots/game-partytoons.png",
     "failure_reason": "",
     "disposition": "loaded-input-unverified"
+  },
+  "ducklings-io|proxy|Desktop|local": {
+    "date": "2026-12-10",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-ducklings-io.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "gobble|proxy|Desktop|local": {
+    "date": "2026-12-10",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-gobble.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "swingo|proxy|Desktop|local": {
+    "date": "2026-12-10",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-swingo.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "moving-truck|proxy|Desktop|local": {
+    "date": "2026-12-10",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-moving-truck.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "funny-shooter-2|proxy|Desktop|local": {
+    "date": "2026-12-10",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-funny-shooter-2.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "super-liquid-soccer|proxy|Desktop|local": {
+    "date": "2026-12-10",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-super-liquid-soccer.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "football-legends|proxy|Desktop|local": {
+    "date": "2026-12-10",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-football-legends.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "short-life|proxy|Desktop|local": {
+    "date": "2026-12-10",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-short-life.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "short-ride|proxy|Desktop|local": {
+    "date": "2026-12-10",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-short-ride.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "dreadhead-parkour|proxy|Desktop|local": {
+    "date": "2026-12-10",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-dreadhead-parkour.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "crazy-cars|proxy|Desktop|local": {
+    "date": "2026-12-10",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-crazy-cars.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "super-star-car|proxy|Desktop|local": {
+    "date": "2026-12-10",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-super-star-car.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "drift-boss|proxy|Desktop|local": {
+    "date": "2026-12-10",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-drift-boss.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "antimatter-dimensions|direct-embed|Desktop|local": {
+    "date": "2026-12-10",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-antimatter-dimensions.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "xibalba|direct-embed|Desktop|local": {
+    "date": "2026-12-10",
+    "load_outcome": "canvas-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-xibalba.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "13th-floor|proxy|Desktop|local": {
+    "date": "2026-12-10",
+    "load_outcome": "canvas-rendered",
+    "time_to_playable_s": 4.2,
+    "input_verified": "yes",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-13th-floor.png",
+    "failure_reason": "",
+    "disposition": "observed-input-change"
   }
 }
