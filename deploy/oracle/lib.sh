@@ -64,8 +64,10 @@ wait_for_health() {
   local attempts="${1:-60}" i status
   for ((i = 1; i <= attempts; i++)); do
     status="$(container_health)"
-    if [[ "$status" == "healthy" ]] &&
-      curl -fsS --max-time 5 http://127.0.0.1:3000/health >/dev/null 2>&1; then
+    # The compose healthcheck already probes /health from inside the container.
+    # A host-side request to 127.0.0.1:3000 is rejected by the origin gate and
+    # would report a healthy app as broken.
+    if [[ "$status" == "healthy" ]]; then
       log "Aether is healthy."
       return 0
     fi
