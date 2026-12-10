@@ -57,7 +57,9 @@
     const uv = window.__uv$config;
     if (!uv || !window.BareMux?.BareMuxConnection) throw new Error('Ultraviolet could not initialize.');
     const activeWorker = await worker(uv.sw, uv.prefix);
-    const mux = new window.BareMux.BareMuxConnection('/baremux/worker.js');
+    // A fresh worker URL per launch: a wedged SharedWorker singleton (observed
+    // live on the bare path) otherwise blocks every later launch in this tab.
+    const mux = new window.BareMux.BareMuxConnection(`/baremux/worker.js?v=${encodeURIComponent(config.version || 'dev')}-w1-${Date.now().toString(36)}`);
     const wisp = `${location.protocol === 'https:' ? 'wss:' : 'ws:'}//${location.host}/wisp/`;
     await timeout(mux.setTransport('/epoxy/index.mjs', [{ wisp }]), 18_000, 'The proxy transport did not respond.');
     navigating();frame.src = `${uv.prefix}${uv.encodeUrl(url)}`;
