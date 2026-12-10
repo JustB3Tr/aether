@@ -7,7 +7,6 @@ import { createCatalog } from '../server/catalog.js';
 
 const gamesData = {
   games: [
-    { id: 'aether-snake', name: 'Snake', url: '/arcade/index.html?game=snake', logo: '/arcade/covers/snake.svg', launch: 'local', local: true, source: 'Aether Originals', httpStatus: 200 },
     { id: 'kept-game', name: 'Kept Game', url: 'https://example.com/game', logo: 'https://example.com/logo.png', launch: 'direct', source: 'Example', httpStatus: 200, category: 'Arcade', featured: true },
     { id: 'duplicate', name: 'Duplicate', url: 'https://example.com/game/', logo: 'https://example.com/logo2.png', launch: 'direct', source: 'Example', httpStatus: 200 },
     { id: 'bad-url', name: 'Bad URL', url: 'not-a-url', logo: '', launch: 'proxy', source: 'Unknown' },
@@ -16,26 +15,21 @@ const gamesData = {
   apps: [],
 };
 
-test('catalog quarantines duplicate and invalid entries, restores local originals', async () => {
+test('catalog quarantines duplicate and invalid entries without deleting ids', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'aether-catalog-'));
   try {
     const catalog = createCatalog({ gamesData, usersDir: dir, deployment: 'hosted' });
     await catalog.initialize();
-    // Local originals are no longer quarantined; they are available as 'local'
-    assert.equal(catalog.get('aether-snake').quarantine, undefined);
-    assert.equal(catalog.get('aether-snake').availability, 'local');
     assert.equal(catalog.get('duplicate').quarantine.code, 'duplicate-url');
     assert.equal(catalog.get('bad-url').quarantine.code, 'invalid-url');
     assert.equal(catalog.get('kept-game').quarantine, undefined);
     assert.equal(catalog.get('legacy-art').artwork.status, 'monogram');
     assert.equal(catalog.get('kept-game').availability, 'direct-embed-unverified');
-    assert.equal(catalog.allItems().length, 5, 'no record is deleted');
-    // publicItems now includes the local original
-    assert.equal(catalog.publicItems().length, 3);
+    assert.equal(catalog.allItems().length, 4, 'no record is deleted');
+    assert.equal(catalog.publicItems().length, 2);
     const summary = catalog.summary();
-    assert.equal(summary.total, 5);
+    assert.equal(summary.total, 4);
     assert.equal(summary.availability.quarantined, 2);
-    assert.equal(summary.availability.local, 1);
     assert.equal(summary.availability['direct-embed-unverified'], 1);
     assert.equal(summary.availability['link-only'], 1);
   } finally { rmSync(dir, { recursive: true, force: true }); }

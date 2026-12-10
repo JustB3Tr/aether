@@ -2,8 +2,6 @@ import { createHash } from 'node:crypto';
 import { createJsonStore } from './store.js';
 import { join } from 'node:path';
 
-const ARCHIVED_PREFIXES = ['/arcade/', '/tools/'];
-
 function normalizeURL(value) {
   try {
     const url = new URL(value);
@@ -34,15 +32,11 @@ export function createCatalog({ gamesData, usersDir, deployment, proxyAvailable 
       record.id = `${slug}-${createHash('sha256').update(String(item.url || item.name || '')).digest('hex').slice(0, 6)}`;
     }
     const url = item.url || '';
-    const local = Boolean(item.local) || ARCHIVED_PREFIXES.some(prefix => String(url).startsWith(prefix));
+    const local = Boolean(item.local);
     const duplicateOf = seenUrls.get(normalizeURL(url) || `id:${record.id}`);
     if (seenIds.has(record.id)) record.quarantine = { reason: 'Duplicate catalog id', code: 'duplicate-id' };
     else if (duplicateOf) record.quarantine = { reason: `Duplicate of ${duplicateOf}`, code: 'duplicate-url' };
     else if (!isRemote(url) && !local) record.quarantine = { reason: 'No valid launch URL', code: 'invalid-url' };
-    else if (local) {
-      // Aether Originals and local tools are restored in 6.0 and served locally.
-      record.launch = 'local';
-    }
     else if (!isRemote(item.logo)) record.artwork = { status: 'monogram', reason: 'No verified remote artwork; generated monogram shown' };
     else record.artwork = { status: 'remote' };
     if (record.quarantine) record.available = false;
