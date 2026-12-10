@@ -1178,5 +1178,165 @@
     "evidence_path": ".aether-6.0/shots/game-rooftop-snipers.png",
     "failure_reason": "",
     "disposition": "loaded-input-unverified"
+  },
+  "ragdoll-hit|proxy|Desktop|local": {
+    "date": "2026-12-10",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-ragdoll-hit.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "boxing-random|proxy|Desktop|local": {
+    "date": "2026-12-10",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-boxing-random.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "volley-random|proxy|Desktop|local": {
+    "date": "2026-12-10",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-volley-random.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "soccer-skills-world-cup|proxy|Desktop|local": {
+    "date": "2026-12-10",
+    "load_outcome": "no-document",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-soccer-skills-world-cup.png",
+    "failure_reason": "Frame ended at about:blank",
+    "disposition": "unverified"
+  },
+  "soccer-skills-euro-cup|proxy|Desktop|local": {
+    "date": "2026-12-10",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-soccer-skills-euro-cup.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "a-small-world-cup|proxy|Desktop|local": {
+    "date": "2026-12-10",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-a-small-world-cup.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "rocket-soccer-derby|proxy|Desktop|local": {
+    "date": "2026-12-10",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-rocket-soccer-derby.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "papa-s-freezeria|proxy|Desktop|local": {
+    "date": "2026-12-10",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-papa-s-freezeria.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "papa-s-pizzeria|proxy|Desktop|local": {
+    "date": "2026-12-10",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-papa-s-pizzeria.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "papa-s-burgeria|proxy|Desktop|local": {
+    "date": "2026-12-10",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-papa-s-burgeria.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "papa-s-sushiria|proxy|Desktop|local": {
+    "date": "2026-12-10",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-papa-s-sushiria.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "stickman-climb-2|proxy|Desktop|local": {
+    "date": "2026-12-10",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-stickman-climb-2.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "stickman-bike|proxy|Desktop|local": {
+    "date": "2026-12-10",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-stickman-bike.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "fancy-pants|proxy|Desktop|local": {
+    "date": "2026-12-10",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-fancy-pants.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "there-is-no-game|proxy|Desktop|local": {
+    "date": "2026-12-10",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-there-is-no-game.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "who-is|proxy|Desktop|local": {
+    "date": "2026-12-10",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-who-is.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
   }
 }
