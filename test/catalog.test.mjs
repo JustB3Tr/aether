@@ -16,22 +16,26 @@ const gamesData = {
   apps: [],
 };
 
-test('catalog quarantines archived, duplicate and invalid entries without deleting ids', async () => {
+test('catalog quarantines duplicate and invalid entries, restores local originals', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'aether-catalog-'));
   try {
     const catalog = createCatalog({ gamesData, usersDir: dir, deployment: 'hosted' });
     await catalog.initialize();
-    assert.equal(catalog.get('aether-snake').quarantine.code, 'archived-original');
+    // Local originals are no longer quarantined; they are available as 'local'
+    assert.equal(catalog.get('aether-snake').quarantine, undefined);
+    assert.equal(catalog.get('aether-snake').availability, 'local');
     assert.equal(catalog.get('duplicate').quarantine.code, 'duplicate-url');
     assert.equal(catalog.get('bad-url').quarantine.code, 'invalid-url');
     assert.equal(catalog.get('kept-game').quarantine, undefined);
     assert.equal(catalog.get('legacy-art').artwork.status, 'monogram');
     assert.equal(catalog.get('kept-game').availability, 'direct-embed-unverified');
     assert.equal(catalog.allItems().length, 5, 'no record is deleted');
-    assert.equal(catalog.publicItems().length, 2);
+    // publicItems now includes the local original
+    assert.equal(catalog.publicItems().length, 3);
     const summary = catalog.summary();
     assert.equal(summary.total, 5);
-    assert.equal(summary.availability.quarantined, 3);
+    assert.equal(summary.availability.quarantined, 2);
+    assert.equal(summary.availability.local, 1);
     assert.equal(summary.availability['direct-embed-unverified'], 1);
     assert.equal(summary.availability['link-only'], 1);
   } finally { rmSync(dir, { recursive: true, force: true }); }

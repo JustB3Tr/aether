@@ -39,7 +39,10 @@ export function createCatalog({ gamesData, usersDir, deployment, proxyAvailable 
     if (seenIds.has(record.id)) record.quarantine = { reason: 'Duplicate catalog id', code: 'duplicate-id' };
     else if (duplicateOf) record.quarantine = { reason: `Duplicate of ${duplicateOf}`, code: 'duplicate-url' };
     else if (!isRemote(url) && !local) record.quarantine = { reason: 'No valid launch URL', code: 'invalid-url' };
-    else if (local) record.quarantine = { reason: 'Aether Originals and local tools are archived in 6.0; source remains in archive/5.x', code: 'archived-original', archive: 'archive/5.x' };
+    else if (local) {
+      // Aether Originals and local tools are restored in 6.0 and served locally.
+      record.launch = 'local';
+    }
     else if (!isRemote(item.logo)) record.artwork = { status: 'monogram', reason: 'No verified remote artwork; generated monogram shown' };
     else record.artwork = { status: 'remote' };
     if (record.quarantine) record.available = false;
@@ -70,7 +73,7 @@ export function createCatalog({ gamesData, usersDir, deployment, proxyAvailable 
     const record = { ...item, ...override, override };
     let availability;
     if (record.quarantine || override.quarantined) availability = 'quarantined';
-    else if (record.launch === 'local') availability = 'archived';
+    else if (record.launch === 'local') availability = 'local';
     // With the proxy installed every remote title opens in the Aether Browser,
     // including those previously kept as direct embeds.
     else if (record.launch === 'direct') availability = proxyAvailable ? 'proxy' : 'direct-embed-unverified';

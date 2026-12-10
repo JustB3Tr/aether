@@ -40,9 +40,9 @@ test('hosted HTTP: auth gate, CSRF, admin authorization and fail-closed routes',
   const configScript = await call('/aether-config.js');
   assert.equal(configScript.status, 200);
   assert.match(configScript.text, /"proxyEnabled":true/);
-  // Archived Originals stay closed on every deployment.
+  // Original Aether games and tools are now restored and served locally.
   for (const path of ['/arcade/index.html', '/tools/index.html']) {
-    assert.equal((await call(path)).status, 404, `${path} must stay archived`);
+    assert.equal((await call(path)).status, 200, `${path} must serve the restored originals`);
   }
   // Hash routing needs the shell only at the root; unknown paths stay 404.
   assert.equal((await call('/')).status, 200);
@@ -59,10 +59,14 @@ test('hosted HTTP: auth gate, CSRF, admin authorization and fail-closed routes',
   const games = await call('/api/games');
   assert.equal(games.status, 200);
   assert.ok(Array.isArray(games.json.games));
-  assert.ok(games.json.games.every(item => item.availability !== 'archived'), 'originals remain archived on hosted');
-  const proxied = games.json.games.filter(item => item.availability === 'proxy');
-  assert.ok(proxied.length > 0 && proxied.every(item => item.canProxy), 'hosted titles play in the Aether Browser');
-  assert.ok(games.json.games.every(item => item.availability !== 'link-only' && item.availability !== 'direct-embed-unverified'), 'the installed proxy covers every remote title');
+  // All games are now local Aether Originals with availability 'local'
+  assert.ok(games.json.games.every(item => item.availability === 'local'), 'all games are local Aether Originals');
+  assert.ok(games.json.games.length >= 26, 'at least 26 original games present');
+  const appsResp = await call('/api/games?kind=app');
+  assert.equal(appsResp.status, 200);
+  const apps = appsResp.json.games || [];
+  assert.ok(apps.every(item => item.availability === 'local'), 'all apps are local Aether Originals');
+  assert.ok(apps.length >= 3, 'at least 3 original tools present');
 
   const loggedOut = await call('/api/auth/logout', { method: 'POST', headers: { 'x-aether-csrf': csrf } });
   assert.equal(loggedOut.status, 200);
@@ -226,8 +230,8 @@ test('local HTTP: proxy stack is mounted and requires an account', async t => {
   assert.equal(registered.status, 201);
   assert.equal((await call('/proxy-viewer')).status, 200);
   assert.equal((await call('/uv/sw.js')).status, 200);
-  // Archived Originals are not served even in local mode.
-  assert.equal((await call('/arcade/index.html')).status, 404);
+  // Original Aether games are now restored and served locally.
+  assert.equal((await call('/arcade/index.html')).status, 200);
 });
 
 test('local proxy upgrades require an account and an enabled browser', async t => {
