@@ -320,8 +320,12 @@ export async function createAether(config, { createProxy } = {}) {
       /^\/[a-f0-9]{32}(?:\/|$)/i.test(pathname);
   };
 
+  // The client uses hash routing, so only the root document needs the shell.
+  // Returning index.html for arbitrary paths made scanners see 200 responses
+  // for probes like /server or /about and generated needless traffic.
+  const shellPaths = new Set(['/', '/index.html']);
   app.use((req, res, next) => {
-    if (req.method !== 'GET' || !req.accepts('html') || req.path.includes('.') || failClosed(req.path)) return next();
+    if (req.method !== 'GET' || !req.accepts('html') || !shellPaths.has(req.path) || failClosed(req.path)) return next();
     res.sendFile(join(ROOT, 'public', 'index.html'));
   });
 

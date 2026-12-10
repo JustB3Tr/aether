@@ -34,6 +34,12 @@ test('hosted HTTP: auth gate, CSRF, admin authorization and fail-closed routes',
     const response = await call(path);
     assert.equal(response.status, 404, `${path} must fail closed`);
   }
+  // Hash routing needs the shell only at the root; unknown paths stay 404.
+  assert.equal((await call('/')).status, 200);
+  assert.equal((await call('/index.html')).status, 200);
+  for (const path of ['/server', '/about', '/console/', '/definitely-not-a-route']) {
+    assert.equal((await call(path)).status, 404, `${path} must not return the shell`);
+  }
   // Even when private audio exists on the build machine, the hosted artifact returns an
   // empty manifest (never the owner's personal files).
   const privateManifest = await call('/sounds/private/manifest.js');

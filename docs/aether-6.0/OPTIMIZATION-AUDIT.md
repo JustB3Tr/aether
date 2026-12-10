@@ -114,20 +114,28 @@ and passkey RP-ID rejection on an IP origin.
 
 Auth coverage moved from 62.59% to 71.96% line (68.15% branch, 74.07% functions).
 
+### 3.8 SPA fallback narrowed
+
+Live Caddy logs showed scanner probes such as `/server`, `/about` and `/console/` receiving the
+SPA shell with HTTP 200. The client uses hash routing, so only `/` and `/index.html` need the
+shell. Every other unknown path now reaches the 404 handler. This reduces misleading 200
+responses and wasted bandwidth. Regression assertions were added to `test/http.test.mjs`.
+
 ## 4. Verification after this pass
 
 | Check | Result |
 | --- | --- |
 | `npm test` | **59 pass, 0 fail** |
-| Line coverage | **81.43%** (from 74.50%) |
-| Branch coverage | **73.12%** (from 71.76%) |
-| Function coverage | **74.66%** (from 66.94%) |
+| Line coverage | **81.33%** (from 74.50%) |
+| Branch coverage | **73.28%** (from 71.76%) |
+| Function coverage | **74.39%** (from 66.94%) |
 | `npm audit --omit=optional` | 0 vulnerabilities |
 | Reports | 100.00% line |
 | Static delivery | 95.56% line |
 | Artwork | 54.49% line |
 | Authentication | 71.96% line |
 | Accounts | 88.26% line |
+| App shell/routes | 82.15% line |
 | Upgrade guard | 100.00% line / branch / functions |
 
 ### Node memory baseline (for the Rust question)
