@@ -89,18 +89,45 @@ Coverage moved from 44.44% to 95.56% line.
 API requests were expected 401s counted as errors. The API path is now included only when
 `AETHER_LOAD_COOKIE` is supplied.
 
+### 3.7 Authentication review
+
+Reviewed `server/auth.js` end to end and fixed:
+
+- Registration scheduled verification mail **after** sending the 201 response but still inside
+  the route's try/catch. A late failure could call `next(error)` on a finished response. The mail
+  work is now isolated in its own async block with its own catch.
+- `/api/auth/recovery` consumed the single-use recovery code before validating the new password.
+  A weak password burned the code. Password policy is now checked first.
+- The Google OIDC callback discarded the result of `applyConfiguredRoles`, so a newly promoted
+  admin could receive a session built from the stale account object. The updated account is now
+  used.
+- Passkey login options included stored credentials for any existing email, even one outside the
+  invite list, leaking account/passkey existence. Only an eligible account contributes
+  `allowCredentials` or a challenge account id.
+- Google linking checked only the client id (not the secret), re-created `createHash` with a
+  dynamic import, and did not prune expired OIDC states. All three are corrected.
+- Removed the unused `accountSummary` helper.
+
+Added `test/auth.test.mjs` for session listing/revocation/logout-all, recovery-code retention,
+password-change reauthentication and session rotation, OIDC PKCE start plus fail-closed callbacks,
+and passkey RP-ID rejection on an IP origin.
+
+Auth coverage moved from 62.59% to 71.96% line (68.15% branch, 74.07% functions).
+
 ## 4. Verification after this pass
 
 | Check | Result |
 | --- | --- |
-| `npm test` | **54 pass, 0 fail** |
-| Line coverage | **78.88%** (from 74.50%) |
-| Branch coverage | **72.96%** (from 71.76%) |
-| Function coverage | **71.54%** (from 66.94%) |
+| `npm test` | **59 pass, 0 fail** |
+| Line coverage | **81.43%** (from 74.50%) |
+| Branch coverage | **73.12%** (from 71.76%) |
+| Function coverage | **74.66%** (from 66.94%) |
 | `npm audit --omit=optional` | 0 vulnerabilities |
 | Reports | 100.00% line |
 | Static delivery | 95.56% line |
 | Artwork | 54.49% line |
+| Authentication | 71.96% line |
+| Accounts | 88.26% line |
 | Upgrade guard | 100.00% line / branch / functions |
 
 ### Node memory baseline (for the Rust question)
@@ -134,10 +161,10 @@ The first experiment should then be a narrow benchmark or one hot component, not
 
 ## 6. Remaining targets
 
-- `server/auth.js` uncovered branches: passkey flows, OIDC callback paths, recovery and session
-  revocation (auth is 62.59% at baseline).
+- `server/auth.js` remaining uncovered branches: real passkey registration/authentication
+  ceremonies, the Google token-exchange half of the OIDC callback, and account export/deletion.
 - `server/proxy.js` engine-specific paths and Rammerhead/Wisp integration.
-- `server/accounts.js` and `server/admin.js` uncovered error paths.
+- `server/admin.js` uncovered error paths (accounts is now 88.26% line).
 - Frontend `public/app.js` render cost and event-listener hygiene.
 - Artwork network path (`fetchArtwork`) with an injected DNS/HTTP layer.
 - A real ARM64 run once Oracle A1 capacity is available.

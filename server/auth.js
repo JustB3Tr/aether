@@ -125,10 +125,6 @@ export function createAuth({ config, accounts, profiles, audit, analytics, flags
     next();
   }
 
-  function accountSummary(account) {
-    return { ...accounts.publicAccount(account), csrf: null };
-  }
-
   // Invite-only gate. With no configured list, any email is allowed (development default).
   const emailAllowed = email => !config.allowedEmails.length || config.allowedEmails.includes(normalizeEmail(email));
 
@@ -247,12 +243,16 @@ export function createAuth({ config, accounts, profiles, audit, analytics, flags
       audit({ action: 'auth.register', actor: account.id, target: account.id });
       res.status(201).json({ ...result, recoveryCodes: codes, emailVerification: mailer ? 'sent' : 'unavailable' });
       if (mailer) {
-        const token = randomBytes(24).toString('base64url');
-        const updated = await accounts.loadAccount(account.id);
-        updated.emailVerification = { tokenHash: createHash('sha256').update(token).digest('hex'), expires: now() + 24 * 60 * 60 * 1000 };
-        await accounts.saveAccount(updated);
-        const origin = config.appOrigin || requestOrigin(req).origin;
-        void sendMail({ to: email, subject: 'Verify your Aether email', text: `Open ${origin}/api/auth/verify-email?token=${token} to verify your email.` }).catch(() => {});
+        // The response is already sent: this block must never reach next(error).
+        void (async () => {
+          const token = randomBytes(24).toString('base64url');
+          const updated = await accounts.loadAccount(account.id);
+          if (!updated) return;
+          updated.emailVerification = { tokenHash: createHash('sha256').update(token).digest('hex'), expires: now() + 24 * 60 * 60 * 1000 };
+          await accounts.saveAccount(updated);
+          const origin = config.appOrigin || requestOrigin(req).origin;
+          await sendMail({ to: email, subject: 'Verify your Aether email', text: `Open ${origin}/api/auth/verify-email?token=${token} to verify your email.` });
+        })().catch(error => console.error('[auth] verification mail failed:', error.message));
       }
     } catch (error) { next(error); }
   });
@@ -315,9 +315,11 @@ export function createAuth({ config, accounts, profiles, audit, analytics, flags
     try {
       requireFreshRequest(req);
       if (!limits.recovery.take(clientIP(req))) throw apiError(429, 'Too many recovery attempts. Try again later');
+      // Validate before consuming the single-use code, so a weak password does
+      // not burn the user's only recovery credential.
+      validatePassword(req.body?.newPassword);
       const account = await accounts.consumeRecoveryCode(req.body?.email, req.body?.code);
       if (!account || !emailAllowed(account.email)) throw apiError(401, 'Email or recovery code is incorrect');
-      validatePassword(req.body?.newPassword);
       await accounts.setPassword(account.id, req.body.newPassword);
       const fresh = await accounts.loadAccount(account.id);
       const codes = await accounts.issueRecoveryCodes(account.id);
@@ -406,12 +408,14 @@ export function createAuth({ config, accounts, profiles, audit, analytics, flags
       if (!limits.passkey.take(clientIP(req))) throw apiError(429, 'Too many passkey attempts');
       const email = normalizeEmail(req.body?.email || '');
       const account = email ? await accounts.findAccountByEmail(email) : null;
+      // Do not reveal whether a non-invited address exists or has passkeys.
+      const eligible = account && emailAllowed(account.email) ? account : null;
       const options = await generateAuthenticationOptions({
         rpID: rpID(req),
         userVerification: 'preferred',
-        allowCredentials: account?.passkeys?.map(passkey => ({ id: passkey.credentialId, transports: passkey.transports })) || [],
+        allowCredentials: eligible?.passkeys?.map(passkey => ({ id: passkey.credentialId, transports: passkey.transports })) || [],
       });
-      const challenge = storeChallenge('login', { challenge: options.challenge, accountId: account?.id || null });
+      const challenge = storeChallenge('login', { challenge: options.challenge, accountId: eligible?.id || null });
       res.json({ options, challengeId: challenge });
     } catch (error) { next(error); }
   });
@@ -509,7 +513,7 @@ export function createAuth({ config, accounts, profiles, audit, analytics, flags
         await profiles.ensureProfile(account);
         analytics.signup();
       }
-      await applyConfiguredRoles(account);
+      account = await applyConfiguredRoles(account);
       const { token } = accounts.createSession(account, { userAgent: req.headers['user-agent'] || '' });
       res.cookie(isSecure(req) ? SECURE_SESSION_COOKIE : SESSION_COOKIE, token, {
         httpOnly: true, sameSite: 'lax', secure: isSecure(req), path: '/', maxAge: config.sessionDays * 24 * 60 * 60 * 1000,
@@ -523,14 +527,14 @@ export function createAuth({ config, accounts, profiles, audit, analytics, flags
 
   router.post('/oidc/google/link', requireAuth, requireCsrf, requireReauth, async (req, res, next) => {
     try {
-      if (!config.googleClientId) throw apiError(404, 'Google sign-in is not configured');
+      if (!config.googleClientId || !config.googleClientSecret) throw apiError(404, 'Google sign-in is not configured');
       // Linking uses the same verified callback; store the intended account.
       const state = randomBytes(24).toString('base64url');
       const nonce = randomBytes(24).toString('base64url');
       const verifier = randomBytes(32).toString('base64url');
-      const { createHash } = await import('node:crypto');
       const redirectUri = `${config.appOrigin || requestOrigin(req).origin}/api/auth/oidc/google/callback`;
       oidcStates.set(state, { nonce, verifier, redirectUri, linkAccountId: req.auth.account.id, expires: now() + 10 * 60 * 1000 });
+      for (const [key, value] of oidcStates) if (value.expires < now()) oidcStates.delete(key);
       res.cookie('aether_oidc_state', state, { httpOnly: true, sameSite: 'lax', secure: isSecure(req), path: '/api/auth/oidc/google', maxAge: 10 * 60 * 1000 });
       const params = new URLSearchParams({
         client_id: config.googleClientId, redirect_uri: redirectUri, response_type: 'code',
@@ -583,6 +587,6 @@ export function createAuth({ config, accounts, profiles, audit, analytics, flags
 
   return {
     router, attachSession, requireAuth, requireAdmin, requireCsrf, requireReauth,
-    csrfToken, accountSummary, requestOrigin, sameOrigin, limits, clientIP, isSecure, parseCookies, sessionCookieName: cookieName,
+    csrfToken, requestOrigin, sameOrigin, limits, clientIP, isSecure, parseCookies, sessionCookieName: cookieName,
   };
 }
