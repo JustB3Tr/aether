@@ -66,12 +66,12 @@ Observed on the local hosted instance (`127.0.0.1:15100`) and local proxy instan
 
 ### Catalog sampling in the local proxy (Playwright Chromium)
 
-`tools/game-check.mjs` launches each game through its authorized route, inspects the real frame document with Playwright's frame API, clicks the game, and presses ArrowLeft/ArrowRight/Space. It records a change only when the page state actually changed. **134 entries** were sampled on 2026-12-09 (of 275):
+`tools/game-check.mjs` launches each game through its authorized route, inspects the real frame document with Playwright's frame API, clicks the game, and presses ArrowLeft/ArrowRight/Space. It records a change only when the page state actually changed. **150 entries** were sampled on 2026-12-09 (of 275):
 
 | Outcome | Count | Examples |
 | --- | --- | --- |
 | State changed after input | 16 | 2048, Slope, Wordle, Little Alchemy, Trimps, The Evolution of Trust, Kittens Game, Candy Box 2, Kirka.io, Starblast.io, Wings.io, Shell Shockers, Smash Karts, Zombs Royale, CrazyGames, Sudoku |
-| Rendered, input not verified | 102 | Tetris, Solitaire, Crossy Road, Q1K3, ZType, all sampled js13k entries, OvO, Paper.io, Slither.io, Diep.io, TagPro, MooMoo.io |
+| Rendered, input not verified | 118 | Tetris, Solitaire, Crossy Road, Q1K3, ZType, all sampled js13k entries, OvO, Paper.io, Slither.io, Diep.io, TagPro, MooMoo.io |
 | Blocked or no document | 15 | Cookie Clicker and Chess (Cloudflare challenge), Run 3, Duck Life 4 and Bloxorz (Coolmath error document), Fireboy & Watergirl and Table Tennis World Tour (blank frame), HaxBall, Slow Roads and TETR.IO (no frame appeared) |
 
 This is not proof of a full playable session; it proves the page rendered and, for sixteen titles, that input changed state. Every other entry stays `shipped-unverified`. The matrix has 1,346 rows.

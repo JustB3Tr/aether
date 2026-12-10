@@ -1338,5 +1338,165 @@
     "evidence_path": ".aether-6.0/shots/game-who-is.png",
     "failure_reason": "",
     "disposition": "loaded-input-unverified"
+  },
+  "brain-test-tricky-puzzles|proxy|Desktop|local": {
+    "date": "2026-12-10",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-brain-test-tricky-puzzles.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "big-tall-small|proxy|Desktop|local": {
+    "date": "2026-12-10",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-big-tall-small.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "block-the-pig|proxy|Desktop|local": {
+    "date": "2026-12-10",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-block-the-pig.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "sushi-party|proxy|Desktop|local": {
+    "date": "2026-12-10",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-sushi-party.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "snake-is-mlg-edition|proxy|Desktop|local": {
+    "date": "2026-12-10",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-snake-is-mlg-edition.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "venge-io|proxy|Desktop|local": {
+    "date": "2026-12-10",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-venge-io.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "war-of-sticks|proxy|Desktop|local": {
+    "date": "2026-12-10",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-war-of-sticks.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "sword-masters|proxy|Desktop|local": {
+    "date": "2026-12-10",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-sword-masters.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "vectaria-io|proxy|Desktop|local": {
+    "date": "2026-12-10",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-vectaria-io.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "narrow-one|proxy|Desktop|local": {
+    "date": "2026-12-10",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-narrow-one.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "raft-wars-multiplayer|proxy|Desktop|local": {
+    "date": "2026-12-10",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-raft-wars-multiplayer.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "rabbit-samurai|proxy|Desktop|local": {
+    "date": "2026-12-10",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-rabbit-samurai.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "jumping-shell|proxy|Desktop|local": {
+    "date": "2026-12-10",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-jumping-shell.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "temple-of-boom|proxy|Desktop|local": {
+    "date": "2026-12-10",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-temple-of-boom.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "duo-survival|proxy|Desktop|local": {
+    "date": "2026-12-10",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-duo-survival.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "tube-jumpers|proxy|Desktop|local": {
+    "date": "2026-12-10",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-tube-jumpers.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
   }
 }
