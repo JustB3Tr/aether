@@ -1,8 +1,9 @@
 # Aether 6.0 deployment readiness (no provisioning performed)
 
-Status: **planning and local validation only**. Nothing was provisioned, purchased, deployed,
-or changed in DNS. This document is part of the release-candidate packet and requires owner
-approval before any infrastructure action.
+Status: **deployment automation built; nothing provisioned**. The Oracle bundle lives in
+`deploy/oracle/` and the step-by-step procedure is [ORACLE-SETUP.md](ORACLE-SETUP.md). Nothing was
+provisioned, purchased, deployed, or changed in DNS. This document is part of the
+release-candidate packet and requires owner approval before any infrastructure action.
 
 ## 1. Deployment modes
 
@@ -104,7 +105,8 @@ Hosted (public artifact):
 docker build --build-arg AETHER_VERSION=6.0.0 -t aether:6.0.0 .
 docker run -d --name aether -e NODE_ENV=production -e AETHER_DEPLOYMENT=hosted `
   -e AETHER_APP_ORIGIN=https://aether.example.com -e AETHER_ADMIN_EMAIL=owner@example.com `
-  -p 127.0.0.1:3000:3000 -v aether-data:/app/userdata aether:6.0.0
+  -p 127.0.0.1:3000:3000 -v aether-data:/app/userdata `
+  -v "${PWD}/media/meme:/app/media/meme:ro" aether:6.0.0
 ```
 
 Local (owner's machine, full browser):
@@ -170,3 +172,14 @@ backups (`system/`, `backups/`). Mount it explicitly. Container replacement must
 - [ ] Go live
 
 Until then the deliverable is a local release candidate only.
+
+## 12. Oracle deployment bundle
+
+`deploy/oracle/` contains the runnable pieces: `install.sh`, `update.sh`, `backup.sh`,
+`restore.sh`, `check-env.sh`, the hosted Compose stack, the Caddy template, systemd units and the
+Windows media-transfer helper. `.github/workflows/publish-image.yml` builds and publishes the
+multi-arch image to GHCR.
+
+The licensed meme pack is not in git and not in the image. It is copied to
+`/opt/aether/media/meme` on the server and mounted read-only; `/api/sounds/:file` serves it only to
+signed-in users. This keeps the repository and the public image free of the licensed audio.

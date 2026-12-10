@@ -1,0 +1,12 @@
+[Unit]
+Description=Check for and apply an Aether image update
+After=aether.service network-online.target docker.service
+Wants=network-online.target
+ConditionPathExists=/opt/aether/aether.env
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/aether
+ExecStart=/opt/aether/update.sh
+TimeoutStartSec=30min
+Nice=10

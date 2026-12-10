@@ -1,0 +1,16 @@
+# Aether 6.0 hosted TLS. Caddy obtains and renews free ACME certificates.
+# __DOMAIN__ is replaced by install.sh.
+__DOMAIN__ {
+	encode zstd gzip
+	reverse_proxy aether:3000
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		-Server
+	}
+
+	log {
+		output stdout
+		format console
+	}
+}

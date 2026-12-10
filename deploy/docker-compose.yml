@@ -15,6 +15,9 @@ services:
       - "127.0.0.1:3000:3000"
     volumes:
       - aether-data:/app/userdata
+      # Licensed meme pack: private server-side media, never baked into the image.
+      # Create this directory and copy the pack there before starting.
+      - ../media/meme:/app/media/meme:ro
     read_only: true
     tmpfs:
       - /tmp:size=64m

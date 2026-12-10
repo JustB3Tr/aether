@@ -53,8 +53,9 @@ Set `AETHER_DEPLOYMENT=hosted` to exercise the public artifact. No API keys are 
 | `hosted` (default in production) | Direct-link launcher only | Public instance |
 
 Production requires `AETHER_APP_ORIGIN`. See [deployment readiness](docs/aether-6.0/DEPLOYMENT.md)
-for the zero-cost Oracle plan, TLS, persistence, backup and rollback runbooks. Nothing is
-provisioned by this repository.
+for the zero-cost Oracle plan, TLS, persistence, backup and rollback runbooks, and
+[Oracle Always Free setup](docs/aether-6.0/ORACLE-SETUP.md) for the exact ARM instance and
+auto-update procedure. Nothing is provisioned by this repository.
 
 ## Accounts and administration
 

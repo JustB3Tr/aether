@@ -1,0 +1,81 @@
+name: aether
+
+# Aether 6.0 hosted stack for a single Oracle Cloud ARM instance.
+# The licensed meme pack is NOT in this image: it is mounted read-only from
+# ./media/meme and served only through the authenticated /api/sounds route.
+
+services:
+  aether:
+    image: ${AETHER_IMAGE:-ghcr.io/justb3tr/aether:latest}
+    container_name: aether
+    restart: unless-stopped
+    env_file:
+      - ./aether.env
+    environment:
+      AETHER_DEPLOYMENT: hosted
+      NODE_ENV: production
+      # Caddy is pinned below, so Node can trust its forwarded headers.
+      AETHER_TRUSTED_PROXY_IPS: 172.28.0.3
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - ./userdata:/app/userdata
+      - ./media/meme:/app/media/meme:ro
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    mem_limit: 1g
+    cpus: "1.0"
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://localhost:3000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+    networks:
+      aether-net:
+        ipv4_address: 172.28.0.2
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: aether-caddy
+    restart: unless-stopped
+    depends_on:
+      aether:
+        condition: service_healthy
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    networks:
+      aether-net:
+        ipv4_address: 172.28.0.3
+
+networks:
+  aether-net:
+    ipam:
+      config:
+        - subnet: 172.28.0.0/16
+
+volumes:
+  caddy-data:
+  caddy-config:

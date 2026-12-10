@@ -18,17 +18,19 @@ jobs:
         with:
           context: .
           platforms: linux/amd64
-          tags: aether:5.0.0
+          tags: aether:6.0.0
           load: true
           push: false
       - name: Smoke test container
         shell: bash
         run: |
           set -euo pipefail
-          docker run --detach --name aether-smoke --publish 127.0.0.1:13000:3000 aether:5.0.0
+          docker run --detach --name aether-smoke --publish 127.0.0.1:13000:3000 aether:6.0.0
           trap 'docker logs aether-smoke || true; docker rm -f aether-smoke || true' EXIT
           for i in $(seq 1 30); do
-            if curl --fail --silent http://127.0.0.1:13000/health; then
+            # Query from inside the container: the published host port is not a
+            # trusted loopback peer, so the app correctly rejects its Host header.
+            if docker exec aether-smoke curl --fail --silent http://localhost:3000/health; then
               exit 0
             fi
             sleep 2
@@ -39,8 +41,8 @@ jobs:
         if: success() || failure()
         shell: bash
         run: |
-          if docker image inspect aether:5.0.0 >/dev/null 2>&1; then
-            docker save aether:5.0.0 | gzip -1 > aether-image-linux-amd64.tar.gz
+          if docker image inspect aether:6.0.0 >/dev/null 2>&1; then
+            docker save aether:6.0.0 | gzip -1 > aether-image-linux-amd64.tar.gz
             sha256sum aether-image-linux-amd64.tar.gz > aether-image-linux-amd64.sha256
           fi
       - name: Upload Docker image artifacts
