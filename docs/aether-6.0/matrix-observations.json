@@ -1498,5 +1498,165 @@
     "evidence_path": ".aether-6.0/shots/game-tube-jumpers.png",
     "failure_reason": "",
     "disposition": "loaded-input-unverified"
+  },
+  "two-button-bounce|proxy|Desktop|local": {
+    "date": "2026-12-10",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-two-button-bounce.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "murder|proxy|Desktop|local": {
+    "date": "2026-12-10",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-murder.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "idle-ants|proxy|Desktop|local": {
+    "date": "2026-12-10",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-idle-ants.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "idle-mining-empire|proxy|Desktop|local": {
+    "date": "2026-12-10",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-idle-mining-empire.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "my-perfect-hotel|proxy|Desktop|local": {
+    "date": "2026-12-10",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-my-perfect-hotel.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "cow-bay|proxy|Desktop|local": {
+    "date": "2026-12-10",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-cow-bay.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "olly-the-paw|proxy|Desktop|local": {
+    "date": "2026-12-10",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-olly-the-paw.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "watermelon-drop|proxy|Desktop|local": {
+    "date": "2026-12-10",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-watermelon-drop.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "woody-sort|proxy|Desktop|local": {
+    "date": "2026-12-10",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-woody-sort.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "apple-worm|proxy|Desktop|local": {
+    "date": "2026-12-10",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-apple-worm.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "longcat|proxy|Desktop|local": {
+    "date": "2026-12-10",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-longcat.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "sling-kong|proxy|Desktop|local": {
+    "date": "2026-12-10",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-sling-kong.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "fish-eat-fish|proxy|Desktop|local": {
+    "date": "2026-12-10",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-fish-eat-fish.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "tag|proxy|Desktop|local": {
+    "date": "2026-12-10",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-tag.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "make-it-meme|proxy|Desktop|local": {
+    "date": "2026-12-10",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-make-it-meme.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "partytoons|proxy|Desktop|local": {
+    "date": "2026-12-10",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-partytoons.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
   }
 }

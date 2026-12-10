@@ -31,9 +31,9 @@ export async function bootAether(env = {}) {
   };
 }
 
-export function client(base) {
-  let cookie = '';
-  return async function call(path, { method = 'GET', body, headers = {} } = {}) {
+export function client(base, initialCookie = '') {
+  let cookie = initialCookie;
+  async function call(path, { method = 'GET', body, headers = {} } = {}) {
     const merged = { origin: new URL(base).origin, 'x-aether-request': '1', ...headers };
     if (cookie) merged.cookie = cookie;
     if (body !== undefined) merged['content-type'] = 'application/json';
@@ -44,9 +44,12 @@ export function client(base) {
     const setCookie = response.headers.getSetCookie?.() || [];
     if (setCookie.length) cookie = setCookie.map(value => value.split(';')[0]).join('; ');
     let json = null;
-    try { json = await response.json(); } catch {}
-    return { status: response.status, json, headers: response.headers };
-  };
+    let text = '';
+    try { text = await response.text(); json = JSON.parse(text); } catch {}
+    return { status: response.status, json, text, headers: response.headers };
+  }
+  call.cookie = () => cookie;
+  return call;
 }
 
 export const PASSWORD = 'correct horse battery staple';

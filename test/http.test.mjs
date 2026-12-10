@@ -32,6 +32,11 @@ test('hosted HTTP: auth gate, CSRF, admin authorization and fail-closed routes',
     const response = await call(path);
     assert.equal(response.status, 404, `${path} must fail closed`);
   }
+  // Even when private audio exists on the build machine, the hosted artifact returns an
+  // empty manifest (never the owner's personal files).
+  const privateManifest = await call('/sounds/private/manifest.js');
+  assert.equal(privateManifest.status, 200);
+  assert.match(privateManifest.text, /export default \[\]/);
 
   const games = await call('/api/games');
   assert.equal(games.status, 200);
