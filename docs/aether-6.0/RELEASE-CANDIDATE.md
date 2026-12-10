@@ -147,8 +147,8 @@ availability, home-region constraint. Full plan in `DEPLOYMENT.md`.
 | Public account gate and secure admin access | **Pass** (tests + browser) |
 | Sync and legacy preservation proven with fixtures | **Pass** |
 | No hosted proxy/bypass endpoints | **Pass** (clean no-proxy install boots; routes 404) |
-| Keyboard/mobile/reduced-motion checks | **Pass** (automated in Chromium/Firefox/WebKit, including 320-390 px and 200% text; a real screen-reader session was not performed) |
-| No critical/high exploitable vulnerability | **Partial** (no critical; hosted dependency audit is now clean, the local proxy chain still has 8 documented advisories) |
+| Keyboard/mobile/reduced-motion checks | **Pass** (automated in Chromium/Firefox/WebKit, including 320-390 px and 200% text; the owner accepted this instead of a manual screen-reader session, targeting laptop/desktop) |
+| No critical/high exploitable vulnerability | **Accepted** (no critical; hosted audit clean; the 8 local-proxy DoS advisories were accepted by the owner on 2026-12-10 with mitigations) |
 | ARM64 validation and verified $0 plan | **Partial** (plan verified; arm64 images built and started under emulation, native hardware pending) |
 | Local hosted smoke, restart persistence, restore/rollback drill | **Partial** (hosted smoke on amd64+arm64 images and the restore drill pass; restart persistence exercised in dev; a real production-volume rollback drill was not run) |
 

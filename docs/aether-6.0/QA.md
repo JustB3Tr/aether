@@ -169,6 +169,6 @@ volume measurement.
 
 - Full catalog playability (964 matrix rows; none verified playable end-to-end).
 - Google OIDC with real Google credentials (no credentials provided).
-- Real mobile devices and a real screen-reader session.
+- Real mobile devices and a real screen-reader session (owner accepted the automated three-engine + axe results on 2026-12-10; the product targets laptop/desktop).
 - Native ARM64 hardware (emulated arm64 images build and run).
 - Multi-instance deployment, production traffic, and production backup volume.

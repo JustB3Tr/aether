@@ -40,7 +40,7 @@ Severity reflects exploitability in the 6.0 configuration.
 | # | Severity | Finding | Status |
 | --- | --- | --- | --- |
 | S1 | High (5.5.2) | No account authentication; profile UUID was a bearer capability | **Fixed** in 6.0 (accounts + server-side authorization) |
-| S2 | High (local only) | Dependency advisories in the local proxy chain (`ws` pong DoS, `ip` SSRF classification, Hammerhead/RH chain) | **Open** - local deployment only, omitted from hosted installs; mitigated by bounded buffers, rate limits and account gating |
+| S2 | High (local only) | Dependency advisories in the local proxy chain (`ws` pong DoS, `ip` SSRF classification, Hammerhead/RH chain) | **Accepted by the owner (2026-12-10)** - local-only build, account-gated, bounded buffers/rates; the hosted artifact omits the proxy entirely and audits clean |
 | S3 | High | `body-parser`/`qs` DoS advisories (Express 4) | **Resolved for the hosted artifact** - the lockfile now resolves body-parser 1.20.9 and qs 6.16.2; `npm audit --omit=optional` reports **0 vulnerabilities**. The full local tree still reports proxy-chain advisories (S2). |
 | S5 | Moderate | Email verification needs SMTP; without it accounts are not email-verified | **Open / documented** - recovery codes provide safe password recovery. A hosted launch that requires verified email must configure SMTP (OCI Email Delivery has a free monthly allowance). |
 | S6 | Moderate | Third-party game embeds are unverified; a site can refuse framing or behave maliciously | **Open / by design** - sandbox, credentialless frames, external fallback, no Aether saves exposed to them. Not claimed playable until tested. |
@@ -84,7 +84,7 @@ A separate reviewer subagent audited the 6.0 diff read-only. Its findings and di
 
 ## 6. Launch blockers
 
-1. Address S2/S3 or formally accept them with the mitigations above.
-2. Configure SMTP if verified email is required (S5).
+1. ~~Address S2/S3 or formally accept them~~ - S2 accepted by the owner on 2026-12-10; the hosted dependency audit is clean (S3 resolved for the hosted artifact).
+2. Configure SMTP if verified email is required (S5) - the owner may skip it; recovery codes cover resets.
 3. Validate on native ARM64 hardware (emulated arm64 build/start passed).
 4. A real independent review must confirm this table before launch.
