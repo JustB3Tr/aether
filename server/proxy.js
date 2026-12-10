@@ -17,6 +17,7 @@ import { WebSocketServer } from 'ws';
 import rammerhead from '@rubynetwork/rammerhead';
 import rammerheadConfig from '@rubynetwork/rh/src/config.js';
 import { PublicDestinations, TokenBuckets, installRammerheadGuard, rammerheadSessionPath } from '../security/public-guard.js';
+import { authorizeBrowserUpgrade } from '../security/upgrade-guard.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, '..');
@@ -216,9 +217,15 @@ export function createProxy({ config, accounts, flags, security, version }) {
     `);
   });
 
-  function authorizedUpgrade(req) {
+  async function authorizeUpgrade(req) {
     const token = sessionToken(req);
-    return token ? accounts.validateSession(token) : Promise.resolve(null);
+    const session = token ? await accounts.validateSession(token) : null;
+    return authorizeBrowserUpgrade({
+      session,
+      browserEnabled: !flags || flags.get().browser,
+      origin: req.headers.origin || '',
+      expectedOrigin: config.proxyOrigin || config.appOrigin,
+    });
   }
 
   async function handleUpgrade(req, socket, head) {
@@ -227,8 +234,10 @@ export function createProxy({ config, accounts, flags, security, version }) {
       socket.write('HTTP/1.1 429 Too Many Requests\r\nConnection: close\r\n\r\n');
       return socket.destroy();
     }
-    if (!await authorizedUpgrade(req)) {
-      socket.write('HTTP/1.1 401 Unauthorized\r\nConnection: close\r\n\r\n');
+    const authorization = await authorizeUpgrade(req);
+    if (!authorization.ok) {
+      const reason = authorization.status === 401 ? 'Unauthorized' : 'Forbidden';
+      socket.write(`HTTP/1.1 ${authorization.status} ${reason}\r\nConnection: close\r\n\r\n`);
       return socket.destroy();
     }
     proxyConnections.set(ip, (proxyConnections.get(ip) || 0) + 1);

@@ -47,13 +47,15 @@ Severity reflects exploitability in the 6.0 configuration.
 | S7 | Moderate (local only) | The local proxy shares the app origin (the 6.0 client does not wire a second proxy origin). Proxied content is same-origin with the API: it cannot read the HttpOnly session cookie, but it can read same-origin GET responses and the CSRF value returned by `/api/auth/status`. | **Open / accepted for local mode** - the browser is an owner-only local feature behind the account gate; use it only for destinations you trust. Hosted mode has no proxy. A fully isolated proxy origin remains future work. |
 | S8 | Low | In-memory rate limits and sessions reset on restart | **Accepted** - single-instance design; sessions are persisted, rate buckets are not. |
 | S9 | Low | Legacy local artwork had unrecorded provenance | **Mitigated** - legacy logos are not served in 6.0; monogram covers are generated instead, files preserved in the archive. |
+| S10 | Low (local only) | Proxy WebSocket upgrades checked only the account session, not the admin browser flag or request origin | **Fixed** - `security/upgrade-guard.js` now requires a session, an enabled browser flag and the exact expected origin before Wisp/Bare/Rammerhead upgrades; unit tests added |
 
 ## 4. Verification performed
 
 - `npm audit --omit=dev`: 11 advisories (5 high, 6 moderate, 0 critical), mostly proxy chain.
 - Hosted install (`--omit=optional`): 2 advisories (body-parser high, qs moderate).
 - Automated tests cover auth, CSRF, admin authorization, cross-account isolation, hosted
-  fail-closed routes, config validation, proxy-header trust and backup checksum/tamper refusal.
+  fail-closed routes, config validation, proxy-header trust, proxy upgrade authorization and
+  backup checksum/tamper refusal.
 - Browser check: hosted shell has no console errors; local proxy loaded example.com through
   Ultraviolet, Scramjet and Rammerhead.
 

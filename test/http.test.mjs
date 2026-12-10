@@ -210,3 +210,40 @@ test('local HTTP: proxy stack is mounted and requires an account', async t => {
   // Archived Originals are not served even in local mode.
   assert.equal((await call('/arcade/index.html')).status, 404);
 });
+
+test('local proxy upgrades require an account and an enabled browser', async t => {
+  const app = await bootAether({ AETHER_DEPLOYMENT: 'local' });
+  t.after(() => app.close());
+  const call = client(app.base);
+  const origin = new URL(app.base).origin;
+  const upgradeRequest = (cookie = '') => ({
+    headers: { cookie, host: new URL(app.base).host, origin },
+    socket: { remoteAddress: '127.0.0.1' },
+    url: '/wisp/',
+  });
+  const upgradeSocket = () => {
+    const chunks = [];
+    let destroyed = false;
+    return {
+      chunks,
+      write(chunk) { chunks.push(String(chunk)); return true; },
+      destroy() { destroyed = true; },
+      on() {},
+      once() {},
+      setTimeout() {},
+      get destroyed() { return destroyed; },
+    };
+  };
+
+  const anonymous = upgradeSocket();
+  await app.aether.proxy.handleUpgrade(upgradeRequest(), anonymous, Buffer.alloc(0));
+  assert.match(anonymous.chunks.join(''), /401 Unauthorized/);
+
+  const registered = await call('/api/auth/register', { method: 'POST', body: { email: 'upgrade@example.test', password: PASSWORD } });
+  assert.equal(registered.status, 201);
+  await app.aether.flags.set({ browser: false });
+
+  const disabled = upgradeSocket();
+  await app.aether.proxy.handleUpgrade(upgradeRequest(call.cookie()), disabled, Buffer.alloc(0));
+  assert.match(disabled.chunks.join(''), /403 Forbidden/);
+});
