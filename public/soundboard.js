@@ -2,12 +2,14 @@
    /sounds/. No external audio, no uploads, no runtime audio dependencies. */
 
 import SOUND_MANIFEST from './sounds/manifest.js';
+import MEME_MANIFEST from './sounds/meme-manifest.js';
 
 const RECENT_KEY = 'aether6_soundboard_recent';
 const VOLUME_KEY = 'aether6_soundboard_volume';
 const MAX_RECENT = 10;
 const MAX_VOICES = 6;
-const GROUPS = ['Farts', 'Reactions', 'Cartoon'];
+const GROUPS = ['Farts', 'Reactions', 'Cartoon', 'Meme pack'];
+const MEME_LIMIT = 120;
 
 const state = {
   context: null,
@@ -17,6 +19,7 @@ const state = {
   recent: readJSON(RECENT_KEY, []),
   privateSounds: [],
   privateQuery: '',
+  memeQuery: '',
   filter: 'all',
   volume: Number.isFinite(Number(readJSON(VOLUME_KEY, null))) ? Number(readJSON(VOLUME_KEY, 0.3)) : 0.3,
   wired: false,
@@ -54,7 +57,7 @@ function beginVoice() {
 }
 
 async function playSound(id) {
-  const sound = SOUND_MANIFEST.find(item => item.id === id) || state.privateSounds.find(item => item.id === id);
+  const sound = SOUND_MANIFEST.find(item => item.id === id) || MEME_MANIFEST.find(item => item.id === id) || state.privateSounds.find(item => item.id === id);
   if (!sound) return;
   const ctx = context();
   let buffer = state.buffers.get(id);
@@ -139,10 +142,18 @@ export function soundboardView() {
       ${GROUPS.map(group => `<button type="button" class="chip" data-filter="${escapeHTML(group)}" aria-pressed="${state.filter === group}">${escapeHTML(group)}</button>`).join('')}
     </div>
 
-    ${GROUPS.map(group => `<section class="sound-section" data-sound-section="${escapeHTML(group)}" aria-labelledby="sound-${group.toLowerCase()}">
+    ${['Farts', 'Reactions', 'Cartoon'].map(group => `<section class="sound-section" data-sound-section="${escapeHTML(group)}" aria-labelledby="sound-${group.toLowerCase()}">
       <h2 id="sound-${group.toLowerCase()}">${escapeHTML(group)}</h2>
       <div class="sound-grid">${SOUND_MANIFEST.filter(sound => sound.group === group).map(pad).join('')}</div>
     </section>`).join('')}
+
+    <section class="sound-section" data-sound-section="Meme pack" aria-labelledby="sound-meme-pack">
+      <div class="row-between"><h2 id="sound-meme-pack">Meme pack</h2><span class="muted sound-count">${MEME_MANIFEST.length} licensed sounds</span></div>
+      <label class="visually-hidden" for="memeSearch">Search the meme pack</label>
+      <input class="input" id="memeSearch" type="search" placeholder="Search the meme pack" value="${escapeHTML(state.memeQuery)}" style="max-width:320px;margin-bottom:var(--space-3)">
+      <div class="sound-grid" data-meme-grid></div>
+      <p class="form-note" data-meme-note></p>
+    </section>
 
     <p class="form-note">All effects are original synthesized audio bundled with Aether as local WAV files. Nothing is fetched from a third party.</p>
     <div data-private-anchor></div>
@@ -155,6 +166,23 @@ function applyFilter() {
   });
   document.querySelectorAll('[data-private-anchor]').forEach(anchor => { anchor.hidden = state.filter !== 'all'; });
   document.querySelectorAll('[data-filter]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.filter === state.filter)));
+}
+
+function renderMemePads() {
+  const grid = document.querySelector('[data-meme-grid]');
+  const note = document.querySelector('[data-meme-note]');
+  if (!grid) return;
+  const query = state.memeQuery.trim().toLowerCase();
+  const matches = query ? MEME_MANIFEST.filter(sound => sound.name.toLowerCase().includes(query)) : MEME_MANIFEST;
+  const shown = matches.slice(0, MEME_LIMIT);
+  grid.innerHTML = shown.map(sound => `<button type="button" class="sound-pad" data-sound="${escapeHTML(sound.id)}" data-group="Meme pack" aria-label="Play ${escapeHTML(sound.name)}">
+    <span class="sound-wave" aria-hidden="true">${wave}</span>
+    <span class="sound-name">${escapeHTML(sound.name)}</span>
+    <span class="sound-group">Meme pack</span>
+  </button>`).join('');
+  if (note) note.textContent = matches.length > shown.length
+    ? `Showing ${shown.length} of ${matches.length}. Refine the search to narrow it down.`
+    : matches.length ? `${matches.length} matching sounds.` : 'No sounds match that search.';
 }
 
 // Owner-only overlay: personal-use audio in the gitignored /sounds/private folder is
@@ -197,6 +225,7 @@ function renderPrivateSounds() {
 export function wireSoundboard() {
   renderRecents();
   applyFilter();
+  renderMemePads();
   void loadPrivateSounds().then(sounds => { state.privateSounds = sounds; renderPrivateSounds(); });
   if (state.wired) return;
   state.wired = true;
@@ -215,6 +244,15 @@ export function wireSoundboard() {
       return;
     }
     if (event.target.closest('[data-action="stop-sounds"]')) stopAllSounds();
+  });
+
+  document.addEventListener('input', event => {
+    if (event.target.id !== 'memeSearch') return;
+    state.memeQuery = event.target.value;
+    renderMemePads();
+    const input = document.querySelector('#memeSearch');
+    input?.focus();
+    input?.setSelectionRange(input.value.length, input.value.length);
   });
 
   document.addEventListener('change', event => {

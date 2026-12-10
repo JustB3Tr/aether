@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readdirSync } from 'node:fs';
+import { join } from 'node:path';
 import { bootAether, client, PASSWORD } from './helpers.mjs';
 
 test('hosted HTTP: auth gate, CSRF, admin authorization and fail-closed routes', async t => {
@@ -177,6 +179,21 @@ test('invite-only allowlist restricts entry and derives admin roles', async t =>
   assert.equal(allowedLogin.status, 200);
   assert.ok(!allowedLogin.json.account.roles.includes('admin'), 'non-listed admin email stays a plain user');
   assert.equal((await allowed('/api/admin/overview')).status, 403);
+});
+
+test('licensed meme sounds are served only to signed-in users', async t => {
+  const app = await bootAether({ AETHER_DEPLOYMENT: 'hosted' });
+  t.after(() => app.close());
+  const call = client(app.base);
+  const files = readdirSync(join(import.meta.dirname, '..', 'media', 'meme')).filter(name => name.endsWith('.mp3'));
+  if (!files.length) return;
+  assert.equal((await call(`/api/sounds/${encodeURIComponent(files[0])}`)).status, 401);
+  await call('/api/auth/register', { method: 'POST', body: { email: 'sounds@example.test', password: PASSWORD } });
+  const served = await call(`/api/sounds/${encodeURIComponent(files[0])}`);
+  assert.equal(served.status, 200);
+  assert.match(served.headers.get('content-type'), /audio\/mpeg/);
+  assert.equal((await call('/api/sounds/not-a-real-file.mp3')).status, 404);
+  assert.equal((await call(`/api/sounds/${encodeURIComponent('..%2F..%2Fpackage.json')}`)).status, 404);
 });
 
 test('local HTTP: proxy stack is mounted and requires an account', async t => {

@@ -155,11 +155,17 @@ for (const name of requested) {
       await page.waitForTimeout(600);
       const recents = await page.locator('[data-sound-recents]').innerText();
       check(engineReport, recents.includes('Squeaky Fart') && recents.includes('Boing'), 'soundboard records recent sounds');
+      await page.fill('#memeSearch', 'fart');
+      await page.waitForTimeout(200);
+      const memePads = await page.locator('[data-meme-grid] .sound-pad').count();
+      check(engineReport, memePads > 0, `licensed meme pack is searchable (${memePads} pads)`);
+      await page.click('[data-meme-grid] .sound-pad >> nth=0');
+      await page.waitForTimeout(600);
       await page.click('[data-filter="Farts"]');
       const visibleSections = await page.locator('[data-sound-section]:not([hidden])').count();
       check(engineReport, visibleSections === 1, 'sound category filter narrows to one section');
       await page.click('[data-action="stop-sounds"]');
-      check(engineReport, audioRequests.length > 0 && audioRequests.every(url => url.startsWith(`${base}/sounds/`)), `all audio requests are local (${audioRequests.length})`);
+      check(engineReport, audioRequests.length > 0 && audioRequests.every(url => url.startsWith(`${base}/sounds/`) || url.startsWith(`${base}/api/sounds/`)), `all audio requests are local (${audioRequests.length})`);
     } else {
       // Playwright's WebKit build on Windows exposes no Web Audio; record it as unsupported.
       check(engineReport, (await page.locator('.form-error').count()) === 1, 'unsupported audio is explained in the UI');

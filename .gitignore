@@ -19,3 +19,10 @@ design/
 # Owner-only audio (personal-use packs). Never committed or shipped.
 public/sounds/private/
 
+# Licensed meme pack: private server data. Never committed or built into the image.
+media/meme/
+
+
+# Personal license document (contains private addresses); kept locally.
+/LICENSE.md
+

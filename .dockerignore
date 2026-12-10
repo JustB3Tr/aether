@@ -16,4 +16,7 @@ tools/*
 !tools/patch-hammerhead-tls.mjs
 !tools/restore-backup.mjs
 public/sounds/private
+media/meme
+.aether-6.0
+LICENSE.md
 docs/research-catalog.json

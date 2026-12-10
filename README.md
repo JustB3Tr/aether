@@ -16,7 +16,9 @@ production-ready. See [the release packet](docs/aether-6.0/RELEASE-CANDIDATE.md)
   management, per-user profile authorization and a role-gated admin area.
 - Sync for favorites, recents, settings and opt-in private browser history.
 - A minimal Tools > Meme Soundboard: 14 bundled original comic effects (farts, reactions,
-  cartoon), category filters, recent sounds, a voice cap and Stop All - all local WAV files.
+  cartoon), category filters, recent sounds, a voice cap and Stop All - all local WAV files -
+  plus a licensed 4,924-clip meme pack kept as private server-side media and served only to
+  signed-in users through `/api/sounds`.
 - The local browser proxy is local-only. The hosted build mounts no proxy, Wisp, Bare or
   Rammerhead endpoint and offers a direct-link launcher instead.
 - Aether Originals, Focus, the tools shelf and the 5.x shell are archived under `archive/5.x/`

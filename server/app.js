@@ -1,5 +1,6 @@
 import express from 'express';
 import { readFileSync, existsSync } from 'node:fs';
+import { readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { isIP } from 'node:net';
 import { ROOT, VERSION } from './config.js';
@@ -205,6 +206,18 @@ export async function createAether(config, { createProxy } = {}) {
   });
 
   app.get('/api/artwork', (req, res, next) => artwork.handle(req, res).catch(next));
+
+  // Licensed meme-pack audio from media/meme. These files are never static assets:
+  // only a signed-in (invited) user can fetch them, by exact filename.
+  const memeDirectory = join(ROOT, 'media', 'meme');
+  const memeFiles = new Set(await readdir(memeDirectory).catch(() => []));
+  app.get('/api/sounds/:file', auth.requireAuth, (req, res) => {
+    const file = req.params.file;
+    if (!memeFiles.has(file) || !/\.mp3$/i.test(file)) return res.status(404).json({ error: 'Sound not found' });
+    res.setHeader('Cache-Control', 'private, max-age=86400');
+    res.type('audio/mpeg');
+    return res.sendFile(join(memeDirectory, file));
+  });
 
   // Owner-only private sound manifest. In a hosted artifact (or without local private
   // files) this is an empty module, so the client stays quiet and ships no private audio.
