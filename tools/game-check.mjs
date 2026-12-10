@@ -34,6 +34,25 @@ const context = await browser.newContext({ viewport: { width: 1280, height: 800 
 const page = await context.newPage();
 const observations = {};
 const log = (...args) => console.log(new Date().toISOString(), ...args);
+
+// Saved after every game so a stuck or interrupted batch keeps its finished rows.
+function saveObservations() {
+  const existing = existsSync(observationsPath) ? JSON.parse(readFileSync(observationsPath, 'utf8')) : {};
+  for (const [id, observation] of Object.entries(observations)) {
+    if (!observation.method) continue;
+    existing[`${id}|${observation.method}|Desktop|local`] = {
+      date: observation.date,
+      load_outcome: observation.load_outcome,
+      time_to_playable_s: observation.time_to_playable_s ?? null,
+      input_verified: observation.input_verified || 'no',
+      save_behavior: 'third-party storage; not checked',
+      evidence_path: observation.evidence_path,
+      failure_reason: observation.failure_reason || '',
+      disposition: observation.disposition,
+    };
+  }
+  writeFileSync(observationsPath, JSON.stringify(existing, null, 2) + '\n');
+}
 let consoleErrors = [];
 page.on('console', message => { if (message.type() === 'error') consoleErrors.push(`${message.location().url?.slice(0, 100)} :: ${message.text().slice(0, 160)}`); });
 page.on('pageerror', error => consoleErrors.push(`pageerror :: ${error.message.slice(0, 160)}`));
@@ -137,6 +156,7 @@ try {
       observation.failure_reason = error.message.split('\n')[0];
     }
     observations[id] = observation;
+    saveObservations();
     log('game', id, 'done', JSON.stringify({ method: observation.method, load_outcome: observation.load_outcome, disposition: observation.disposition, input_verified: observation.input_verified, title: observation.page_title, reason: observation.failure_reason }));
   }
 } finally {
@@ -147,21 +167,6 @@ try {
   log('closed');
 }
 
-const path = join(root, 'docs', 'aether-6.0', 'matrix-observations.json');
-const existing = existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : {};
-for (const [id, observation] of Object.entries(observations)) {
-  if (!observation.method) continue;
-  existing[`${id}|${observation.method}|Desktop|local`] = {
-    date: observation.date,
-    load_outcome: observation.load_outcome,
-    time_to_playable_s: observation.time_to_playable_s ?? null,
-    input_verified: observation.input_verified || 'no',
-    save_behavior: 'third-party storage; not checked',
-    evidence_path: observation.evidence_path,
-    failure_reason: observation.failure_reason || '',
-    disposition: observation.disposition,
-  };
-}
-writeFileSync(path, JSON.stringify(existing, null, 2) + '\n');
-console.log(`Observations saved to ${path}`);
+saveObservations();
+console.log(`Observations saved to ${observationsPath}`);
 process.exit(0);
