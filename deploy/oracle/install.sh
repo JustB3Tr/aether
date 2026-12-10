@@ -78,7 +78,7 @@ install_docker() {
 install_docker
 docker compose version >/dev/null
 
-install -d -m 750 "$BASE"
+install -d -m 755 "$BASE"
 install -d -o 1000 -g 1000 -m 750 "$BASE/userdata" "$BASE/media" "$BASE/media/meme"
 install -d -m 700 /var/backups/aether
 
