@@ -1018,5 +1018,165 @@
     "evidence_path": ".aether-6.0/shots/game-happy-wheels.png",
     "failure_reason": "Frame ended at http://localhost:54941/service/hvtrs8%2F-tmtclhepkdaae%2Ccmm-hcpry%5Dwjeglq.vjd",
     "disposition": "unverified"
+  },
+  "bloxd-io|proxy|Desktop|local": {
+    "date": "2026-12-10",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-bloxd-io.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "retro-bowl-college|proxy|Desktop|local": {
+    "date": "2026-12-10",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-retro-bowl-college.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "tiny-fishing|proxy|Desktop|local": {
+    "date": "2026-12-10",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-tiny-fishing.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "drive-mad|proxy|Desktop|local": {
+    "date": "2026-12-10",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-drive-mad.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "poor-bunny|proxy|Desktop|local": {
+    "date": "2026-12-10",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-poor-bunny.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "dino-game|proxy|Desktop|local": {
+    "date": "2026-12-10",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-dino-game.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "rodeo-stampede|proxy|Desktop|local": {
+    "date": "2026-12-10",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-rodeo-stampede.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "bad-ice-cream|proxy|Desktop|local": {
+    "date": "2026-12-10",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-bad-ice-cream.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "blumgi-rocket|proxy|Desktop|local": {
+    "date": "2026-12-10",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-blumgi-rocket.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "blumgi-ball|proxy|Desktop|local": {
+    "date": "2026-12-10",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-blumgi-ball.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "blumgi-slime|proxy|Desktop|local": {
+    "date": "2026-12-10",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-blumgi-slime.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "blumgi-bloom|proxy|Desktop|local": {
+    "date": "2026-12-10",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-blumgi-bloom.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "blumgi-castle|proxy|Desktop|local": {
+    "date": "2026-12-10",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-blumgi-castle.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "blumgi-dragon|proxy|Desktop|local": {
+    "date": "2026-12-10",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-blumgi-dragon.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "getaway-shootout|proxy|Desktop|local": {
+    "date": "2026-12-10",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-getaway-shootout.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "rooftop-snipers|proxy|Desktop|local": {
+    "date": "2026-12-10",
+    "load_outcome": "dom-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-rooftop-snipers.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
   }
 }
