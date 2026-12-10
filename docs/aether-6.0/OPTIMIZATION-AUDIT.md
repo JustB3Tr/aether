@@ -112,9 +112,18 @@ Added `test/auth.test.mjs` for session listing/revocation/logout-all, recovery-c
 password-change reauthentication and session rotation, OIDC PKCE start plus fail-closed callbacks,
 and passkey RP-ID rejection on an IP origin.
 
-Auth coverage moved from 62.59% to 71.96% line (68.15% branch, 74.07% functions).
+Auth coverage moved from 62.59% to 71.96% line (68.79% branch, 74.07% functions).
 
-### 3.8 SPA fallback narrowed
+### 3.8 OIDC and email callbacks were blocked by the API origin gate
+
+The API gate is mounted at `/api`, so Express strips that prefix from `req.path`. The cross-site
+exemption compared `req.path` to `/api/auth/oidc/google/callback`, which could never match. A
+top-level Google sign-in callback was therefore rejected with
+`API requests must come from this Aether origin` before the OIDC handler ran. The exemption now
+uses `req.originalUrl`, and a regression test proves the callback and email-verification links
+reach their own token/state checks while a cross-site request to `/api/games` is still blocked.
+
+### 3.9 SPA fallback narrowed
 
 Live Caddy logs showed scanner probes such as `/server`, `/about` and `/console/` receiving the
 SPA shell with HTTP 200. The client uses hash routing, so only `/` and `/index.html` need the
@@ -125,17 +134,17 @@ responses and wasted bandwidth. Regression assertions were added to `test/http.t
 
 | Check | Result |
 | --- | --- |
-| `npm test` | **59 pass, 0 fail** |
-| Line coverage | **81.33%** (from 74.50%) |
-| Branch coverage | **73.28%** (from 71.76%) |
-| Function coverage | **74.39%** (from 66.94%) |
+| `npm test` | **60 pass, 0 fail** |
+| Line coverage | **81.35%** (from 74.50%) |
+| Branch coverage | **73.81%** (from 71.76%) |
+| Function coverage | **74.66%** (from 66.94%) |
 | `npm audit --omit=optional` | 0 vulnerabilities |
 | Reports | 100.00% line |
 | Static delivery | 95.56% line |
 | Artwork | 54.49% line |
 | Authentication | 71.96% line |
 | Accounts | 88.26% line |
-| App shell/routes | 82.15% line |
+| App shell/routes | 82.30% line |
 | Upgrade guard | 100.00% line / branch / functions |
 
 ### Node memory baseline (for the Rust question)

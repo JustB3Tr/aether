@@ -103,6 +103,30 @@ test('Google OIDC start sets PKCE state and invalid callbacks fail closed', asyn
   assert.equal(link.status, 401);
 });
 
+test('cross-site email and OIDC callbacks reach their own token checks', async t => {
+  const app = await bootAether({ AETHER_DEPLOYMENT: 'hosted' });
+  t.after(() => app.close());
+  const call = client(app.base);
+
+  const oidc = await call('/api/auth/oidc/google/callback?state=bogus', {
+    headers: { origin: 'https://accounts.google.com', 'sec-fetch-site': 'cross-site' },
+  });
+  assert.equal(oidc.status, 302);
+  assert.match(oidc.headers.get('location'), /error=/);
+
+  const verify = await call('/api/auth/verify-email?token=bogus', {
+    headers: { origin: 'https://mail.google.com', 'sec-fetch-site': 'cross-site' },
+  });
+  assert.equal(verify.status, 302);
+  assert.match(verify.headers.get('location'), /auth\?error=/);
+
+  const blocked = await call('/api/games', {
+    headers: { origin: 'https://evil.example.test', 'sec-fetch-site': 'cross-site' },
+  });
+  assert.equal(blocked.status, 403);
+  assert.equal(blocked.json.error, 'API requests must come from this Aether origin');
+});
+
 test('passkey options reject an IP origin instead of inventing an RP ID', async t => {
   const app = await bootAether({ AETHER_DEPLOYMENT: 'hosted' });
   t.after(() => app.close());

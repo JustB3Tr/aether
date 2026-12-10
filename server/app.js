@@ -175,7 +175,10 @@ export async function createAether(config, { createProxy } = {}) {
   // ---- API gate ----
   // Top-level GET navigations that carry their own token/state validation (email
   // verification, OIDC callback) are allowed to arrive cross-site from webmail or Google.
-  const crossSiteExempt = req => ['GET', 'HEAD'].includes(req.method) && ['/api/auth/verify-email', '/api/auth/oidc/google/callback'].includes(req.path);
+  // Inside app.use('/api', ...) Express strips the mount prefix from req.path,
+  // so compare the full original URL instead.
+  const crossSiteExempt = req => ['GET', 'HEAD'].includes(req.method) &&
+    ['/api/auth/verify-email', '/api/auth/oidc/google/callback'].includes(String(req.originalUrl).split('?')[0]);
   app.use('/api', (req, res, next) => {
     res.setHeader('Cache-Control', 'no-store');
     if (!auth.sameOrigin(req) && !crossSiteExempt(req)) return res.status(403).json({ error: 'API requests must come from this Aether origin' });
