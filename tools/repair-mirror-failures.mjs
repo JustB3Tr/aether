@@ -31,6 +31,12 @@ for (const dir of readdirSync(outRoot, { withFileTypes: true })) {
   try { origin = new URL(manifest.entryUrl).origin; } catch { continue; }
 
   const keep = [];
+  // An empty copy (no index page) is the common shape of a throttled run: retry the
+  // entry document itself too, not just sub-resources.
+  const hasIndex = manifest.files.some(f => f.path === 'index.html');
+  if (!hasIndex && manifest.entryUrl) {
+    targets.push({ manifest, manifestPath, dirName: dir.name, url: manifest.entryUrl, rel: 'index.html' });
+  }
   for (const failure of manifest.failures) {
     let u;
     try { u = new URL(failure.url); } catch { keep.push(failure); continue; }
