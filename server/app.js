@@ -77,6 +77,10 @@ export async function createAether(config, { createProxy } = {}) {
       if (typeof item.logo !== 'string' || !/^https?:\/\//i.test(item.logo)) return [];
       try { const url = new URL(item.logo); if (url.username || url.password) return []; url.hash = ''; return [url.href]; } catch { return []; }
     })),
+    allowedHosts: new Map(catalog.allItems().flatMap(item => {
+      if (typeof item.logo !== 'string' || !/^https?:\/\//i.test(item.logo)) return [];
+      try { const url = new URL(item.logo); if (url.username || url.password) return []; url.hash = ''; return [[url.href, url.hostname]]; } catch { return []; }
+    })),
   });
 
   const app = express();
@@ -277,7 +281,7 @@ export async function createAether(config, { createProxy } = {}) {
     "font-src 'self' data: https:",
     "connect-src 'self' data: blob: https: wss:",
     "worker-src 'self' blob:",
-    "frame-src 'self' data: blob: https: http:",
+    "frame-src 'self'",
     "object-src 'self' data: blob:",
     "base-uri 'self'",
     "form-action 'self'"

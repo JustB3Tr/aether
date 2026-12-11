@@ -551,9 +551,14 @@ async function afterSignIn(result, { keepAuthView = false } = {}) {
 }
 
 // Guest favorites and recents made before sign-in are merged, never dropped.
+// Track per-account merge status to make re-login idempotent.
 async function mergeGuestData() {
   const guest = local('aether6_guest', null);
-  if (!guest?.saves || guest.importedTo === state.auth.account?.id) return;
+  if (!guest?.saves) return;
+  const accountId = state.auth.account?.id;
+  if (!accountId) return;
+  const mergeKey = `aether6_guest_merged_${accountId}`;
+  if (local(mergeKey, false)) return; // already merged for this account
   const guestFavorites = Array.isArray(guest.saves[META.favorites]) ? guest.saves[META.favorites] : [];
   const guestRecents = Array.isArray(guest.saves[META.recents]) ? guest.saves[META.recents] : [];
   if (guestFavorites.length) {
@@ -569,7 +574,11 @@ async function mergeGuestData() {
       .slice(0, 12);
     queueChange(META.recents, merged);
   }
-  store('aether6_guest', { ...guest, importedTo: state.auth.account?.id || 'unknown' });
+  store(mergeKey, true);
+  // Clear merged data from guest so it doesn't re-merge on different account
+  guest.saves[META.favorites] = [];
+  guest.saves[META.recents] = [];
+  store('aether6_guest', guest);
   toast('Your guest favorites and recents were merged into this account');
 }
 
@@ -635,8 +644,7 @@ function parseHash() {
 }
 
 function navigate(hash) {
-  if (location.hash === hash) renderCurrent();
-  else location.hash = hash;
+  location.hash = hash;
 }
 
 function route() {
@@ -648,9 +656,8 @@ function renderCurrent() {
   const { name, param, query } = state.route;
   const main = $('main');
   const routeKey = `${name}/${param || ''}`;
-  const sameRoute = state.lastRenderKey === routeKey;
   state.lastRenderKey = routeKey;
-  if (!(name === 'tools' && param === 'soundboard')) stopAllSounds();
+  if (!(name === 'tools' && state.route.param === 'soundboard')) stopAllSounds();
   document.querySelectorAll('[data-nav]').forEach(link => {
     const target = link.dataset.nav;
     const active = target === name || (target === 'games' && name === 'play') || (target === 'profile' && ['settings'].includes(name));
@@ -673,14 +680,14 @@ function renderCurrent() {
     case 'browser': html = browserView(); break;
     case 'tools': html = param === 'soundboard' ? soundboardView() : toolsView(); break;
     case 'profile': html = profileView(); break;
-    case 'settings': html = settingsView(query); break;
+    case 'settings': html = settingsView(query); break
     case 'auth': html = authView({ mode: query.get('mode') || 'signin', error: query.get('error') || '' }); break;
     case 'admin': html = adminView(); break;
     default: html = notFoundView(); break;
   }
   main.innerHTML = `<div class="view-enter">${html}</div>`;
   wireView(name);
-  if (!sameRoute) window.scrollTo({ top: 0, behavior: 'instant' });
+  window.scrollTo({ top: 0, behavior: 'instant' });
 }
 
 // ---------- Shared UI pieces ----------

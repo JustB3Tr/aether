@@ -295,6 +295,15 @@ export function createProxy({ config, accounts, flags, security, version }) {
 
   const owns = pathname => isEnginePath(pathname) || isViewerPath(pathname);
 
+// Strip COEP from Rammerhead responses to prevent require-corp from breaking
+// cross-origin assets (images, fonts) in the proxied iframe. Upstream sites like
+// Poki send COEP: require-corp which blocks every cross-origin resource load.
+function stripCoep(headers) {
+  if (headers['cross-origin-embedder-policy']) delete headers['cross-origin-embedder-policy'];
+  if (headers['Cross-Origin-Embedder-Policy']) delete headers['Cross-Origin-Embedder-Policy'];
+  return headers;
+}
+
   return {
     app,
     owns,
@@ -305,7 +314,18 @@ export function createProxy({ config, accounts, flags, security, version }) {
     bareShouldRoute: req => bare.shouldRoute(req),
     rammerheadShouldRoute: req => rammerhead.shouldRouteRh(req),
     routeBare: (req, res) => bare.routeRequest(req, res),
-    routeRammerhead: (req, res) => rammerhead.routeRhRequest(rammerheadServer, req, res),
+    routeRammerhead: (req, res) => {
+      const originalWriteHead = res.writeHead;
+      res.writeHead = function(statusCode, statusMessage, headers) {
+        if (typeof statusMessage === 'object') {
+          headers = statusMessage;
+          statusMessage = undefined;
+        }
+        if (headers) stripCoep(headers);
+        return originalWriteHead.call(this, statusCode, statusMessage, headers);
+      };
+      return rammerhead.routeRhRequest(rammerheadServer, req, res);
+    },
     sessionLimits,
     globalSessions,
     destinations,

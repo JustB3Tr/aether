@@ -133,3 +133,38 @@ These ideas stack into one product story: make a challenge, assemble it into a r
 **Multiplayer** should make the difference between a one-time couch session, a temporary share room, and a persistent group obvious before anyone joins. **Proxies** should present engine choice and recovery as part of the launch, then explain what Aether actually observed when a destination opens. **Profile** should make local identity, save recovery, and control preferences understandable without turning a profile key into an unexplained account credential. **Settings** should gather motion, privacy, sound, and device behavior in one place, with each choice applied consistently across the shell and Originals. Together the pages tell one story: Aether is a personal arcade and browsing space that is expressive when you explore, legible when you act, and honest about what it knows.
 
 The selected concepts form a practical sequence: make the existing Originals configurable, add a private compatibility signal to the large remote shelf, then let a household gather around a single Stage. They connect the visual theme to capabilities the player can feel, while keeping personal data local and the multiplayer boundary deliberate. This is a product direction, not an implementation request; no application code was changed.
+
+## Session 2026-12-11
+
+**New ideas explored:** 
+- **Aether Canvas** — a creative workspace where the player arranges live game windows, reference tabs, focus timers, and soundboard pads on one infinite canvas; each element is a real iframe or module, not a screenshot.
+- **Seed Vault** — a personal archive of every run, challenge, and custom pack the player has ever started or finished; searchable by game, mood, date, and whether it was solo or shared.
+- **Orbit Sync** — a quiet, device-local handoff that lets someone start a run on desktop, scan a QR code, and pick up exactly where they left off on phone, with the same seed, same board state, same timer.
+- **Custom Game Requests** — a structured way for players to nominate a game they want in the library; the request includes the URL, why it matters, and a compatibility test against all three engines; admin sees a queue with test results.
+- **Arcade Seasons** — quarterly themed collections (e.g., "Retro Winter," "Puzzle Spring") that curate 12-20 games from the catalog plus new Original packs, with a shared leaderboard and unlockable cosmetics for the orbit mark.
+- **Spectator Mode for Rooms** — when a Constellation room runs a challenge, friends who aren't playing can watch a live view of each player's board with a 3-second delay; they can leave text cheers that appear on the player's screen.
+- **Focus + Play Rituals** — a built-in evening flow: pick a task, set a timer, choose a break game; when the timer ends, Aether gently surfaces the game and pauses the timer. No productivity guilt, just rhythm.
+- **Embedded Creator Tools** — a visual level editor for the three most hackable Originals (grid puzzles, word packs, platformer stages) that outputs a portable JSON pack the player can load, share, or submit to the seasonal collection.
+
+**Top 3 picked:**
+
+1. **Aether Canvas** — turns the app from a launcher into a personal workspace. The player arranges live game windows, reference sites, focus tools, and soundboard on one zoomable canvas. It makes the "browser + games + tools" story literal. Lives in a new `#page-canvas` route; reuses the existing proxy iframe logic, `gameMessage` bridge, and profile save/sync; needs a canvas layout engine, element persistence, and zoom/pan.
+
+2. **Seed Vault** — gives the player a personal history that matters. Every run, custom pack, and shared challenge is saved with its seed, result, and context. Searchable, exportable, and the foundation for Orbit Sync and Seasons. Touches `recordRecent`, `recordRun`, profile exports, and needs a new `/api/vault` endpoint with pagination and search.
+
+3. **Orbit Sync** — makes the personal arcade truly portable without cloud dependence. A QR handshake between two Aether instances exchanges a session token; the target device loads the exact same game, seed, and state. Uses the existing profile export/import, `gameMessage` state contract, and a new ephemeral WebSocket relay. Unlocks Travel Shelf and Canvas continuity.
+
+**Explicitly rejected / not worth it:** 
+- A public global leaderboard for proxied games — destination behavior varies too much; collecting it turns private browsing into telemetry.
+- Mandatory "complete a focus session to unlock games" — contradicts the quiet, player-first philosophy.
+- AI-generated game recommendations — the catalog is small enough that human curation (Seasons, Canvas) feels better and avoids hallucination.
+- Persistent WebRTC voice chat in rooms — adds infra burden and moderation complexity; text cheers and emoji reactions are enough for now.
+- An animated 3D solar system as the main nav — pretty but makes daily use slower; the orbit mark is the signature, not the whole map.
+
+**Open threads to revisit:** 
+- Should Canvas support splitting a single game view across two screens (map on phone, play on desktop)?
+- Which three Originals are the best starting point for the embedded creator tools?
+- Can Seed Vault import v5 legacy localStorage runs without a full profile migration?
+- Should Seasons unlock orbit mark variants (color shifts, trail styles) or stay purely cosmetic?
+- What's the minimal state contract for Orbit Sync to work across engine versions?
+

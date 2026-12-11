@@ -40,7 +40,7 @@ test('artwork detects the real image type instead of trusting the upstream heade
 });
 
 test('artwork validates the URL and catalog allowlist before fetching', async () => {
-  const service = createArtworkService({ allowedURLs: new Set([IMAGE_URL]) });
+  const service = createArtworkService({ allowedURLs: new Set([IMAGE_URL]), allowedHosts: new Map([[IMAGE_URL, 'example.com']]) });
   await assert.rejects(service.handle({ query: {} }, response()), error => error.status === 400);
   await assert.rejects(service.handle(request('not a url'), response()), error => error.status === 400);
   await assert.rejects(service.handle(request('https://other.example/artwork.png'), response()), error => error.status === 404);
@@ -52,6 +52,7 @@ test('artwork caches successful images, honors conditional requests and expires 
   let calls = 0;
   const service = createArtworkService({
     allowedURLs: new Set([IMAGE_URL]),
+    allowedHosts: new Map([[IMAGE_URL, 'example.com']]),
     now: () => clock,
     imageFetcher: async (url, deadline) => {
       calls++;
@@ -87,6 +88,7 @@ test('artwork caches failures briefly and retries after the backoff', async () =
   let calls = 0;
   const service = createArtworkService({
     allowedURLs: new Set([IMAGE_URL]),
+    allowedHosts: new Map([[IMAGE_URL, 'example.com']]),
     now: () => clock,
     imageFetcher: async () => { calls++; throw new Error('upstream failed'); },
   });
@@ -106,6 +108,7 @@ test('concurrent artwork requests share one upstream job', async () => {
   const gate = new Promise(resolve => { release = resolve; });
   const service = createArtworkService({
     allowedURLs: new Set([IMAGE_URL]),
+    allowedHosts: new Map([[IMAGE_URL, 'example.com']]),
     imageFetcher: async () => { calls++; await gate; return { body: PNG, type: 'image/png' }; },
   });
 

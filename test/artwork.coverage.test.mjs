@@ -21,13 +21,14 @@ function response() {
 }
 
 test('artwork rejects non-default ports and credentials, and strips fragments', async () => {
-  const service = createArtworkService({ allowedURLs: new Set([IMAGE_URL]) });
+  const service = createArtworkService({ allowedURLs: new Set([IMAGE_URL]), allowedHosts: new Map([[IMAGE_URL, 'example.com']]) });
   for (const url of ['https://example.com:8443/artwork.png', 'https://user:pass@example.com/artwork.png']) {
     await assert.rejects(service.handle({ query: { url } }, response()), error => error.status === 400, url);
   }
   let seen;
   const fragment = createArtworkService({
     allowedURLs: new Set([IMAGE_URL]),
+    allowedHosts: new Map([[IMAGE_URL, 'example.com']]),
     imageFetcher: async url => { seen = url.href; return { body: PNG, type: 'image/png' }; },
   });
   const res = response();
@@ -39,15 +40,15 @@ test('artwork rejects non-default ports and credentials, and strips fragments', 
 test('artwork etags are stable for identical bytes and differ for different bytes', async () => {
   const first = response();
   await createArtworkService({
-    allowedURLs: new Set([IMAGE_URL]), imageFetcher: async () => ({ body: PNG, type: 'image/png' }),
+    allowedURLs: new Set([IMAGE_URL]), allowedHosts: new Map([[IMAGE_URL, 'example.com']]), imageFetcher: async () => ({ body: PNG, type: 'image/png' }),
   }).handle({ query: { url: IMAGE_URL } }, first);
   const second = response();
   await createArtworkService({
-    allowedURLs: new Set([IMAGE_URL]), imageFetcher: async () => ({ body: PNG, type: 'image/png' }),
+    allowedURLs: new Set([IMAGE_URL]), allowedHosts: new Map([[IMAGE_URL, 'example.com']]), imageFetcher: async () => ({ body: PNG, type: 'image/png' }),
   }).handle({ query: { url: IMAGE_URL } }, second);
   const third = response();
   await createArtworkService({
-    allowedURLs: new Set([IMAGE_URL]), imageFetcher: async () => ({ body: PNG_ALT, type: 'image/png' }),
+    allowedURLs: new Set([IMAGE_URL]), allowedHosts: new Map([[IMAGE_URL, 'example.com']]), imageFetcher: async () => ({ body: PNG_ALT, type: 'image/png' }),
   }).handle({ query: { url: IMAGE_URL } }, third);
   assert.equal(first.headers.ETag, second.headers.ETag);
   assert.notEqual(first.headers.ETag, third.headers.ETag);
@@ -55,9 +56,11 @@ test('artwork etags are stable for identical bytes and differ for different byte
 
 test('artwork fails fast when its queue is saturated and drains afterwards', async () => {
   const urls = Array.from({ length: 65 }, (_, index) => `https://example.com/${index}.png`);
+  const allowedHosts = new Map(urls.map(u => [u, 'example.com']));
   const releases = [];
   const service = createArtworkService({
     allowedURLs: new Set(urls),
+    allowedHosts,
     imageFetcher: () => new Promise(resolve => releases.push(() => resolve({ body: PNG, type: 'image/png' }))),
   });
   const pending = urls.slice(0, 64).map(url => service.handle({ query: { url } }, response()));

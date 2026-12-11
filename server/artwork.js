@@ -109,7 +109,7 @@ async function fetchArtwork(url, deadline, redirects = 0) {
   return fetchArtwork(nextURL, deadline, redirects + 1);
 }
 
-export function createArtworkService({ allowedURLs, imageFetcher = fetchArtwork, now = Date.now }) {
+export function createArtworkService({ allowedURLs, allowedHosts = new Map(), imageFetcher = fetchArtwork, now = Date.now }) {
   const cache = new Map();
   const jobs = new Map();
   const failures = new Map();
@@ -153,7 +153,19 @@ export function createArtworkService({ allowedURLs, imageFetcher = fetchArtwork,
     if (typeof req.query.url !== 'string' || req.query.url.length > 4096) throw apiError(400, 'Catalog artwork URL is required');
     let url;
     try { url = artworkURL(req.query.url).href; } catch { throw apiError(400, 'Invalid catalog artwork URL'); }
-    if (!allowedURLs.has(url)) throw apiError(404, 'Artwork is not present in the Aether catalog');
+    // Verify the requested URL's hostname matches the expected one from the catalog.
+    // This prevents a compromised catalog entry from pointing to an attacker's server.
+    const expectedHost = allowedHosts.get(url);
+    if (!expectedHost) throw apiError(404, 'Artwork is not present in the Aether catalog');
+    try {
+      const requestedUrl = new URL(url);
+      if (requestedUrl.hostname.toLowerCase() !== expectedHost.toLowerCase()) {
+        throw apiError(403, 'Artwork hostname mismatch');
+      }
+    } catch (e) {
+      if (e.status) throw e;
+      throw apiError(400, 'Invalid artwork URL');
+    }
     const image = await load(url);
     res.type(image.type);
     res.set({

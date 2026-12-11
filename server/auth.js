@@ -64,14 +64,20 @@ export function createAuth({ config, accounts, profiles, audit, analytics, flags
   }
 
   function setSessionCookie(req, res, token) {
+    const isHosted = config.hosted === true;
+    const sameSite = isHosted ? 'none' : 'lax';
+    const secure = isSecure(req) || isHosted; // Hosted deployments are always HTTPS behind Caddy
     res.cookie(cookieName(req), token, {
-      httpOnly: true, sameSite: 'lax', secure: isSecure(req), path: '/',
+      httpOnly: true, sameSite, secure, path: '/',
       maxAge: config.sessionDays * 24 * 60 * 60 * 1000,
     });
   }
 
   function clearSessionCookie(req, res) {
-    res.clearCookie(cookieName(req), { httpOnly: true, sameSite: 'lax', secure: isSecure(req), path: '/' });
+    const isHosted = config.hosted === true;
+    const sameSite = isHosted ? 'none' : 'lax';
+    const secure = isSecure(req) || isHosted;
+    res.clearCookie(cookieName(req), { httpOnly: true, sameSite, secure, path: '/' });
   }
 
   function sameOrigin(req) {

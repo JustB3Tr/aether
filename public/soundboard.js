@@ -33,7 +33,7 @@ function readJSON(key, fallback) {
 function writeJSON(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch {} }
 function escapeHTML(value) { return String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char])); }
 
-function context() {
+async function context() {
   if (!state.context) {
     const AudioContextClass = window.AudioContext || window.webkitAudioContext;
     if (!AudioContextClass) throw new Error('This browser does not support Web Audio');
@@ -42,7 +42,9 @@ function context() {
     state.master.gain.value = state.volume;
     state.master.connect(state.context.destination);
   }
-  if (state.context.state === 'suspended') void state.context.resume();
+  if (state.context.state === 'suspended') {
+    try { await state.context.resume(); } catch {}
+  }
   return state.context;
 }
 
@@ -61,7 +63,7 @@ function beginVoice() {
 async function playSound(id) {
   const sound = SOUND_MANIFEST.find(item => item.id === id) || MEME_MANIFEST.find(item => item.id === id) || state.privateSounds.find(item => item.id === id);
   if (!sound) return;
-  const ctx = context();
+  const ctx = await context();
   let buffer = state.buffers.get(id);
   if (!buffer) {
     const response = await fetch(sound.file, { credentials: 'same-origin' });

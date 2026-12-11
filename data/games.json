@@ -45353,6 +45353,77 @@
       "launchNotes": "Cataloged from the gn-math mirror (raw.githubusercontent.com); files are served from raw.githubusercontent.com. Loads through the Aether proxy.",
       "logoSource": "gn-math thumbnail",
       "id": "super-mario-world-100-rooms-of-enemies-312d8f"
+    },
+    {
+      "name": "Data Ballr",
+      "url": "https://databallr.com/",
+      "logo": "/assets/catalog/data-ballr-21fa93.svg",
+      "category": "Sports",
+      "kind": "game",
+      "description": "Basketball analytics game with data-driven gameplay.",
+      "source": "manual",
+      "sourceUrl": "https://databallr.com/",
+      "launch": "proxy",
+      "access": "Free browser play",
+      "tags": [
+        "sports",
+        "basketball",
+        "analytics",
+        "browser"
+      ],
+      "checkedAt": "2026-12-11",
+      "httpStatus": 200,
+      "launchNotes": "Basketball analytics game. Loads through the Aether proxy.",
+      "logoSource": "manual",
+      "id": "data-ballr-21fa93"
+    },
+    {
+      "name": "Slope 7",
+      "url": "https://slope7.io/",
+      "logo": "/assets/catalog/slope-7-811153.svg",
+      "category": "Arcade",
+      "kind": "game",
+      "description": "Endless skiing/snowboarding runner - dodge obstacles and survive the slope.",
+      "source": "manual",
+      "sourceUrl": "https://slope7.io/",
+      "launch": "proxy",
+      "access": "Free browser play",
+      "tags": [
+        "arcade",
+        "skiing",
+        "endless-runner",
+        "winter",
+        "browser"
+      ],
+      "checkedAt": "2026-12-11",
+      "httpStatus": 200,
+      "launchNotes": "Endless skiing runner. Loads through the Aether proxy.",
+      "logoSource": "manual",
+      "id": "slope-7-811153"
+    },
+    {
+      "name": "Mope.io",
+      "url": "https://mope.io/",
+      "logo": "/assets/catalog/mope-io-259f40.svg",
+      "category": "Multiplayer",
+      "kind": "game",
+      "description": "Animal survival multiplayer - evolve from mouse to dragon.",
+      "source": "manual",
+      "sourceUrl": "https://mope.io/",
+      "launch": "proxy",
+      "access": "Free browser play",
+      "tags": [
+        "multiplayer",
+        "animal",
+        "evolution",
+        "survival",
+        "browser"
+      ],
+      "checkedAt": "2026-12-11",
+      "httpStatus": 200,
+      "launchNotes": "Animal evolution multiplayer. Loads through the Aether proxy.",
+      "logoSource": "manual",
+      "id": "mope-io-259f40"
     }
   ],
   "apps": [
