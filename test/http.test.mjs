@@ -37,6 +37,12 @@ test('hosted HTTP: auth gate, CSRF, admin authorization and fail-closed routes',
   for (const path of ['/proxy-viewer', '/aether-proxy-config.js', '/uv/sw.js', '/rammerhead.js']) {
     assert.equal((await call(path)).status, 200, `${path} must serve the signed-in browser`);
   }
+  const viewer = await call('/proxy-viewer');
+  const policy = viewer.headers.get('content-security-policy').split('; ').map(part => part.split(' '));
+  const directives = Object.fromEntries(policy.map(([name, ...values]) => [name, values]));
+  assert.deepEqual(directives['script-src'], ["'self'", "'wasm-unsafe-eval'"], 'allow Scramjet WASM without unlocking inline or remote scripts');
+  assert.ok(directives['connect-src'].includes('blob:') && directives['connect-src'].includes('data:'), 'local Scramjet data URLs can be loaded');
+  assert.equal(viewer.headers.get('cross-origin-embedder-policy'), null, 'the viewer must not require CORP on embedded resources');
   const configScript = await call('/aether-config.js');
   assert.equal(configScript.status, 200);
   assert.match(configScript.text, /"proxyEnabled":true/);

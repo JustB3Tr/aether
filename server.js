@@ -3,7 +3,7 @@ import { pathToFileURL } from 'node:url';
 import { loadConfig, VERSION } from './server/config.js';
 import { createAether } from './server/app.js';
 
-export async function startAether({ config = loadConfig(), port } = {}) {
+export async function startAether({ config = loadConfig(), port, host = '0.0.0.0' } = {}) {
   // The proxy packages are optional so a slim image can omit them. When present,
   // the browser is mounted for local and hosted deployments alike; every viewer,
   // engine and upgrade request still requires an account session.
@@ -44,7 +44,10 @@ export async function startAether({ config = loadConfig(), port } = {}) {
       if (proxy && ['GET', 'HEAD'].includes(req.method) && req.url.split('?')[0] === '/rammerhead.js') return aether.app(req, res);
       if (proxy && proxy.bareShouldRoute(req)) return proxy.routeBare(req, res);
       if (proxy && proxy.rammerheadShouldRoute(req)) {
-        res.setHeader('Cross-Origin-Embedder-Policy', 'require-corp');
+        // No forced COEP here. Rammerhead proxies keep third-party asset URLs
+        // absolute; require-corp on the proxied document blocks every one of those
+        // responses (ERR_BLOCKED_BY_RESPONSE.NotSameOriginAfterDefaultedToSameOriginByCoep),
+        // so game sites load with missing images and fonts.
         return proxy.routeRammerhead(req, res);
       }
       aether.app(req, res);
@@ -72,7 +75,7 @@ export async function startAether({ config = loadConfig(), port } = {}) {
   const listenPort = port ?? config.port;
   await new Promise((resolve, reject) => {
     server.once('error', reject);
-    server.listen(listenPort, '0.0.0.0', resolve);
+    server.listen(listenPort, host, resolve);
   });
   return {
     server, aether,

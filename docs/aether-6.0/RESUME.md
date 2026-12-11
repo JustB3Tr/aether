@@ -59,6 +59,23 @@ The restart is required: the catalog scans the directory only at boot.
 
 Deployed 2026-12-11: 1,865 games served locally on the live host.
 
+## Homepage, covers, and proxy smoke checks
+
+- Homepage and soundboard release: `257a57d`. The public homepage, client module
+  and constellation asset returned 200 after the VM update. Licensed audio
+  returned 401 without a session.
+- The cover pass changed 69 game entries: 45 original placeholders now use
+  source artwork, and 24 unavailable URLs were replaced. The game and source
+  links are unchanged. All 69 replacement URLs were served through Aether's
+  artwork endpoint during local verification. The rest of the cover failures
+  were mostly missing Selenite assets without a verified replacement.
+- `node tools/proxy-smoke.mjs` runs against a throwaway loopback instance. It
+  checks Bare v3 and plays the open-source 2048 edition with Ultraviolet,
+  Scramjet/Libcurl, Scramjet/Epoxy and Rammerhead. This is an engine-level
+  check, not a promise that every publisher site is compatible.
+- A Fern engine was not bundled. The public Fern Node shell that was inspected
+  documents that it lacks the matching Scramjet worker and transport; the
+  similarly named `fern-proxy/fern-proxy` is a SQL proxy, not a browser engine.
 
 ## Notes
 

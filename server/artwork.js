@@ -25,15 +25,27 @@ function artworkURL(value) {
   return url;
 }
 
-function imageSignatureMatches(type, body) {
-  if (body.length < 8) return false;
-  if (type === 'image/png') return body.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
-  if (type === 'image/jpeg') return body[0] === 0xff && body[1] === 0xd8 && body[2] === 0xff;
-  if (type === 'image/gif') return /^GIF8[79]a$/.test(body.subarray(0, 6).toString('ascii'));
-  if (type === 'image/webp') return body.subarray(0, 4).toString('ascii') === 'RIFF' && body.subarray(8, 12).toString('ascii') === 'WEBP';
-  if (type === 'image/avif') return body.subarray(4, 8).toString('ascii') === 'ftyp' && /avif|avis/.test(body.subarray(8, 32).toString('ascii'));
-  if (type === 'image/svg+xml') { const text = body.toString('utf-8'); return /<svg(?:\s|>)/i.test(text) && !/<!DOCTYPE|<!ENTITY/i.test(text); }
-  return body[0] === 0 && body[1] === 0 && body[2] === 1 && body[3] === 0;
+// Some cover CDNs mislabel raster images. Correct mismatches between supported
+// raster types, but don't reinterpret arbitrary documents or promote bytes to SVG.
+export function detectImageType(body, declaredType) {
+  if (!artworkTypes.has(declaredType) || body.length < 8) return null;
+  if (declaredType === 'image/svg+xml') {
+    const text = body.toString('utf-8');
+    let head = text.slice(0, 8192).trimStart().replace(/^<\?xml[^?]*\?>\s*/i, '');
+    while (head.startsWith('<!--')) {
+      const end = head.indexOf('-->');
+      if (end === -1) return null;
+      head = head.slice(end + 3).trimStart();
+    }
+    return /^<svg(?:\s|>)/i.test(head) && !/<!DOCTYPE|<!ENTITY/i.test(text) ? 'image/svg+xml' : null;
+  }
+  if (body.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]))) return 'image/png';
+  if (body[0] === 0xff && body[1] === 0xd8 && body[2] === 0xff) return 'image/jpeg';
+  if (/^GIF8[79]a$/.test(body.subarray(0, 6).toString('ascii'))) return 'image/gif';
+  if (body.subarray(0, 4).toString('ascii') === 'RIFF' && body.subarray(8, 12).toString('ascii') === 'WEBP') return 'image/webp';
+  if (body.subarray(4, 8).toString('ascii') === 'ftyp' && /avif|avis/.test(body.subarray(8, 32).toString('ascii'))) return 'image/avif';
+  if (body[0] === 0 && body[1] === 0 && body[2] === 1 && body[3] === 0) return 'image/x-icon';
+  return null;
 }
 
 async function fetchArtwork(url, deadline, redirects = 0) {
@@ -62,8 +74,8 @@ async function fetchArtwork(url, deadline, redirects = 0) {
         if (!location) return rejectRequest(new Error('Artwork redirect has no destination'));
         return resolveRequest({ redirect: new URL(location, url) });
       }
-      const type = String(upstream.headers['content-type'] || '').split(';')[0].trim().toLowerCase();
-      if (upstream.statusCode !== 200 || !artworkTypes.has(type) || Number(upstream.headers['content-length']) > MAX_ARTWORK_BYTES) {
+      const declaredType = String(upstream.headers['content-type'] || '').split(';')[0].trim().toLowerCase();
+      if (upstream.statusCode !== 200 || !artworkTypes.has(declaredType) || Number(upstream.headers['content-length']) > MAX_ARTWORK_BYTES) {
         upstream.destroy(); clearTimeout(timeout);
         return rejectRequest(new Error('Artwork response is not a supported bounded image'));
       }
@@ -80,8 +92,9 @@ async function fetchArtwork(url, deadline, redirects = 0) {
       stream.on('end', () => {
         clearTimeout(timeout);
         const body = Buffer.concat(chunks);
-        if (!imageSignatureMatches(type, body)) return rejectRequest(new Error('Artwork MIME and signature disagree'));
-        resolveRequest({ body, type });
+        const detected = detectImageType(body, declaredType);
+        if (!detected) return rejectRequest(new Error('Artwork is not a supported image'));
+        resolveRequest({ body, type: detected });
       });
     });
     request.on('error', error => { clearTimeout(timeout); rejectRequest(error); });

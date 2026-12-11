@@ -3,7 +3,7 @@
     {
       "name": "Slope",
       "url": "https://www.y8.com/games/slope",
-      "logo": "/assets/catalog/slope.svg",
+      "logo": "https://truffled.lol/png/games/slope.webp",
       "category": "Arcade",
       "featured": true,
       "previousUrl": "https://slopeunblocked.org/play/",
@@ -19,7 +19,7 @@
       "checkedAt": "2026-10-08",
       "httpStatus": 200,
       "launchNotes": "Creator or publisher game page is reachable; proxy game compatibility may depend on cookies, WebGL, ads, or multiplayer services.",
-      "logoSource": "Legacy v4 local asset; original provenance not recorded"
+      "logoSource": "Matching title · truffled catalog"
     },
     {
       "name": "1v1.LOL",
@@ -50,7 +50,7 @@
     {
       "name": "Veck.io",
       "url": "https://veck.io/",
-      "logo": "/assets/catalog/veck-io.svg",
+      "logo": "https://veck.io/background-og.webp",
       "category": "FPS",
       "featured": true,
       "sourceUrl": "https://veck.io/",
@@ -66,12 +66,12 @@
       "checkedAt": "2026-10-08",
       "httpStatus": 200,
       "launchNotes": "Rammerhead is recommended based on a user-reported successful load. Initial loading can still take time; Ultraviolet was reported to stall at 51%. Use Try another engine if needed. Gameplay compatibility has not been independently verified.",
-      "logoSource": "Legacy v4 local asset; original provenance not recorded"
+      "logoSource": "Veck.io official site · twitter:image"
     },
     {
       "name": "Shell Shockers",
       "url": "https://shellshock.io/",
-      "logo": "/assets/catalog/shell-shockers.svg",
+      "logo": "https://www.shellshock.io/img/previewImage_shellShockers.webp",
       "category": "FPS",
       "featured": true,
       "sourceUrl": "https://shellshock.io/",
@@ -86,12 +86,12 @@
       "checkedAt": "2026-10-08",
       "httpStatus": 200,
       "launchNotes": "Recommended direct launch for WebGL and real-time networking. Aether cannot proxy browser-native WebRTC peer traffic; use Try another engine if the official game page does not load.",
-      "logoSource": "Legacy v4 local asset; original provenance not recorded"
+      "logoSource": "Shell Shockers official site · twitter:image"
     },
     {
       "name": "Krunker",
       "url": "https://krunker.io/",
-      "logo": "/assets/catalog/krunker.svg",
+      "logo": "https://assets.krunker.io/promo/og_1200x630.jpg",
       "category": "FPS",
       "sourceUrl": "https://krunker.io/",
       "launch": "direct",
@@ -105,12 +105,12 @@
       "checkedAt": "2026-10-08",
       "httpStatus": 200,
       "launchNotes": "Recommended direct launch for WebGL and real-time networking. Aether cannot proxy browser-native WebRTC peer traffic; use Try another engine if the official game page does not load.",
-      "logoSource": "Legacy v4 local asset; original provenance not recorded"
+      "logoSource": "Krunker official site · twitter:image"
     },
     {
       "name": "Smash Karts",
       "url": "https://smashkarts.io/",
-      "logo": "/assets/catalog/smash-karts.svg",
+      "logo": "https://smashkarts.io/images/icon-144.png",
       "category": "Racing",
       "featured": true,
       "sourceUrl": "https://smashkarts.io/",
@@ -125,12 +125,12 @@
       "checkedAt": "2026-10-08",
       "httpStatus": 200,
       "launchNotes": "Creator or publisher game page is reachable; proxy game compatibility may depend on cookies, WebGL, ads, or multiplayer services.",
-      "logoSource": "Legacy v4 local asset; original provenance not recorded"
+      "logoSource": "Smash Karts official site · twitter:image"
     },
     {
       "name": "Zombs Royale",
       "url": "https://zombsroyale.io/",
-      "logo": "/assets/catalog/zombs-royale.svg",
+      "logo": "https://truffled.lol/png/games/zombs.webp",
       "category": "Battle Royale",
       "sourceUrl": "https://zombsroyale.io/",
       "launch": "proxy",
@@ -144,7 +144,7 @@
       "checkedAt": "2026-10-08",
       "httpStatus": 200,
       "launchNotes": "Creator or publisher game page is reachable; proxy game compatibility may depend on cookies, WebGL, ads, or multiplayer services.",
-      "logoSource": "Legacy v4 local asset; original provenance not recorded"
+      "logoSource": "Matching title · truffled catalog"
     },
     {
       "name": "Retro Bowl",
@@ -176,7 +176,7 @@
     {
       "name": "Run 3",
       "url": "https://www.coolmathgames.com/0-run-3",
-      "logo": "/assets/catalog/run-3.svg",
+      "logo": "https://www.coolmathgames.com/sites/default/files/Run3_OG-logo.jpg",
       "category": "Arcade",
       "previousUrl": "https://run3.io/",
       "sourceUrl": "https://www.coolmathgames.com/0-run-3",
@@ -190,7 +190,8 @@
       "access": "Free browser play",
       "checkedAt": "2026-10-08",
       "httpStatus": 200,
-      "launchNotes": "Creator or publisher game page is reachable; proxy game compatibility may depend on cookies, WebGL, ads, or multiplayer services."
+      "launchNotes": "Creator or publisher game page is reachable; proxy game compatibility may depend on cookies, WebGL, ads, or multiplayer services.",
+      "logoSource": "Coolmath Games · twitter:image"
     },
     {
       "name": "Tunnel Rush",
@@ -285,7 +286,7 @@
     {
       "name": "Slither.io",
       "url": "https://slither.io/",
-      "logo": "/assets/catalog/slither-io.svg",
+      "logo": "https://raw.githubusercontent.com/gn-math/covers/main/461.png",
       "category": "Arcade",
       "sourceUrl": "https://slither.io/",
       "launch": "proxy",
@@ -299,7 +300,7 @@
       "checkedAt": "2026-10-08",
       "httpStatus": 200,
       "launchNotes": "Creator or publisher game page is reachable; proxy game compatibility may depend on cookies, WebGL, ads, or multiplayer services.",
-      "logoSource": "Legacy v4 local asset; original provenance not recorded"
+      "logoSource": "Matching title · gn-math catalog"
     },
     {
       "name": "Paper.io",
@@ -324,7 +325,7 @@
     {
       "name": "MooMoo.io",
       "url": "https://moomoo.io/",
-      "logo": "/assets/catalog/moomoo-io.svg",
+      "logo": "https://moomoo.io/img/og-image.jpg",
       "category": "Survival",
       "sourceUrl": "https://moomoo.io/",
       "launch": "proxy",
@@ -339,12 +340,12 @@
       "checkedAt": "2026-10-08",
       "httpStatus": 200,
       "launchNotes": "Creator or publisher game page is reachable; proxy game compatibility may depend on cookies, WebGL, ads, or multiplayer services.",
-      "logoSource": "Legacy v4 local asset; original provenance not recorded"
+      "logoSource": "MooMoo.io official site · twitter:image"
     },
     {
       "name": "Little Alchemy 2",
       "url": "https://littlealchemy2.com/",
-      "logo": "/assets/catalog/little-alchemy-2.svg",
+      "logo": "https://littlealchemy2.com/static/img/little-alchemy-2-fb-thumbnail.jpg",
       "category": "Puzzle",
       "sourceUrl": "https://littlealchemy2.com/",
       "launch": "proxy",
@@ -358,12 +359,12 @@
       "checkedAt": "2026-10-08",
       "httpStatus": 200,
       "launchNotes": "Creator or publisher game page is reachable; proxy game compatibility may depend on cookies, WebGL, ads, or multiplayer services.",
-      "logoSource": "Legacy v4 local asset; original provenance not recorded"
+      "logoSource": "Little Alchemy · og:image"
     },
     {
       "name": "2048",
       "url": "https://play2048.co/",
-      "logo": "/assets/catalog/2048.svg",
+      "logo": "https://play2048.co/ogImage.jpg",
       "category": "Puzzle",
       "sourceUrl": "https://play2048.co/",
       "launch": "proxy",
@@ -377,12 +378,12 @@
       "checkedAt": "2026-10-08",
       "httpStatus": 200,
       "launchNotes": "Creator or publisher game page is reachable; proxy game compatibility may depend on cookies, WebGL, ads, or multiplayer services.",
-      "logoSource": "Legacy v4 local asset; original provenance not recorded"
+      "logoSource": "Gabriele Cirulli · og:image"
     },
     {
       "name": "Chess",
       "url": "https://www.chess.com/play/computer",
-      "logo": "/assets/catalog/chess.svg",
+      "logo": "https://www.chess.com/bundles/web/images/social/share-play-computer.54de6749.png",
       "category": "Board",
       "sourceUrl": "https://www.chess.com/play/computer",
       "launch": "proxy",
@@ -396,7 +397,7 @@
       "checkedAt": "2026-10-08",
       "httpStatus": 200,
       "launchNotes": "Creator or publisher game page is reachable; proxy game compatibility may depend on cookies, WebGL, ads, or multiplayer services.",
-      "logoSource": "Legacy v4 local asset; original provenance not recorded"
+      "logoSource": "Chess official site · twitter:image"
     },
     {
       "name": "Tetris",
@@ -420,7 +421,7 @@
     {
       "name": "Wordle",
       "url": "https://www.nytimes.com/games/wordle/",
-      "logo": "/assets/catalog/wordle.svg",
+      "logo": "https://www.nytimes.com/games-assets/v2/assets/wordle/wordle_og_1200x630.png",
       "category": "Puzzle",
       "sourceUrl": "https://www.nytimes.com/games/wordle/",
       "launch": "proxy",
@@ -434,12 +435,12 @@
       "checkedAt": "2026-10-08",
       "httpStatus": 200,
       "launchNotes": "Creator or publisher game page is reachable; proxy game compatibility may depend on cookies, WebGL, ads, or multiplayer services.",
-      "logoSource": "Legacy v4 local asset; original provenance not recorded"
+      "logoSource": "Wordle official site · og:image"
     },
     {
       "name": "Bloons TD",
       "url": "https://www.crazygames.com/game/bloons-tower-defense",
-      "logo": "/assets/catalog/bloons-td.svg",
+      "logo": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/bloons1.webp",
       "category": "Strategy",
       "previousUrl": "https://bloons.io/",
       "sourceUrl": "https://www.crazygames.com/game/bloons-tower-defense",
@@ -459,12 +460,13 @@
         "Mobile",
         "Tablet",
         "Desktop"
-      ]
+      ],
+      "logoSource": "Matching title · DuckMath"
     },
     {
       "name": "CrazyGames",
       "url": "https://www.crazygames.com/",
-      "logo": "/assets/catalog/crazygames.svg",
+      "logo": "https://imgs.crazygames.com/crazygames/share.png?metadata=none&width=1200&height=630&fit=crop",
       "category": "Portal",
       "featured": true,
       "sourceUrl": "https://www.crazygames.com/",
@@ -480,7 +482,7 @@
       "checkedAt": "2026-10-08",
       "httpStatus": 200,
       "launchNotes": "Creator or publisher game page is reachable; proxy game compatibility may depend on cookies, WebGL, ads, or multiplayer services.",
-      "logoSource": "Legacy v4 local asset; original provenance not recorded"
+      "logoSource": "CrazyGames · twitter:image"
     },
     {
       "name": "Poki",
@@ -505,7 +507,7 @@
     {
       "name": "Pac-Man",
       "url": "https://www.google.com/logos/2010/pacman10-i.html",
-      "logo": "/assets/catalog/pac-man.svg",
+      "logo": "https://truffled.lol/png/games/pacman.webp",
       "category": "Retro",
       "sourceUrl": "https://www.google.com/logos/2010/pacman10-i.html",
       "launch": "proxy",
@@ -519,7 +521,7 @@
       "checkedAt": "2026-10-08",
       "httpStatus": 200,
       "launchNotes": "Creator or publisher game page is reachable; proxy game compatibility may depend on cookies, WebGL, ads, or multiplayer services.",
-      "logoSource": "Legacy v4 local asset; original provenance not recorded"
+      "logoSource": "Matching title · truffled catalog"
     },
     {
       "name": "Minecraft Classic",
@@ -594,7 +596,7 @@
     {
       "name": "Drift Hunters",
       "url": "https://www.crazygames.com/game/drift-hunters",
-      "logo": "/assets/catalog/drift-hunters.svg",
+      "logo": "https://imgs.crazygames.com/games/drift-hunters/cover-1656950639575.png?metadata=none&quality=100&width=1200&height=630&fit=crop",
       "category": "Racing",
       "previousUrl": "https://drifthunters.io/",
       "sourceUrl": "https://www.crazygames.com/game/drift-hunters",
@@ -613,12 +615,13 @@
         "Mobile",
         "Tablet",
         "Desktop"
-      ]
+      ],
+      "logoSource": "CrazyGames · twitter:image"
     },
     {
       "name": "Cookie Clicker",
       "url": "https://orteil.dashnet.org/cookieclicker/",
-      "logo": "/assets/catalog/cookie-clicker.svg",
+      "logo": "https://truffled.lol/png/games/cookie.webp",
       "category": "Idle",
       "sourceUrl": "https://orteil.dashnet.org/cookieclicker/",
       "launch": "proxy",
@@ -632,7 +635,7 @@
       "checkedAt": "2026-10-08",
       "httpStatus": 200,
       "launchNotes": "Creator or publisher game page is reachable; proxy game compatibility may depend on cookies, WebGL, ads, or multiplayer services.",
-      "logoSource": "Legacy v4 local asset; original provenance not recorded"
+      "logoSource": "Matching title · truffled catalog"
     },
     {
       "name": "Clicker Heroes",
@@ -683,7 +686,7 @@
     {
       "name": "Skribbl.io",
       "url": "https://skribbl.io/",
-      "logo": "/assets/catalog/skribbl-io.svg",
+      "logo": "https://truffled.lol/png/games/skribblio.webp",
       "category": "Party",
       "sourceUrl": "https://skribbl.io/",
       "launch": "proxy",
@@ -697,12 +700,12 @@
       "checkedAt": "2026-10-08",
       "httpStatus": 200,
       "launchNotes": "Creator or publisher game page is reachable; proxy game compatibility may depend on cookies, WebGL, ads, or multiplayer services.",
-      "logoSource": "Legacy v4 local asset; original provenance not recorded"
+      "logoSource": "Matching title · truffled catalog"
     },
     {
       "name": "Gartic Phone",
       "url": "https://garticphone.com/",
-      "logo": "/assets/catalog/gartic-phone.svg",
+      "logo": "https://garticphone.com/images/thumb.png",
       "category": "Party",
       "sourceUrl": "https://garticphone.com/",
       "launch": "proxy",
@@ -716,12 +719,12 @@
       "checkedAt": "2026-10-08",
       "httpStatus": 200,
       "launchNotes": "Creator or publisher game page is reachable; proxy game compatibility may depend on cookies, WebGL, ads, or multiplayer services.",
-      "logoSource": "Legacy v4 local asset; original provenance not recorded"
+      "logoSource": "Gartic Phone official site · twitter:image"
     },
     {
       "name": "Codenames",
       "url": "https://codenames.game/",
-      "logo": "/assets/catalog/codenames.svg",
+      "logo": "https://codenames.game/img/ogimage.png",
       "category": "Party",
       "sourceUrl": "https://codenames.game/",
       "launch": "proxy",
@@ -735,7 +738,7 @@
       "checkedAt": "2026-10-08",
       "httpStatus": 200,
       "launchNotes": "Creator or publisher game page is reachable; proxy game compatibility may depend on cookies, WebGL, ads, or multiplayer services.",
-      "logoSource": "Legacy v4 local asset; original provenance not recorded"
+      "logoSource": "Codenames official site · twitter:image"
     },
     {
       "name": "Kahoot!",
@@ -782,7 +785,7 @@
     {
       "name": "GeoGuessr",
       "url": "https://www.geoguessr.com/",
-      "logo": "/assets/catalog/geoguessr.svg",
+      "logo": "https://www.geoguessr.com/images/plain/media/sha256/0b7a24974948549a2fca3e5c617bb34c42bd6fa87a9d9795e14588b273683b4c.webp",
       "category": "Trivia",
       "sourceUrl": "https://www.geoguessr.com/",
       "launch": "proxy",
@@ -797,7 +800,7 @@
       "checkedAt": "2026-10-08",
       "httpStatus": 200,
       "launchNotes": "Creator or publisher game page is reachable; proxy game compatibility may depend on cookies, WebGL, ads, or multiplayer services.",
-      "logoSource": "Legacy v4 local asset; original provenance not recorded"
+      "logoSource": "GeoGuessr official site · og:image"
     },
     {
       "name": "Typing Club",
@@ -821,7 +824,7 @@
     {
       "name": "Monkeytype",
       "url": "https://monkeytype.com/",
-      "logo": "/assets/catalog/monkeytype.svg",
+      "logo": "https://monkeytype.com/images/mtsocial.png",
       "category": "Skill",
       "sourceUrl": "https://monkeytype.com/",
       "launch": "proxy",
@@ -835,12 +838,12 @@
       "checkedAt": "2026-10-08",
       "httpStatus": 200,
       "launchNotes": "Creator or publisher game page is reachable; proxy game compatibility may depend on cookies, WebGL, ads, or multiplayer services.",
-      "logoSource": "Legacy v4 local asset; original provenance not recorded"
+      "logoSource": "Monkeytype official site · twitter:image"
     },
     {
       "name": "Sudoku",
       "url": "https://sudoku.com/",
-      "logo": "/assets/catalog/sudoku.svg",
+      "logo": "https://selenite.cc/resources/semag/sudo/cover.png",
       "category": "Puzzle",
       "sourceUrl": "https://sudoku.com/",
       "launch": "proxy",
@@ -854,12 +857,12 @@
       "checkedAt": "2026-10-08",
       "httpStatus": 200,
       "launchNotes": "Creator or publisher game page is reachable; proxy game compatibility may depend on cookies, WebGL, ads, or multiplayer services.",
-      "logoSource": "Legacy v4 local asset; original provenance not recorded"
+      "logoSource": "Matching title · selenite catalog"
     },
     {
       "name": "Minesweeper",
       "url": "https://minesweeper.online/",
-      "logo": "/assets/catalog/minesweeper.svg",
+      "logo": "https://minesweeper.online/img/og_image.png",
       "category": "Puzzle",
       "sourceUrl": "https://minesweeper.online/",
       "launch": "proxy",
@@ -873,12 +876,12 @@
       "checkedAt": "2026-10-08",
       "httpStatus": 200,
       "launchNotes": "Creator or publisher game page is reachable; proxy game compatibility may depend on cookies, WebGL, ads, or multiplayer services.",
-      "logoSource": "Legacy v4 local asset; original provenance not recorded"
+      "logoSource": "Minesweeper official site · og:image"
     },
     {
       "name": "Solitaire",
       "url": "https://solitaired.com/",
-      "logo": "/assets/catalog/solitaire.svg",
+      "logo": "https://solitaired.com/images/favicons/card-tableau.png",
       "category": "Cards",
       "sourceUrl": "https://solitaired.com/",
       "launch": "proxy",
@@ -892,7 +895,7 @@
       "checkedAt": "2026-10-08",
       "httpStatus": 200,
       "launchNotes": "Creator or publisher game page is reachable; proxy game compatibility may depend on cookies, WebGL, ads, or multiplayer services.",
-      "logoSource": "Legacy v4 local asset; original provenance not recorded"
+      "logoSource": "Solitaire official site · og:image"
     },
     {
       "name": "Lichess",
@@ -954,7 +957,7 @@
     {
       "name": "Bubble Shooter",
       "url": "https://www.bubbleshooter.net/",
-      "logo": "/assets/catalog/bubble-shooter.svg",
+      "logo": "https://www.bubbleshooter.net/cdn-cgi/image/quality=85,width=320,height=320,fit=cover,f=auto/bubble-shooter-thumb.png",
       "category": "Puzzle",
       "sourceUrl": "https://www.bubbleshooter.net/",
       "launch": "proxy",
@@ -968,12 +971,12 @@
       "checkedAt": "2026-10-08",
       "httpStatus": 200,
       "launchNotes": "Creator or publisher game page is reachable; proxy game compatibility may depend on cookies, WebGL, ads, or multiplayer services.",
-      "logoSource": "Legacy v4 local asset; original provenance not recorded"
+      "logoSource": "Bubble Shooter official site · og:image"
     },
     {
       "name": "Happy Wheels",
       "url": "https://www.totaljerkface.com/happy_wheels.tjf",
-      "logo": "/assets/catalog/happy-wheels.svg",
+      "logo": "https://truffled.lol/png/games/happy.webp",
       "category": "Arcade",
       "sourceUrl": "https://www.totaljerkface.com/happy_wheels.tjf",
       "launch": "proxy",
@@ -987,7 +990,7 @@
       "checkedAt": "2026-10-08",
       "httpStatus": 200,
       "launchNotes": "Creator or publisher game page is reachable; proxy game compatibility may depend on cookies, WebGL, ads, or multiplayer services.",
-      "logoSource": "Legacy v4 local asset; original provenance not recorded"
+      "logoSource": "Matching title · truffled catalog"
     },
     {
       "name": "Fireboy & Watergirl",
@@ -1037,7 +1040,7 @@
     {
       "name": "OvO",
       "url": "https://www.crazygames.com/game/ovo",
-      "logo": "/assets/catalog/ovo.svg",
+      "logo": "https://imgs.crazygames.com/games/ovo/cover-1605160387375.png?metadata=none&quality=100&width=1200&height=630&fit=crop",
       "category": "Platformer",
       "sourceUrl": "https://www.crazygames.com/game/ovo",
       "launch": "proxy",
@@ -1052,7 +1055,7 @@
       "checkedAt": "2026-10-08",
       "httpStatus": 200,
       "launchNotes": "Creator or publisher game page is reachable; proxy game compatibility may depend on cookies, WebGL, ads, or multiplayer services.",
-      "logoSource": "Legacy v4 local asset; original provenance not recorded",
+      "logoSource": "CrazyGames · twitter:image",
       "devices": [
         "Mobile",
         "Tablet",
@@ -3488,12 +3491,12 @@
       "sourceUrl": "https://adarkroom.doublespeakgames.com/",
       "launch": "direct",
       "access": "Free browser play",
-      "logo": "/assets/catalog/a-dark-room.svg",
+      "logo": "https://adarkroom.doublespeakgames.com/img/adr.png",
       "id": "a-dark-room",
       "checkedAt": "2026-10-08",
       "httpStatus": 200,
       "launchNotes": "Creator page returned HTTP 200 without a restrictive frame header; Aether loads it directly. Gameplay is not claimed from this check.",
-      "logoSource": "https://adarkroom.doublespeakgames.com/"
+      "logoSource": "doublespeak games · og:image"
     },
     {
       "name": "Gridland",
@@ -3530,11 +3533,12 @@
       "sourceUrl": "https://www.decisionproblem.com/paperclips/index2.html",
       "launch": "direct",
       "access": "Free browser play",
-      "logo": "/assets/catalog/universal-paperclips.svg",
+      "logo": "https://selenite.cc/resources/semag/universal-paperclips/universal-paperclips.png",
       "id": "universal-paperclips",
       "checkedAt": "2026-10-08",
       "httpStatus": 200,
-      "launchNotes": "Creator page returned HTTP 200 without a restrictive frame header; Aether loads it directly. Gameplay is not claimed from this check."
+      "launchNotes": "Creator page returned HTTP 200 without a restrictive frame header; Aether loads it directly. Gameplay is not claimed from this check.",
+      "logoSource": "Matching title · selenite catalog"
     },
     {
       "name": "Little Alchemy",
@@ -3550,11 +3554,12 @@
       "sourceUrl": "https://littlealchemy.com/",
       "launch": "direct",
       "access": "Free browser play",
-      "logo": "/assets/catalog/little-alchemy.svg",
+      "logo": "https://truffled.lol/png/games/lil.webp",
       "id": "little-alchemy",
       "checkedAt": "2026-10-08",
       "httpStatus": 200,
-      "launchNotes": "Creator page returned HTTP 200 without a restrictive frame header; Aether loads it directly. Gameplay is not claimed from this check."
+      "launchNotes": "Creator page returned HTTP 200 without a restrictive frame header; Aether loads it directly. Gameplay is not claimed from this check.",
+      "logoSource": "Matching title · truffled catalog"
     },
     {
       "name": "Kittens Game",
@@ -3610,11 +3615,12 @@
       "sourceUrl": "https://ivark.github.io/",
       "launch": "direct",
       "access": "Free browser play",
-      "logo": "/assets/catalog/antimatter-dimensions.svg",
+      "logo": "https://selenite.cc/resources/semag/antimatterdimensions/icon.png",
       "id": "antimatter-dimensions",
       "checkedAt": "2026-10-08",
       "httpStatus": 200,
-      "launchNotes": "Creator page returned HTTP 200 without a restrictive frame header; Aether loads it directly. Gameplay is not claimed from this check."
+      "launchNotes": "Creator page returned HTTP 200 without a restrictive frame header; Aether loads it directly. Gameplay is not claimed from this check.",
+      "logoSource": "Matching title · selenite catalog"
     },
     {
       "name": "Candy Box",
@@ -3814,11 +3820,12 @@
       "sourceUrl": "https://phoboslab.org/underrun/",
       "launch": "direct",
       "access": "Free browser play",
-      "logo": "/assets/catalog/underrun.svg",
+      "logo": "https://selenite.cc/resources/semag/underrun/logo.png",
       "id": "underrun",
       "checkedAt": "2026-10-08",
       "httpStatus": 200,
-      "launchNotes": "Creator page returned HTTP 200 without a restrictive frame header; Aether loads it directly. Gameplay is not claimed from this check."
+      "launchNotes": "Creator page returned HTTP 200 without a restrictive frame header; Aether loads it directly. Gameplay is not claimed from this check.",
+      "logoSource": "Matching title · selenite catalog"
     },
     {
       "name": "Voidcall",
@@ -4411,8 +4418,9 @@
       "sourceUrl": "https://kour.io/",
       "launch": "direct",
       "access": "Free browser play",
-      "logo": "/assets/catalog/kour-io.svg",
-      "launchNotes": "Official site. Recommended direct launch for WebGL and real-time networking; gameplay has not been verified inside Aether."
+      "logo": "https://kour.io/TemplateData/background-og.webp",
+      "launchNotes": "Official site. Recommended direct launch for WebGL and real-time networking; gameplay has not been verified inside Aether.",
+      "logoSource": "Kour.io official site · twitter:image"
     },
     {
       "id": "repuls-io",
@@ -4429,8 +4437,9 @@
       "sourceUrl": "https://repuls.io/",
       "launch": "direct",
       "access": "Free browser play",
-      "logo": "/assets/catalog/repuls-io.svg",
-      "launchNotes": "Official site. Recommended direct launch; the publisher advises a separate browser window for the best experience."
+      "logo": "https://repuls.io/img/thumb_iogame_repuls.jpg",
+      "launchNotes": "Official site. Recommended direct launch; the publisher advises a separate browser window for the best experience.",
+      "logoSource": "Repuls.io official site · twitter:image"
     },
     {
       "id": "war-brokers",
@@ -4523,7 +4532,7 @@
       "id": "starblast-io",
       "name": "Starblast.io",
       "url": "https://starblast.io/",
-      "logo": "/assets/catalog/starblast-io.svg",
+      "logo": "https://starblast.io/static/img/starblast.png?2",
       "category": "Arcade",
       "description": "Pilot an upgradeable ship through team, survival, invasion, and deathmatch modes.",
       "source": "Starblast.io official site",
@@ -4539,13 +4548,13 @@
       "launch": "direct",
       "checkedAt": "2026-10-09",
       "launchNotes": "The official page lists Team, Survival, Invasion, and Pro Deathmatch modes and warns that ad blockers may cause connection problems. Source inspection showed a connection-lost message, so treat this as a higher-risk compatibility candidate. Direct launch is preferred; gameplay and Aether embedding were not tested.",
-      "logoSource": "Original Aether directory artwork; not the provider logo"
+      "logoSource": "Starblast.io official site · twitter:image"
     },
     {
       "id": "kart-bros",
       "name": "Kart Bros",
       "url": "https://kartbros.io/",
-      "logo": "/assets/catalog/kart-bros.svg",
+      "logo": "https://kartbros.io/TemplateData/kartbros_embed.jpg",
       "category": "Racing",
       "description": "Race colorful tracks solo or online, drift through corners, and use power-ups in multiplayer races.",
       "source": "Kart Bros official site",
@@ -4562,7 +4571,7 @@
       "launch": "direct",
       "checkedAt": "2026-10-09",
       "launchNotes": "The official page describes solo and real-time online races, keyboard controls, and a September 2026 update. It recommends Chrome and notes that blockers can interfere with loading. Direct launch is preferred; gameplay and Aether embedding were not tested.",
-      "logoSource": "Original Aether directory artwork; not the provider logo"
+      "logoSource": "Kart Bros official site · twitter:image"
     },
     {
       "id": "haxball",
@@ -4591,7 +4600,7 @@
       "id": "tagpro",
       "name": "TagPro",
       "url": "https://tagpro.koalabeast.com/",
-      "logo": "/assets/catalog/tagpro.svg",
+      "logo": "https://static.koalabeast.com/images/thumbnail.png",
       "category": "Sports",
       "description": "Race as a rolling ball through team capture-the-flag matches, with public casual games and ranked play.",
       "source": "TagPro official site",
@@ -4608,7 +4617,7 @@
       "launch": "direct",
       "checkedAt": "2026-10-09",
       "launchNotes": "The official page currently shows public casual and ranked queues, keyboard controls, all-chat and team-chat features, and recent 2026 updates. Public chat and matchmaking are part of the game. Direct launch is preferred; no Aether game session or iframe compatibility was tested.",
-      "logoSource": "Original Aether directory artwork; not the provider logo"
+      "logoSource": "TagPro official site · og:image"
     },
     {
       "id": "tetr-io",
@@ -4637,7 +4646,7 @@
       "id": "soccer-bros",
       "name": "Soccer Bros",
       "url": "https://soccerbros.gg/",
-      "logo": "/assets/catalog/soccer-bros.svg",
+      "logo": "https://soccerbros.gg/kick/splash.jpg",
       "category": "Sports",
       "description": "Quick arcade soccer matches with online play and invite-a-friend games.",
       "source": "Soccer Bros official site",
@@ -4654,13 +4663,13 @@
       "launch": "direct",
       "checkedAt": "2026-10-09",
       "launchNotes": "The official page describes online multiplayer and says players can play against the computer or someone they invite. It recommends Chrome and warns that blocked sites or ad blockers can prevent loading. Direct launch is preferred; gameplay and Aether embedding were not tested.",
-      "logoSource": "Original Aether directory artwork; not the provider logo"
+      "logoSource": "Soccer Bros official site · og:image"
     },
     {
       "id": "baseball-bros",
       "name": "Baseball Bros",
       "url": "https://baseballbros.io/",
-      "logo": "/assets/catalog/baseball-bros.svg",
+      "logo": "https://baseballbros.io/splash.jpg",
       "category": "Sports",
       "description": "Fast arcade baseball with batting, pitching, and baserunning in online multiplayer games.",
       "source": "Baseball Bros official site",
@@ -4677,13 +4686,13 @@
       "launch": "direct",
       "checkedAt": "2026-10-09",
       "launchNotes": "The official page describes online multiplayer, multiple teams, and keyboard controls for batting, pitching, and stealing. It recommends Chrome and warns that blockers may interfere with loading. Direct launch is preferred; gameplay and Aether embedding were not tested.",
-      "logoSource": "Original Aether directory artwork; not the provider logo"
+      "logoSource": "Baseball Bros official site · og:image"
     },
     {
       "id": "slow-roads",
       "name": "Slow Roads",
       "url": "https://slowroads.io/",
-      "logo": "/assets/catalog/slow-roads.svg",
+      "logo": "https://slowroads.io/meta-winter-01.jpg",
       "category": "Racing",
       "description": "Take a solo drive through endless procedural roads, choosing the scenery and weather for a relaxed ride.",
       "source": "Slow Roads official site",
@@ -4701,13 +4710,13 @@
       "launch": "direct",
       "checkedAt": "2026-10-09",
       "launchNotes": "The developer describes a 3D procedural driving game with no ads or goals, and says the web version remains available. This is a solo-driving option rather than a racing or multiplayer game. Its 3D rendering may be demanding on low-end devices; that is an expectation, not a measured result. No Aether game session was tested.",
-      "logoSource": "Original Aether directory artwork; not the provider logo"
+      "logoSource": "Slow Roads official site · twitter:image"
     },
     {
       "id": "basket-bros",
       "name": "Basket Bros",
       "url": "https://basketbros.io/",
-      "logo": "/assets/catalog/basket-bros.svg",
+      "logo": "https://truffled.lol/png/games/basketbro.webp",
       "category": "Sports",
       "description": "One-on-one arcade basketball with dunks, jump shots, and a large cast of characters.",
       "source": "Basket Bros official site",
@@ -4724,13 +4733,13 @@
       "launch": "direct",
       "checkedAt": "2026-10-09",
       "launchNotes": "The official page describes a fast 1v1 basketball game and notes that its arcade action includes cartoon punches. It recommends Chrome and warns that blockers can interfere with loading. Direct launch is preferred; gameplay and Aether embedding were not tested.",
-      "logoSource": "Original Aether directory artwork; not the provider logo"
+      "logoSource": "Matching title · truffled catalog"
     },
     {
       "id": "hockey-bros",
       "name": "Hockey Bros",
       "url": "https://hockeybros.io/",
-      "logo": "/assets/catalog/hockey-bros.svg",
+      "logo": "https://hockeybros.io/splash.jpg",
       "category": "Sports",
       "description": "Quick arcade hockey matches with shooting, passing, checks, and online friend games.",
       "source": "Hockey Bros official site",
@@ -4747,13 +4756,13 @@
       "launch": "direct",
       "checkedAt": "2026-10-09",
       "launchNotes": "The official page describes online matches and physical hockey checks, including stylized fighting. It recommends Chrome and says ad blockers or browser extensions can interfere. Review its cartoon contact content for the intended audience. Direct launch is preferred; gameplay and Aether embedding were not tested.",
-      "logoSource": "Original Aether directory artwork; not the provider logo"
+      "logoSource": "Hockey Bros official site · og:image"
     },
     {
       "id": "wrestle-bros",
       "name": "Wrestle Bros",
       "url": "https://wrestlebros.io/",
-      "logo": "/assets/catalog/wrestle-bros.svg",
+      "logo": "https://wrestlebros.io/splash.jpg",
       "category": "Arcade",
       "description": "A cartoon pro-wrestling brawler with CPU matches and online friend fights.",
       "source": "Wrestle Bros official site",
@@ -4770,7 +4779,7 @@
       "launch": "direct",
       "checkedAt": "2026-10-09",
       "launchNotes": "The official page describes pro-wrestling attacks, play against the CPU, and online matches with friends. It recommends Chrome and warns that blockers may prevent loading. Review its stylized combat for the intended audience. Direct launch is preferred; gameplay and Aether embedding were not tested.",
-      "logoSource": "Original Aether directory artwork; not the provider logo"
+      "logoSource": "Wrestle Bros official site · og:image"
     },
     {
       "name": "Race Survival Arena King",
@@ -6144,7 +6153,7 @@
     {
       "name": "Plants vs Zombies",
       "url": "https://classroomlesson.github.io/basic-ruffle-player/html/pvz/index.html",
-      "logo": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/pvz.webp",
+      "logo": "https://truffled.lol/png/games/pvz.webp",
       "category": "Shooter",
       "kind": "game",
       "description": "Plants vs.",
@@ -6159,7 +6168,7 @@
       "checkedAt": "2026-12-10",
       "httpStatus": 200,
       "launchNotes": "Mirrored at DuckMath (https://duckmath.global.ssl.fastly.net/class/plants-vs-zombies); game files are served from classroomlesson.github.io. Loads through the Aether proxy.",
-      "logoSource": "DuckMath thumbnail",
+      "logoSource": "Matching title · truffled catalog",
       "id": "plants-vs-zombies-26ef7f"
     },
     {
@@ -11475,7 +11484,7 @@
     {
       "name": "Deadplate",
       "url": "https://selenite.cc/resources/semag/deadplate/index.html",
-      "logo": "https://selenite.cc/resources/semag/deadplate/favicon.png",
+      "logo": "https://raw.githubusercontent.com/gn-math/covers/main/462.png",
       "category": "Arcade",
       "kind": "game",
       "description": "Play Deadplate in the browser.",
@@ -11490,7 +11499,7 @@
       "checkedAt": "2026-12-10",
       "httpStatus": 200,
       "launchNotes": "Cataloged from the selenite mirror (selenite.cc); files are served from selenite.cc. Loads through the Aether proxy.",
-      "logoSource": "selenite thumbnail",
+      "logoSource": "Matching title · gn-math catalog",
       "id": "deadplate-4692e2"
     },
     {
@@ -11748,7 +11757,7 @@
     {
       "name": "In Stars and Time",
       "url": "https://selenite.cc/resources/semag/in-stars-and-time/index.html",
-      "logo": "https://selenite.cc/resources/semag/in-stars-and-time/image.webp",
+      "logo": "https://raw.githubusercontent.com/gn-math/covers/main/667.png",
       "category": "Arcade",
       "kind": "game",
       "description": "Play In Stars and Time in the browser.",
@@ -11763,13 +11772,13 @@
       "checkedAt": "2026-12-10",
       "httpStatus": 200,
       "launchNotes": "Cataloged from the selenite mirror (selenite.cc); files are served from selenite.cc. Loads through the Aether proxy.",
-      "logoSource": "selenite thumbnail",
+      "logoSource": "Matching title · gn-math catalog",
       "id": "in-stars-and-time-c6ce36"
     },
     {
       "name": "Iron Lung",
       "url": "https://selenite.cc/resources/semag/iron-lung/index.html",
-      "logo": "https://selenite.cc/resources/semag/iron-lung/image.webp",
+      "logo": "https://raw.githubusercontent.com/gn-math/covers/main/705.png",
       "category": "Arcade",
       "kind": "game",
       "description": "Play Iron Lung in the browser.",
@@ -11784,13 +11793,13 @@
       "checkedAt": "2026-12-10",
       "httpStatus": 200,
       "launchNotes": "Cataloged from the selenite mirror (selenite.cc); files are served from selenite.cc. Loads through the Aether proxy.",
-      "logoSource": "selenite thumbnail",
+      "logoSource": "Matching title · gn-math catalog",
       "id": "iron-lung-5631a7"
     },
     {
       "name": "Anton Blast",
       "url": "https://selenite.cc/resources/semag/antonblast/index.html",
-      "logo": "https://selenite.cc/resources/semag/antonblast/image.webp",
+      "logo": "https://truffled.lol/png/games/anton.webp",
       "category": "Arcade",
       "kind": "game",
       "description": "Play Anton Blast in the browser.",
@@ -11805,13 +11814,13 @@
       "checkedAt": "2026-12-10",
       "httpStatus": 200,
       "launchNotes": "Cataloged from the selenite mirror (selenite.cc); files are served from selenite.cc. Loads through the Aether proxy.",
-      "logoSource": "selenite thumbnail",
+      "logoSource": "Matching title · truffled",
       "id": "anton-blast-60e3eb"
     },
     {
       "name": "Jumbo Mario",
       "url": "https://selenite.cc/resources/semag/jumbo-mario/index.html",
-      "logo": "https://selenite.cc/resources/semag/jumbo-mario/image.jpg",
+      "logo": "https://truffled.lol/png/games/jumbo.webp",
       "category": "Platformer",
       "kind": "game",
       "description": "Play Jumbo Mario in the browser.",
@@ -11826,13 +11835,13 @@
       "checkedAt": "2026-12-10",
       "httpStatus": 200,
       "launchNotes": "Cataloged from the selenite mirror (selenite.cc); files are served from selenite.cc. Loads through the Aether proxy.",
-      "logoSource": "selenite thumbnail",
+      "logoSource": "Matching title · truffled catalog",
       "id": "jumbo-mario-8c6bf9"
     },
     {
       "name": "Peaks of Yore",
       "url": "https://selenite.cc/resources/semag/peaks-of-yore/index.html",
-      "logo": "https://selenite.cc/resources/semag/peaks-of-yore/splash.png",
+      "logo": "https://raw.githubusercontent.com/gn-math/covers/main/717.png",
       "category": "Arcade",
       "kind": "game",
       "description": "Play Peaks of Yore in the browser.",
@@ -11847,7 +11856,7 @@
       "checkedAt": "2026-12-10",
       "httpStatus": 200,
       "launchNotes": "Cataloged from the selenite mirror (selenite.cc); files are served from selenite.cc. Loads through the Aether proxy.",
-      "logoSource": "selenite thumbnail",
+      "logoSource": "Matching title · gn-math catalog",
       "id": "peaks-of-yore-0179ad"
     },
     {
@@ -12042,7 +12051,7 @@
     {
       "name": "osu!",
       "url": "https://selenite.cc/resources/semag/webosu/index.html",
-      "logo": "https://selenite.cc/resources/semag/webosu/app.ico",
+      "logo": "https://truffled.lol/png/games/osu.webp",
       "category": "Arcade",
       "kind": "game",
       "description": "Play osu! in the browser.",
@@ -12057,7 +12066,7 @@
       "checkedAt": "2026-12-10",
       "httpStatus": 200,
       "launchNotes": "Cataloged from the selenite mirror (selenite.cc); files are served from selenite.cc. Loads through the Aether proxy.",
-      "logoSource": "selenite thumbnail",
+      "logoSource": "Matching title · truffled catalog",
       "id": "osu-f90427"
     },
     {
@@ -12168,7 +12177,7 @@
     {
       "name": "Deltatraveler",
       "url": "https://selenite.cc/resources/semag/deltatraveler/index.html",
-      "logo": "https://selenite.cc/resources/semag/deltatraveler/logo.jpg",
+      "logo": "https://raw.githubusercontent.com/gn-math/covers/main/560.png",
       "category": "Arcade",
       "kind": "game",
       "description": "Play Deltatraveler in the browser.",
@@ -12183,7 +12192,7 @@
       "checkedAt": "2026-12-10",
       "httpStatus": 200,
       "launchNotes": "Cataloged from the selenite mirror (selenite.cc); files are served from selenite.cc. Loads through the Aether proxy.",
-      "logoSource": "selenite thumbnail",
+      "logoSource": "Matching title · gn-math catalog",
       "id": "deltatraveler-dcfb76"
     },
     {
@@ -12210,7 +12219,7 @@
     {
       "name": "RE:RUN",
       "url": "https://selenite.cc/resources/semag/rerun/index.html",
-      "logo": "https://selenite.cc/resources/semag/rerun/logo.jpg",
+      "logo": "https://raw.githubusercontent.com/gn-math/covers/main/260.png",
       "category": "Platformer",
       "kind": "game",
       "description": "Play RE:RUN in the browser.",
@@ -12225,7 +12234,7 @@
       "checkedAt": "2026-12-10",
       "httpStatus": 200,
       "launchNotes": "Cataloged from the selenite mirror (selenite.cc); files are served from selenite.cc. Loads through the Aether proxy.",
-      "logoSource": "selenite thumbnail",
+      "logoSource": "Matching title · gn-math catalog",
       "id": "re-run-17ec66"
     },
     {
@@ -12294,7 +12303,7 @@
     {
       "name": "Duck Life 8",
       "url": "https://selenite.cc/resources/semag/ducklife8/index.html",
-      "logo": "https://selenite.cc/resources/semag/ducklife8/logo.jpg",
+      "logo": "https://raw.githubusercontent.com/gn-math/covers/main/695.png",
       "category": "Arcade",
       "kind": "game",
       "description": "Play Duck Life 8 in the browser.",
@@ -12309,7 +12318,7 @@
       "checkedAt": "2026-12-10",
       "httpStatus": 200,
       "launchNotes": "Cataloged from the selenite mirror (selenite.cc); files are served from selenite.cc. Loads through the Aether proxy.",
-      "logoSource": "selenite thumbnail",
+      "logoSource": "Matching title · gn-math catalog",
       "id": "duck-life-8-8db375"
     },
     {
@@ -12336,7 +12345,7 @@
     {
       "name": "Celeste",
       "url": "https://selenite.cc/resources/semag/celestefull/index.html",
-      "logo": "https://selenite.cc/resources/semag/celestefull/logo.jpg",
+      "logo": "https://raw.githubusercontent.com/gn-math/covers/main/623.png",
       "category": "Arcade",
       "kind": "game",
       "description": "Play Celeste in the browser.",
@@ -12351,7 +12360,7 @@
       "checkedAt": "2026-12-10",
       "httpStatus": 200,
       "launchNotes": "Cataloged from the selenite mirror (selenite.cc); files are served from selenite.cc. Loads through the Aether proxy.",
-      "logoSource": "selenite thumbnail",
+      "logoSource": "Matching title · gn-math catalog",
       "id": "celeste-309586"
     },
     {
@@ -12399,7 +12408,7 @@
     {
       "name": "Fears to Fathom: Home Alone",
       "url": "https://selenite.cc/resources/semag/fearstofathom/index.html",
-      "logo": "https://selenite.cc/resources/semag/fearstofathom/logo.jpg",
+      "logo": "https://raw.githubusercontent.com/gn-math/covers/main/460.png",
       "category": "Arcade",
       "kind": "game",
       "description": "Play Fears to Fathom: Home Alone in the browser.",
@@ -12414,7 +12423,7 @@
       "checkedAt": "2026-12-10",
       "httpStatus": 200,
       "launchNotes": "Cataloged from the selenite mirror (selenite.cc); files are served from selenite.cc. Loads through the Aether proxy.",
-      "logoSource": "selenite thumbnail",
+      "logoSource": "Matching title · gn-math catalog",
       "id": "fears-to-fathom-home-alone-ec1b05"
     },
     {
@@ -12525,7 +12534,7 @@
     {
       "name": "Granny 3",
       "url": "https://selenite.cc/resources/semag/granny3/index.html",
-      "logo": "https://selenite.cc/resources/semag/granny3/logo.jpg",
+      "logo": "https://truffled.lol/png/games/gran3.webp",
       "category": "Horror",
       "kind": "game",
       "description": "Play Granny 3 in the browser.",
@@ -12540,13 +12549,13 @@
       "checkedAt": "2026-12-10",
       "httpStatus": 200,
       "launchNotes": "Cataloged from the selenite mirror (selenite.cc); files are served from selenite.cc. Loads through the Aether proxy.",
-      "logoSource": "selenite thumbnail",
+      "logoSource": "Matching title · truffled catalog",
       "id": "granny-3-d5b2b2"
     },
     {
       "name": "Granny 2",
       "url": "https://selenite.cc/resources/semag/granny2/index.html",
-      "logo": "https://selenite.cc/resources/semag/granny2/logo.jpg",
+      "logo": "https://truffled.lol/png/games/gran2.webp",
       "category": "Horror",
       "kind": "game",
       "description": "Play Granny 2 in the browser.",
@@ -12561,7 +12570,7 @@
       "checkedAt": "2026-12-10",
       "httpStatus": 200,
       "launchNotes": "Cataloged from the selenite mirror (selenite.cc); files are served from selenite.cc. Loads through the Aether proxy.",
-      "logoSource": "selenite thumbnail",
+      "logoSource": "Matching title · truffled catalog",
       "id": "granny-2-800b37"
     },
     {
@@ -23298,7 +23307,7 @@
     {
       "name": "Castlevania: Aria of Sorrow",
       "url": "https://selenite.cc/resources/semag/castlevaniaariaofsorrow/index.html",
-      "logo": "https://selenite.cc/resources/semag/castlevaniaariaofsorrow/placeholder.png",
+      "logo": "https://raw.githubusercontent.com/gn-math/covers/main/921.png",
       "category": "Arcade",
       "kind": "game",
       "description": "Play Castlevania: Aria of Sorrow in the browser.",
@@ -23313,13 +23322,13 @@
       "checkedAt": "2026-12-10",
       "httpStatus": 200,
       "launchNotes": "Cataloged from the selenite mirror (selenite.cc); files are served from selenite.cc. Loads through the Aether proxy.",
-      "logoSource": "selenite thumbnail",
+      "logoSource": "Matching title · gn-math catalog",
       "id": "castlevania-aria-of-sorrow-58b0f2"
     },
     {
       "name": "Castlevania: Dawn of Sorrow",
       "url": "https://selenite.cc/resources/semag/castlevaniadawnofsorrow/index.html",
-      "logo": "https://selenite.cc/resources/semag/castlevaniadawnofsorrow/placeholder.png",
+      "logo": "https://raw.githubusercontent.com/gn-math/covers/main/923.png",
       "category": "Arcade",
       "kind": "game",
       "description": "Play Castlevania: Dawn of Sorrow in the browser.",
@@ -23334,7 +23343,7 @@
       "checkedAt": "2026-12-10",
       "httpStatus": 200,
       "launchNotes": "Cataloged from the selenite mirror (selenite.cc); files are served from selenite.cc. Loads through the Aether proxy.",
-      "logoSource": "selenite thumbnail",
+      "logoSource": "Matching title · gn-math catalog",
       "id": "castlevania-dawn-of-sorrow-f37c78"
     },
     {
@@ -23928,7 +23937,7 @@
     {
       "name": "Doom2",
       "url": "https://selenite.cc/resources/semag/doom2/index.html",
-      "logo": "https://selenite.cc/resources/semag/doom2/placeholder.png",
+      "logo": "https://truffled.lol/png/games/doom2.webp",
       "category": "Arcade",
       "kind": "game",
       "description": "Play Doom2 in the browser.",
@@ -23943,7 +23952,7 @@
       "checkedAt": "2026-12-10",
       "httpStatus": 200,
       "launchNotes": "Cataloged from the selenite mirror (selenite.cc); files are served from selenite.cc. Loads through the Aether proxy.",
-      "logoSource": "selenite thumbnail",
+      "logoSource": "Matching title · truffled",
       "id": "doom2-d18aff"
     },
     {
@@ -23991,7 +24000,7 @@
     {
       "name": "Dr Mario",
       "url": "https://selenite.cc/resources/semag/drmario/index.html",
-      "logo": "https://selenite.cc/resources/semag/drmario/placeholder.png",
+      "logo": "https://truffled.lol/png/games/drmario.webp",
       "category": "Platformer",
       "kind": "game",
       "description": "Play Dr Mario in the browser.",
@@ -24006,13 +24015,13 @@
       "checkedAt": "2026-12-10",
       "httpStatus": 200,
       "launchNotes": "Cataloged from the selenite mirror (selenite.cc); files are served from selenite.cc. Loads through the Aether proxy.",
-      "logoSource": "selenite thumbnail",
+      "logoSource": "Matching title · truffled catalog",
       "id": "dr-mario-b950ab"
     },
     {
       "name": "Duck Life 7",
       "url": "https://selenite.cc/resources/semag/ducklifebattle/index.html",
-      "logo": "https://selenite.cc/resources/semag/ducklifebattle/logo.png",
+      "logo": "https://truffled.lol/png/games/ducklife7.webp",
       "category": "Arcade",
       "kind": "game",
       "description": "Play Duck Life 7 in the browser.",
@@ -24027,7 +24036,7 @@
       "checkedAt": "2026-12-10",
       "httpStatus": 200,
       "launchNotes": "Cataloged from the selenite mirror (selenite.cc); files are served from selenite.cc. Loads through the Aether proxy.",
-      "logoSource": "selenite thumbnail",
+      "logoSource": "Matching title · truffled catalog",
       "id": "duck-life-7-0ccc79"
     },
     {
@@ -24096,7 +24105,7 @@
     {
       "name": "Earthbound",
       "url": "https://selenite.cc/resources/semag/earthbound/index.html",
-      "logo": "https://selenite.cc/resources/semag/earthbound/placeholder.png",
+      "logo": "https://raw.githubusercontent.com/gn-math/covers/main/898.png",
       "category": "Arcade",
       "kind": "game",
       "description": "Play Earthbound in the browser.",
@@ -24111,7 +24120,7 @@
       "checkedAt": "2026-12-10",
       "httpStatus": 200,
       "launchNotes": "Cataloged from the selenite mirror (selenite.cc); files are served from selenite.cc. Loads through the Aether proxy.",
-      "logoSource": "selenite thumbnail",
+      "logoSource": "Matching title · gn-math catalog",
       "id": "earthbound-590983"
     },
     {
@@ -24264,7 +24273,7 @@
     {
       "name": "Fallout",
       "url": "https://selenite.cc/resources/semag/fallout/index.html",
-      "logo": "https://selenite.cc/resources/semag/fallout/placeholder.png",
+      "logo": "https://truffled.lol/png/games/fallout.webp",
       "category": "Arcade",
       "kind": "game",
       "description": "Play Fallout in the browser.",
@@ -24279,7 +24288,7 @@
       "checkedAt": "2026-12-10",
       "httpStatus": 200,
       "launchNotes": "Cataloged from the selenite mirror (selenite.cc); files are served from selenite.cc. Loads through the Aether proxy.",
-      "logoSource": "selenite thumbnail",
+      "logoSource": "Matching title · truffled catalog",
       "id": "fallout-7f0364"
     },
     {
@@ -24579,7 +24588,7 @@
     {
       "name": "F-Zero X",
       "url": "https://selenite.cc/resources/semag/fzerox/index.html",
-      "logo": "https://selenite.cc/resources/semag/fzerox/placeholder.png",
+      "logo": "https://raw.githubusercontent.com/gn-math/covers/main/892.png",
       "category": "Arcade",
       "kind": "game",
       "description": "Play F-Zero X in the browser.",
@@ -24594,7 +24603,7 @@
       "checkedAt": "2026-12-10",
       "httpStatus": 200,
       "launchNotes": "Cataloged from the selenite mirror (selenite.cc); files are served from selenite.cc. Loads through the Aether proxy.",
-      "logoSource": "selenite thumbnail",
+      "logoSource": "Matching title · gn-math catalog",
       "id": "f-zero-x-bd2f19"
     },
     {
@@ -25188,7 +25197,7 @@
     {
       "name": "Mario Kart 64",
       "url": "https://selenite.cc/resources/semag/mariokart64/index.html",
-      "logo": "https://selenite.cc/resources/semag/mariokart64/placeholder.png",
+      "logo": "https://truffled.lol/png/games/mk64.webp",
       "category": "Racing",
       "kind": "game",
       "description": "Play Mario Kart 64 in the browser.",
@@ -25203,7 +25212,7 @@
       "checkedAt": "2026-12-10",
       "httpStatus": 200,
       "launchNotes": "Cataloged from the selenite mirror (selenite.cc); files are served from selenite.cc. Loads through the Aether proxy.",
-      "logoSource": "selenite thumbnail",
+      "logoSource": "Matching title · truffled catalog",
       "id": "mario-kart-64-283d96"
     },
     {

@@ -93,7 +93,10 @@ export function createProxy({ config, accounts, flags, security, version }) {
   rammerheadConfig.getIPProxy = clientIP;
   if (require('testcafe-hammerhead/package.json').version !== '31.7.8') throw new Error('Review the destination guard before upgrading Hammerhead');
   installRammerheadGuard(require('testcafe-hammerhead/lib/request-pipeline/destination-request'), destinations);
-  rammerheadConfig.rewriteServerHeaders['cross-origin-embedder-policy'] = () => 'require-corp';
+  // Do not force COEP on proxied documents. Rammerhead rewrites some asset URLs to
+  // their origin hosts, and require-corp blocks every one of those responses
+  // (ERR_BLOCKED_BY_RESPONSE.NotSameOriginAfterDefaultedToSameOriginByCoep), which
+  // shows up as missing images and fonts across game portals.
 
   // Bounded in-memory rewrite cache instead of Rammerhead's synchronous disk cache.
   const rewriteCache = new Map();
@@ -174,18 +177,17 @@ export function createProxy({ config, accounts, flags, security, version }) {
     // Scramjet frame in current Chromium (net::ERR_BLOCKED_BY_RESPONSE). The default
     // Libcurl/Wisp transports do not need SharedArrayBuffer isolation.
     res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
-    // The viewer is a privileged document that loads engine code, so it gets a full
-    // policy, not just frame-ancestors. Everything it needs is same-origin: scripts,
-    // the BareMux worker, the proxied iframe and the Wisp WebSocket (whose scheme
-    // 'self' does not cover in every browser, so the origin is spelled out).
+    // Keep viewer scripts local. Scramjet compiles its bundled WASM rewriter and
+    // uses local data/blob URLs, so allow those operations without enabling eval
+    // of JavaScript strings or letting the viewer execute third-party scripts.
     const origin = requestOrigin(req).origin;
     const wsOrigin = origin.replace(/^http/, 'ws');
     res.setHeader('Content-Security-Policy', [
       "default-src 'self'",
-      "script-src 'self'",
+      "script-src 'self' 'wasm-unsafe-eval'",
       "style-src 'self' 'unsafe-inline'",
       "img-src 'self' data:",
-      `connect-src 'self' ${wsOrigin}`,
+      `connect-src 'self' data: blob: ${wsOrigin}`,
       "frame-src 'self'",
       "worker-src 'self' blob:",
       "object-src 'none'",
