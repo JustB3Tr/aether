@@ -47,7 +47,7 @@ const state = {
   route: { name: 'home', param: null, query: new URLSearchParams() },
   library: { query: '', category: 'all', sort: 'name', favorites: false, kind: 'game', limit: 60 },
   player: { id: null, launchId: null, engine: null, transport: 'libcurl', loading: null },
-  browser: { engine: 'uv', input: '', target: '', active: null, stack: [], index: -1 },
+  browser: { engine: 'uv', transport: 'libcurl', input: '', target: '', active: null, stack: [], index: -1 },
   sync: { inFlight: false, timer: null, status: navigator.onLine ? 'idle' : 'offline' },
   online: navigator.onLine,
   clientId: local('aether6_client', null) || (() => { const id = randomId(); store('aether6_client', id); return id; })(),
@@ -360,11 +360,11 @@ function formatBytes(bytes) {
   return `${(value / 1024 / 1024 / 1024).toFixed(1)} GB`;
 }
 
-function proxyViewerHref(target, engine = 'uv', launchId = randomId()) {
+function proxyViewerHref(target, engine = 'uv', launchId = randomId(), transport = 'libcurl') {
   const viewer = new URL('/proxy-viewer', location.origin);
   viewer.searchParams.set('engine', engine);
   viewer.searchParams.set('url', typeof target === 'string' ? target : target.href);
-  viewer.searchParams.set('transport', 'libcurl');
+  viewer.searchParams.set('transport', transport);
   viewer.searchParams.set('launchId', launchId);
   viewer.searchParams.set('motion', reducedMotion() ? 'reduced' : 'system');
   return viewer.pathname + viewer.search;
@@ -386,7 +386,7 @@ function openBrowser(target, { engine = state.browser.engine, push = true } = {}
   state.browser.engine = engine;
   state.browser.target = href;
   state.browser.input = href;
-  state.browser.active = proxyViewerHref(href, engine);
+  state.browser.active = proxyViewerHref(href, engine, undefined, state.browser.transport);
   addHistory(href, hostName(href));
   renderCurrent();
 }
@@ -398,7 +398,7 @@ function browserStep(delta) {
   const href = state.browser.stack[next];
   state.browser.target = href || '';
   state.browser.input = href || '';
-  state.browser.active = href ? proxyViewerHref(href, state.browser.engine) : null;
+  state.browser.active = href ? proxyViewerHref(href, state.browser.engine, undefined, state.browser.transport) : null;
   renderCurrent();
 }
 
@@ -950,6 +950,9 @@ function launchPanel(item, { engines = false, embed = false, local = false } = {
       <button class="chip" type="button" data-engine="uv" aria-pressed="${engine === 'uv'}">Ultraviolet</button>
       <button class="chip" type="button" data-engine="scramjet" aria-pressed="${engine === 'scramjet'}">Scramjet</button>
       <button class="chip" type="button" data-engine="rammer" aria-pressed="${engine === 'rammer'}">Rammerhead</button>
+      <button class="chip" type="button" data-engine="fern" aria-pressed="${engine === 'fern'}">Fern</button>
+      <button class="chip" type="button" data-engine="wisp" aria-pressed="${engine === 'wisp'}">Wisp</button>
+      <button class="chip" type="button" data-engine="bare" aria-pressed="${engine === 'bare'}">Bare</button>
     </div>` : ''}
     <div class="launch-actions">
       ${local ? `<button class="button" type="button" data-action="start-local">${icon('play')} Play local copy</button>`
@@ -992,7 +995,14 @@ function browserView() {
     .slice(0, 6);
   const canBack = state.browser.index > 0;
   const canForward = state.browser.index >= 0 && state.browser.index < state.browser.stack.length - 1;
-  const engines = [['uv', 'Ultraviolet'], ['scramjet', 'Scramjet'], ['rammer', 'Rammerhead']];
+  const engines = [
+    ['uv', 'Ultraviolet'],
+    ['scramjet', 'Scramjet'],
+    ['rammer', 'Rammerhead'],
+    ['fern', 'Fern'],
+    ['wisp', 'Wisp'],
+    ['bare', 'Bare'],
+  ];
   const start = `<div class="browser-start">
     <p class="eyebrow">Browser</p>
     <h1>Every site, one window</h1>
@@ -1025,6 +1035,12 @@ function browserView() {
         <select class="select browser-engine" id="browserEngine">
           ${engines.map(([value, label]) => `<option value="${value}" ${state.browser.engine === value ? 'selected' : ''}>${label}</option>`).join('')}
         </select>
+        ${state.browser.engine === 'scramjet' ? `<label class="visually-hidden" for="browserTransport">Scramjet transport</label>
+        <select class="select browser-transport" id="browserTransport">
+          <option value="libcurl" ${state.browser.transport === 'libcurl' ? 'selected' : ''}>Libcurl</option>
+          <option value="epoxy" ${state.browser.transport === 'epoxy' ? 'selected' : ''}>Epoxy v3</option>
+          <option value="wisp" ${state.browser.transport === 'wisp' ? 'selected' : ''}>Wisp</option>
+        </select>` : ''}
         <button class="icon-button" type="button" data-browser-nav="external" aria-label="Open the original site" ${state.browser.target ? '' : 'disabled'}>${icon('external')}</button>
       </div>
     </form>
@@ -1314,7 +1330,13 @@ function wireBrowser() {
   $('browserEngine')?.addEventListener('change', event => {
     state.browser.engine = event.target.value;
     if (!state.browser.target) return;
-    state.browser.active = proxyViewerHref(state.browser.target, state.browser.engine);
+    state.browser.active = proxyViewerHref(state.browser.target, state.browser.engine, undefined, state.browser.transport);
+    renderCurrent();
+  });
+  $('browserTransport')?.addEventListener('change', event => {
+    state.browser.transport = event.target.value;
+    if (!state.browser.target) return;
+    state.browser.active = proxyViewerHref(state.browser.target, state.browser.engine, undefined, state.browser.transport);
     renderCurrent();
   });
   document.querySelectorAll('[data-browser-open]').forEach(button => {

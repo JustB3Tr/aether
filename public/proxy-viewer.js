@@ -4,6 +4,7 @@
   const config = window.AETHER_PROXY_CONFIG || {};
   const query = new URLSearchParams(location.search);
   const engine = query.get('engine');
+  const transport = query.get('transport') || 'libcurl';
   let target;
   try { target = new URL(query.get('url') || ''); } catch {}
   const frame = $('targetFrame');
@@ -73,21 +74,25 @@
     const activeWorker = await worker('/scramjet-sw.js', '/service-sj/');
     const version = encodeURIComponent(config.version || 'dev');
     Object.assign(api.config, { prefix: '/service-sj/', scramjetPath: `/scramjet/scramjet.js?v=${version}&build=${encodeURIComponent((config.version || 'dev').replace(/\./g, ''))}`, injectPath: `/controller/controller.inject.js?v=${version}&build=${encodeURIComponent((config.version || 'dev').replace(/\./g, ''))}`, wasmPath: `/scramjet/scramjet.wasm?v=${version}` });
-    const transportChoice = query.get('transport') || 'libcurl';
+    const transportChoice = transport;
     const wisp = `${location.protocol === 'https:' ? 'wss:' : 'ws:'}//${location.host}/wisp/`;
-    let transport;
+    let transportModule;
     if (transportChoice === 'epoxy') {
       const module = await timeout(import(`/epoxy-v3/index.mjs?v=${version}`), 18_000, 'The Epoxy 3 transport took too long to load.');
       if (typeof module.default !== 'function') throw new Error('The Epoxy 3 transport did not export its browser client.');
-      transport = new module.default({ wisp });
+      transportModule = new module.default({ wisp });
     } else if (transportChoice === 'libcurl') {
       await loadScript('/libcurl/index.js');
       if (!window.LibcurlTransport?.LibcurlClient) throw new Error('The Libcurl transport could not initialize.');
-      transport = new window.LibcurlTransport.LibcurlClient({ wisp });
+      transportModule = new window.LibcurlTransport.LibcurlClient({ wisp });
+    } else if (transportChoice === 'wisp') {
+      await loadScript('/epoxy/index.mjs');
+      if (!window.EpoxyTransport?.EpoxyClient) throw new Error('The Epoxy transport could not initialize.');
+      transportModule = new window.EpoxyTransport.EpoxyClient({ wisp });
     } else {
-      throw new Error('Choose the Epoxy or Libcurl Scramjet transport.');
+      throw new Error('Choose the Epoxy, Libcurl, or Wisp Scramjet transport.');
     }
-    const controller = new api.Controller({ serviceworker: activeWorker, transport });
+    const controller = new api.Controller({ serviceworker: activeWorker, transport: transportModule });
     await timeout(controller.wait(), 18_000, 'Scramjet took too long to start.');
     const proxyFrame = controller.createFrame(frame);
     navigating();proxyFrame.go(url);
@@ -114,6 +119,44 @@
     if(reuse){try{sessionStorage.setItem(cacheKey,JSON.stringify({id:session,at:Date.now()}));}catch{}}
     navigating();frame.src = `/${session}/${url}`;
   }
+  async function launchFern(url) {
+    // Fern-style Scramjet: uses Libcurl transport with Fern-specific settings
+    // Fern is a Scramjet-based browser shell (https://fernisbest.com)
+    await loadScript('/scramjet/scramjet.js');
+    await loadScript('/controller/controller.api.js');
+    const api = window.$scramjetController;
+    if (!api?.Controller) throw new Error('Scramjet could not initialize for Fern.');
+    const activeWorker = await worker('/scramjet-sw.js', '/service-sj/');
+    const version = encodeURIComponent(config.version || 'dev');
+    Object.assign(api.config, { prefix: '/service-sj/', scramjetPath: `/scramjet/scramjet.js?v=${version}&build=${encodeURIComponent((config.version || 'dev').replace(/\./g, ''))}`, injectPath: `/controller/controller.inject.js?v=${version}&build=${encodeURIComponent((config.version || 'dev').replace(/\./g, ''))}`, wasmPath: `/scramjet/scramjet.wasm?v=${version}` });
+    const wisp = `${location.protocol === 'https:' ? 'wss:' : 'ws:'}//${location.host}/wisp/`;
+    await loadScript('/libcurl/index.js');
+    if (!window.LibcurlTransport?.LibcurlClient) throw new Error('The Libcurl transport could not initialize.');
+    const transportModule = new window.LibcurlTransport.LibcurlClient({ wisp });
+    const controller = new api.Controller({ serviceworker: activeWorker, transport: transportModule });
+    await timeout(controller.wait(), 18_000, 'Fern took too long to start.');
+    const proxyFrame = controller.createFrame(frame);
+    navigating();proxyFrame.go(url);
+  }
+  async function launchWisp(url) {
+    // Direct Wisp WebSocket proxy - minimal overhead, no service worker
+    const wisp = `${location.protocol === 'https:' ? 'wss:' : 'ws:'}//${location.host}/wisp/`;
+    const activeWorker = await worker('/wisp/worker.js', '/wisp/');
+    // Wisp worker handles the connection directly
+    navigating();frame.src = `/wisp/${wisp.replace(/^wss?:/, '')}${url}`;
+  }
+  async function launchBare(url) {
+    // Direct Bare server - no service worker, uses BareMux directly
+    await loadScript('/uv/uv.bundle.js');
+    await loadScript('/uv/uv.config.js');
+    await loadScript('/baremux/index.js');
+    const uv = window.__uv$config;
+    if (!uv || !window.BareMux?.BareMuxConnection) throw new Error('Bare could not initialize.');
+    const mux = new window.BareMux.BareMuxConnection(`/baremux/worker.js?v=${encodeURIComponent(config.version || 'dev')}-w1-${Date.now().toString(36)}`);
+    const wisp = `${location.protocol === 'https:' ? 'wss:' : 'ws:'}//${location.host}/wisp/`;
+    await timeout(mux.setTransport('/epoxy/index.mjs', [{ wisp }]), 18_000, 'The proxy transport did not respond.');
+    navigating();frame.src = `${uv.prefix}${uv.encodeUrl(url)}`;
+  }
   frame.addEventListener('load', () => {
     let href = '';
     try { href = frame.contentWindow.location.href; } catch { /* A cross-origin document still completed a navigation. */ }
@@ -130,7 +173,7 @@
     report('document-loaded');
   });
   (async () => {
-    if (!target || !['http:', 'https:'].includes(target.protocol) || !['uv', 'scramjet', 'rammer'].includes(engine)) throw new Error('This browser session has an invalid destination or engine.');
+    if (!target || !['http:', 'https:'].includes(target.protocol) || !['uv', 'scramjet', 'rammer', 'fern', 'wisp', 'bare'].includes(engine)) throw new Error('This browser session has an invalid destination or engine.');
     if (!window.isSecureContext || !navigator.serviceWorker) throw new Error('This browser route requires HTTPS.');
     document.title = `${target.hostname} | Aether Browser`;
     document.body.dataset.motion = query.get('motion') === 'reduced' ? 'reduced' : 'system';
@@ -138,7 +181,10 @@
     report('preparing');
     if (engine === 'uv') await launchUV(target.href);
     else if (engine === 'scramjet') await launchScramjet(target.href);
-    else await launchRammerhead(target.href);
+    else if (engine === 'rammer') await launchRammerhead(target.href);
+    else if (engine === 'fern') await launchFern(target.href);
+    else if (engine === 'wisp') await launchWisp(target.href);
+    else if (engine === 'bare') await launchBare(target.href);
   })().catch(error => {
     clearTimeout(navigationTimer);
     show('This launch needs another route', error.message || 'The browser engine could not start.');
