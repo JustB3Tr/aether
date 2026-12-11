@@ -17,7 +17,7 @@ const ROOT = resolve(import.meta.dirname, '..');
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36';
 
 function args() {
-  const o = { sources: ['DuckMath', 'CalcSolver', 'selenite', 'truffled', 'velara', 'gn-math'], concurrency: 4, maxFileMb: 80, maxGameMb: 400, limit: Infinity, out: 'aether/local/games', restart: false };
+  const o = { sources: ['DuckMath', 'CalcSolver', 'selenite', 'truffled', 'gn-math'], concurrency: 4, maxFileMb: 80, maxGameMb: 400, limit: Infinity, out: 'aether/local/games', restart: false };
   for (const a of process.argv.slice(2)) {
     if (a.startsWith('--sources=')) o.sources = a.slice(10).split(',').map(s => s.trim()).filter(Boolean);
     else if (a.startsWith('--concurrency=')) o.concurrency = Math.max(1, Math.min(10, Number(a.slice(14)) || 4));

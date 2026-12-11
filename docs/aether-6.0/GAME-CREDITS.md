@@ -20,11 +20,14 @@ own license.
 | --- | --- | --- |
 | `selenite.cc` | mirror | https://selenite.cc |
 | `truffled.lol` | mirror | https://truffled.lol |
-| `velara.cc` | mirror | https://velara.cc |
 | `gn-math` (`raw.githubusercontent.com/gn-math`) | mirror | https://github.com/gn-math |
 | `duckmath.global.ssl.fastly.net` | portal mirror | https://duckmath.global.ssl.fastly.net |
 | `calcsolver.net` (Code Mode) | portal mirror | https://calcsolver.net |
 | `gointospace.app` | aggregator over selenite/truffled/velara/gn-math | https://gointospace.app |
+
+`velara.cc` was dropped as a source: the host serves in short bursts and then refuses
+connections for long stretches. The 53 games already mirrored from it are kept (a copy
+no longer needs the host); the remaining entries were removed rather than left dangling.
 
 Portals such as Poki, CrazyGames, Coolmath, Armor Games, itch.io and the individual
 developer sites are **not** mirrored: those entries still launch through the Aether

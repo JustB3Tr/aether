@@ -86,7 +86,9 @@ const SOURCES = {
   },
 };
 
-const requested = (process.argv.find(a => a.startsWith('--source=')) || '--source=selenite,truffled,velara,gn-math').slice(9).split(',').map(s => s.trim()).filter(Boolean);
+// velara is omitted: the host is too unreliable to depend on. Entries already
+// mirrored survive in the catalog, but a fresh import does not reintroduce the rest.
+const requested = (process.argv.find(a => a.startsWith('--source=')) || '--source=selenite,truffled,gn-math').slice(9).split(',').map(s => s.trim()).filter(Boolean);
 mkdirSync(OUT, { recursive: true });
 
 for (const key of requested) {
