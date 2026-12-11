@@ -876,8 +876,8 @@ function launchPanel(item, { engines = false, embed = false, local = false } = {
       ${local ? `<button class="button" type="button" data-action="start-local">${icon('play')} Play local copy</button>`
         : engines ? `<button class="button" type="button" data-action="start-proxy">${icon('play')} Play</button>`
         : embed ? `<button class="button" type="button" data-action="start-embed">${icon('play')} Play</button>` : ''}
+      ${local && engines ? `<button class="button ghost" type="button" data-action="start-proxy">${icon('globe')} Use the proxy instead</button>` : ''}
       ${external ? `<a class="button ${local || engines || embed ? 'ghost' : ''}" href="${esc(external)}" target="_blank" rel="noopener noreferrer">${icon('external')} Open source site</a>` : ''}
-      ${!local && engines ? `<a class="button quiet" href="${esc(item.localPath || '#')}" data-action="start-local">Local copy</a>` : ''}
       <button class="button quiet" type="button" data-action="copy-link">${icon('copy')} Copy link</button>
     </div>
   </div>`;

@@ -26,10 +26,17 @@ offered. Deleting the directory reverts the title to proxied.
   check keeps a 401 framable; the shell CSP's `frame-ancestors 'none'` would
   otherwise block it.
 - `aether/local/games` is the static root, `index.html` is the index.
-- A missing file returns 404 text, never the SPA shell — otherwise scripts were
-  served as `text/html` and rejected under `nosniff`.
+- A miss resolves by basename inside the game directory and one level of its
+  sub-directories, because Unity builds compose paths by concatenation
+  (`"Build" + "_root_root/x"`) and no single rewrite covers every layout.
+- Only then a 404 text, never the SPA shell — otherwise scripts were served as
+  `text/html` and rejected under `nosniff`.
 - `.js.br` is labelled `text/javascript`, other `.br` as `application/octet-stream`;
   the Unity loader decompresses them.
+
+A local title also keeps the proxy: the panel offers "Use the proxy instead" next to
+"Play local copy", so a partial copy is never a dead end. `canProxy` is now true for
+local entries for that reason.
 
 CSP for mirrors allows inline script/style, `eval`, `data:`/`blob:` and `https:`
 outbound (Unity telemetry, CDNs). `object-src`, `base-uri` and `form-action` stay

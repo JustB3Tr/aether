@@ -100,7 +100,7 @@ export function createCatalog({ gamesData, usersDir, deployment, proxyAvailable 
     record.canLocal = availability === 'local';
     record.localPath = availability === 'local' ? `/local-games/${encodeURIComponent(record.id)}/` : null;
     record.directLink = isRemote(record.sourceUrl) ? record.sourceUrl : isRemote(record.url) ? record.url : null;
-    record.canProxy = proxyAvailable && availability === 'proxy' && Boolean(record.directLink);
+    record.canProxy = proxyAvailable && Boolean(record.directLink);
     return record;
   }
 
