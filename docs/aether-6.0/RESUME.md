@@ -42,13 +42,23 @@ is ever wanted back.
 
 ## Deploy
 
+The VM runs the image from GHCR; payloads are not in the image and are mirrored on the
+host into `/opt/aether/local-games`, mounted read-only at
+`/app/aether/local/games` in the container.
+
 ```bash
-cd ~/aether && git pull && sudo /opt/aether/update.sh
-node tools/mirror-games.mjs --concurrency=5
-node tools/prune-empty-mirrors.mjs && node tools/fix-mirror-paths.mjs
+cd ~/aether-src && git pull
+docker run --rm -v /home/brady/aether-src:/repo -v /opt/aether/local-games:/out \
+  -w /repo node:22-alpine node tools/mirror-games.mjs --out=/out --concurrency=3
+docker run --rm -v /home/brady/aether-src:/repo -v /opt/aether/local-games:/out \
+  -w /repo node:22-alpine node tools/prune-empty-mirrors.mjs --root=/out
+sudo docker compose -f /opt/aether/docker-compose.yml restart aether
 ```
 
-Restart the service afterwards. Payloads are not in git.
+The restart is required: the catalog scans the directory only at boot.
+
+Deployed 2026-12-11: 1,865 games served locally on the live host.
+
 
 ## Notes
 
