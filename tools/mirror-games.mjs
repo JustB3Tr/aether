@@ -25,6 +25,7 @@ function args() {
     else if (a.startsWith('--max-game-mb=')) o.maxGameMb = Number(a.slice(14)) || 400;
     else if (a.startsWith('--limit=')) o.limit = Number(a.slice(8)) || Infinity;
     else if (a.startsWith('--out=')) o.out = a.slice(6);
+    else if (a.startsWith('--only=')) o.only = a.slice(7).split(',').map(s => s.trim()).filter(Boolean);
     else if (a === '--restart') o.restart = true;
   }
   return o;
@@ -187,11 +188,15 @@ async function mirrorGame(entry) {
       // Unity payloads are written as "/name.br" but the loader concatenates them
       // onto "Build", so the real file lives in Build/name.br. Fetch it there and
       // leave the reference untouched (rewriting it would double the prefix).
-      if (/\.(?:br|unityweb|data|wasm|mem|loader\.js)$/i.test(ref) && ref.startsWith('/')) {
+      if (/\.(?:br|unityweb|data|wasm|mem|loader\.js|framework\.js)$/i.test(ref)) {
         const name = ref.split('/').pop();
-        const relUnity = `Build/${name}`;
-        if (!seen.has(baseForPage.origin + rootPath + relUnity)) {
-          queue.push({ url: `${baseForPage.origin}${rootPath}${relUnity}`, rel: relUnity });
+        // These names get rewritten by the loader in ways we cannot follow
+        // ("Build" + "_root_root/x"). Try every plausible location; the server also
+        // resolves by basename, so wherever it lands the game still finds it.
+        const candidates = [`${rootPath}Build/${name}`, `${rootPath}${ref.replace(/^\.?\//, '')}`, `${rootPath}${name}`];
+        for (const path of candidates) {
+          const href = `${baseForPage.origin}${path}`;
+          if (!seen.has(href)) queue.push({ url: href, rel: path.slice(rootPath.length) });
         }
         continue;
       }
@@ -256,8 +261,7 @@ async function mirrorGame(entry) {
 
 // ---- main ----
 const data = JSON.parse(readFileSync(join(ROOT, 'data', 'games.json'), 'utf8'));
-const targets = (data.games || []).filter(g => OPTS.sources.includes(g.source)).slice(0, OPTS.limit === Infinity ? undefined : OPTS.limit);
-mkdirSync(OUT_ROOT, { recursive: true });
+const targets = (data.games || []).filter(g => OPTS.sources.includes(g.source) && (!OPTS.only || OPTS.only.includes(g.id))).slice(0, OPTS.limit === Infinity ? undefined : OPTS.limit);mkdirSync(OUT_ROOT, { recursive: true });
 let idx = 0;
 const results = [];
 log(`mirror start: ${targets.length} games from ${OPTS.sources.join(',')} -> ${OUT_ROOT} (concurrency ${OPTS.concurrency})`);

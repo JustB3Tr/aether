@@ -1,7 +1,7 @@
 import express from 'express';
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { readdir } from 'node:fs/promises';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import { isIP } from 'node:net';
 import { ROOT, VERSION } from './config.js';
 import { createAccounts } from './accounts.js';
@@ -290,9 +290,34 @@ export async function createAether(config, { createProxy } = {}) {
       else if (/\.br$/i.test(filePath)) res.setHeader('Content-Type', 'application/octet-stream');
     }
   }),
-  // A missing asset must 404, not fall through to the SPA shell (which would be
-  // served as HTML and rejected as a script).
-  (req, res) => res.status(404).type('text/plain').send('Not found in this local copy'));
+  // Unity builds derive paths by concatenating fragments ("Build" + "_root/x"),
+  // and a copy repaired twice can end up as "Build_root_root/x". Rather than chase
+  // every combination with rewrites, fall back to the file's basename inside the
+  // game directory and its known sub-directories.
+  (req, res, next) => {
+    const segments = req.path.split('/').filter(Boolean);
+    const gameId = segments[0];
+    const base = basename(req.path);
+    if (!gameId || !base || !/^[a-zA-Z0-9._-]+$/.test(base)) return next();
+
+    const gameDir = join(localGamesDirectory, gameId);
+    if (!existsSync(gameDir)) return next();
+
+    const direct = [join(gameDir, base), join(gameDir, 'Build', base), join(gameDir, 'build', base), join(gameDir, '_root', base)];
+    for (const candidate of direct) {
+      if (existsSync(candidate) && statSync(candidate).isFile()) return res.sendFile(candidate);
+    }
+    try {
+      for (const child of readdirSync(gameDir, { withFileTypes: true })) {
+        if (!child.isDirectory()) continue;
+        const nested = join(gameDir, child.name, base);
+        if (existsSync(nested) && statSync(nested).isFile()) return res.sendFile(nested);
+      }
+    } catch { /* fall through to 404 */ }
+
+    // A missing asset must 404, not fall through to the SPA shell.
+    return res.status(404).type('text/plain').send('Not found in this local copy');
+  });
 
   // ---- Profile and sync ----
   app.get('/api/profile', auth.requireAuth, async (req, res, next) => {
