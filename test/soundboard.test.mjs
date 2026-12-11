@@ -37,3 +37,22 @@ test('soundboard has no remote audio references', () => {
   assert.ok(!/https?:\/\//.test(source), 'no remote URLs in the soundboard client');
   assert.ok(!/setInputFiles|soundFileInput|indexedDB/.test(source), 'no upload/local-file pipeline remains');
 });
+
+test('soundboard pads carry cover art and can page through a long pack', () => {
+  const source = readFileSync(join(root, 'public', 'soundboard.js'), 'utf8');
+  assert.match(source, /class="sound-art"/, 'pads render cover art');
+  assert.match(source, /\/sound-art\//, 'art comes from the deterministic Aether route');
+  assert.match(source, /data-action="load-more-sounds"/, 'the meme pack offers a load-more control');
+  assert.match(source, /state\.memeLimit \+= SOUND_PAGE/, 'load-more extends the visible window');
+});
+
+test('sound art is deterministic, distinct and safe to inline', async () => {
+  const { soundArtSVG, soundArtETag } = await import('../server/sound-art.js');
+  const first = soundArtSVG('airhorn');
+  assert.equal(first, soundArtSVG('airhorn'), 'same id renders the same art');
+  assert.notEqual(first, soundArtSVG('boing'), 'different ids render different art');
+  assert.match(first, /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg"/);
+  assert.ok(!/<script|onload=|href=/i.test(first), 'art carries no script or external reference');
+  assert.match(soundArtETag('airhorn'), /^"sound-art-[a-f0-9]{24}"$/);
+  assert.notEqual(soundArtETag('airhorn'), soundArtETag('boing'));
+});

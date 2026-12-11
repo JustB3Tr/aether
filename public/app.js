@@ -1,6 +1,6 @@
 /* Aether 6.0 client. Vanilla ES module, no build step, no third-party runtime. */
 
-import { soundboardView, wireSoundboard, stopAllSounds } from './soundboard.js?v=6.0.0';
+import { soundboardView, wireSoundboard, stopAllSounds } from './soundboard.js?v=6.0.0-20261211';
 
 const config = window.AETHER_CONFIG || { version: 'dev', deployment: 'local', hosted: false, proxyEnabled: false };
 const $ = id => document.getElementById(id);
@@ -312,6 +312,12 @@ function toggleFavorite(id) {
   else state.favorites.add(id);
   const list = [...state.favorites];
   setFavorites(list);
+  const shelf = $('homeFavorites');
+  if (shelf) {
+    const hadFocus = shelf.contains(document.activeElement);
+    shelf.innerHTML = homeShelf(homeFavorites(), 'Star a game to keep it close', 'Your favorites will appear here.');
+    if (hadFocus) $('favoritesTitle').focus();
+  }
   queueChange(META.favorites, list);
 }
 
@@ -584,6 +590,10 @@ async function loadCatalog() {
 
 function itemById(id) { return state.catalog.byId.get(id) || null; }
 
+function resetLibraryFilters(query = '') {
+  Object.assign(state.library, { query, category: 'all', favorites: false, kind: 'game', limit: 60 });
+}
+
 function categories() {
   const counts = new Map();
   for (const item of state.catalog.items) {
@@ -716,7 +726,7 @@ function availabilityCounts(counts) {
   return Object.entries(counts || {}).map(([key, count]) => `${count} ${labels[key] || key}`).join(' · ') || 'Empty';
 }
 
-function gameCard(item, { rail = false } = {}) {
+function gameCard(item) {
   const art = artworkSrc(item);
   const favorite = state.favorites.has(item.id);
   return `<article class="game-card" data-card="${esc(item.id)}">
@@ -739,39 +749,101 @@ function emptyState(title, body, action = '') {
 
 // ---------- Views ----------
 
+function homeFavorites() {
+  return [...state.favorites].map(itemById).filter(Boolean).slice(0, 8);
+}
+
+function homeShelf(items, title, description) {
+  return items.length
+    ? `<div class="home-rail">${items.map(gameCard).join('')}</div>`
+    : `<div class="home-shelf-empty"><strong>${esc(title)}</strong><p>${esc(description)}</p></div>`;
+}
+
+function homeFeatured() {
+  const candidates = state.catalog.items.filter(item => item.kind === 'game' && item.featured &&
+    item.category !== 'Portal' && ['local', 'proxy', 'direct-embed-unverified'].includes(item.availability));
+  const categories = new Set();
+  const picks = [];
+  // Keep the shelf varied, and prefer actual cover images over monograms.
+  for (const item of [...candidates.filter(item => artworkSrc(item)?.startsWith('/api/')), ...candidates]) {
+    if (categories.has(item.category)) continue;
+    categories.add(item.category);
+    picks.push(item);
+    if (picks.length === 4) break;
+  }
+  return picks;
+}
+
+function homeNavLink(href, glyph, label, current = false) {
+  return `<a href="${href}"${current ? ' aria-current="page"' : ''}>${icon(glyph)}<span>${label}</span></a>`;
+}
+
+function homeShortcut(href, glyph, label) {
+  return `<li><a href="${href}"><span class="home-shortcut-icon">${icon(glyph)}</span><span>${label}</span></a></li>`;
+}
+
 function homeView() {
   const recents = (state.recents || []).map(entry => itemById(entry.id)).filter(Boolean).slice(0, 8);
-  const favorites = [...state.favorites].map(itemById).filter(Boolean).slice(0, 8);
-  return `<section class="hero">
-    <div class="hero-inner">
-      <div class="hero-copy">
-        <p class="eyebrow"><span class="status-dot live"></span>A browser arcade</p>
-        <h1 class="hero-title">Aether</h1>
-        <p class="hero-lede">A quiet place for loud ideas. Curated games from the open web, one player, and your progress wherever you sign in.</p>
-        <form class="search-field" role="search" data-home-search>
-          ${icon('search')}
-          <input id="homeSearch" type="search" placeholder="Search the library" aria-label="Search the library" autocomplete="off">
-          <kbd aria-hidden="true">/</kbd>
-        </form>
-        <div class="hero-links"><a href="#games">Browse the library</a><span aria-hidden="true">·</span><a href="#browser">Open the browser</a></div>
+  const featured = homeFeatured();
+  const gameCount = state.catalog.items.filter(item => item.kind === 'game').length;
+  return `<div class="home-page">
+    <nav class="home-sidebar" aria-label="Arcade navigation">
+      <div class="home-sidebar-group">
+        <p>Workspace</p>
+        ${homeNavLink('#home', 'home', 'Home', true)}
       </div>
-      <div class="hero-figure" aria-hidden="true">${orbitFigure()}</div>
+      <div class="home-sidebar-group">
+        <p>Explore</p>
+        ${homeNavLink('#games', 'games', 'Games')}
+        ${config.browserEnabled ? homeNavLink('#browser', 'globe', 'Browser') : ''}
+        ${homeNavLink('#tools/soundboard', 'audio', 'Soundboard')}
+      </div>
+      <div class="home-sidebar-group home-sidebar-account">
+        ${homeNavLink('#profile', 'user', 'Profile')}
+        ${homeNavLink('#settings', 'settings', 'Settings')}
+      </div>
+    </nav>
+    <div class="home-main">
+      <section class="home-hero" aria-labelledby="homeTitle">
+        <div class="home-hero-copy">
+          <svg class="home-hero-mark" viewBox="0 0 32 32" aria-hidden="true"><use href="#i-orbit"/></svg>
+          <h1 id="homeTitle">Aether</h1>
+          <p class="home-hero-lede">Your browser arcade</p>
+          <form class="home-search" role="search" aria-label="Game library" data-home-search>
+            ${icon('search')}
+            <label for="homeSearch" class="visually-hidden">Search games</label>
+            <input id="homeSearch" type="search" placeholder="Search games" autocomplete="off" required>
+            <button type="submit" aria-label="Submit game search">${icon('arrow-right')}</button>
+          </form>
+          <nav class="home-shortcuts" aria-label="Quick links">
+            <ul>
+              ${homeShortcut('#games', 'games', 'Games')}
+              ${config.browserEnabled ? homeShortcut('#browser', 'globe', 'Browser') : ''}
+              ${homeShortcut('#tools/soundboard', 'audio', 'Soundboard')}
+              ${homeShortcut('#profile', 'user', 'Profile')}
+              ${homeShortcut('#settings', 'settings', 'Settings')}
+            </ul>
+          </nav>
+        </div>
+        ${gameCount ? `<p class="home-hero-count">${gameCount.toLocaleString()} games in the library</p>` : ''}
+      </section>
+      ${featured.length ? `<section class="home-section" aria-labelledby="featuredTitle">
+        <div class="home-section-head">
+          <h2 id="featuredTitle">Featured games</h2>
+          <a class="home-link" href="#games">All games ${icon('arrow-right')}</a>
+        </div>
+        <div class="home-featured">${featured.map(gameCard).join('')}</div>
+      </section>` : ''}
+      <section class="home-section" aria-labelledby="continueTitle">
+        <div class="home-section-head"><h2 id="continueTitle">Continue playing</h2></div>
+        ${homeShelf(recents, 'No recent games yet', 'Games you open will appear here.')}
+      </section>
+      <section class="home-section" aria-labelledby="favoritesTitle">
+        <div class="home-section-head"><h2 id="favoritesTitle" tabindex="-1">Favorites</h2></div>
+        <div id="homeFavorites">${homeShelf(homeFavorites(), 'Star a game to keep it close', 'Your favorites will appear here.')}</div>
+      </section>
     </div>
-  </section>
-  <section class="section" aria-labelledby="continueTitle">
-    <div class="section-head"><h2 id="continueTitle">Continue playing</h2>${recents.length ? '<a class="text-link" href="#games">All games</a>' : ''}</div>
-    ${recents.length ? `<div class="rail-track">${recents.map(item => gameCard(item, { rail: true })).join('')}</div>` : emptyState('Nothing in progress', 'Games you open appear here, on this device and in your account.')}
-  </section>
-  <section class="section" aria-labelledby="favoritesTitle">
-    <div class="section-head"><h2 id="favoritesTitle">Favorites</h2>${favorites.length ? '<a class="text-link" href="#games">All games</a>' : ''}</div>
-    ${favorites.length ? `<div class="rail-track">${favorites.map(item => gameCard(item, { rail: true })).join('')}</div>` : emptyState('No favorites yet', 'Star a game and it will wait for you here.')}
-  </section>
-  <section class="section">
-    <div class="browser-shortcut">
-      <div><h2>The browser, when you want it</h2><p>A separate window to the open web, signed in, proxied and kept away from your profile.</p></div>
-      <a class="button ghost" href="#browser">${icon('globe')} Open browser</a>
-    </div>
-  </section>`;
+  </div>`;
 }
 
 function gamesView() {
@@ -1160,12 +1232,12 @@ function wireView(name) {
       event.preventDefault();
       const query = $('homeSearch').value.trim();
       if (!query) return;
-      state.library.query = query; state.library.limit = 60;
+      resetLibraryFilters(query);
       navigate('#games');
     });
-    $('homeSearch')?.addEventListener('keydown', event => {
-      if (event.key === 'Enter') { event.preventDefault(); form?.requestSubmit(); }
-    });
+    document.querySelectorAll('.home-page a[href="#games"]').forEach(link => link.addEventListener('click', event => {
+      if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) resetLibraryFilters();
+    }));
   }
   if (name === 'games') {
     $('librarySearch')?.addEventListener('input', event => {
@@ -1597,7 +1669,7 @@ function bindShell() {
     }
     switch (target.dataset.action) {
       case 'retry-catalog': void loadCatalog().then(renderCurrent); break;
-      case 'reset-library': state.library = { ...state.library, query: '', category: 'all', favorites: false, kind: 'game', limit: 60 }; renderCurrent(); break;
+      case 'reset-library': resetLibraryFilters(); renderCurrent(); break;
       case 'load-more': state.library.limit += 60; renderCurrent(); break;
       case 'fullscreen': {
         const stage = $('playerStage');

@@ -14,6 +14,7 @@ import { createAnalytics } from './analytics.js';
 import { createAuditLog } from './audit.js';
 import { createFlags } from './flags.js';
 import { createArtworkService } from './artwork.js';
+import { soundArtSVG, soundArtETag } from './sound-art.js';
 import { staticFiles } from './static.js';
 import { TokenBuckets } from '../security/public-guard.js';
 import { verifyAccessAssertion } from '../security/cloudflare-access.js';
@@ -233,6 +234,22 @@ export async function createAether(config, { createProxy } = {}) {
     res.setHeader('Cache-Control', 'private, max-age=86400');
     res.type('audio/mpeg');
     return res.sendFile(join(memeDirectory, file));
+  });
+
+  // Cover art for a sound pad. It is deterministic from the id and stateless, so any
+  // number of pads renders without storing files. It deliberately lives outside /api:
+  // a page can request hundreds of tiles, and the API limiter/cache policy is tuned for
+  // JSON calls, not images. Ids are public in the bundled manifests, so this needs no
+  // auth and can be cached at the edge for a week.
+  app.get('/sound-art/:id', (req, res) => {
+    const id = String(req.params.id || '');
+    if (!/^[A-Za-z0-9._-]{1,80}$/.test(id)) return res.status(404).json({ error: 'Sound not found' });
+    const etag = soundArtETag(id);
+    res.setHeader('ETag', etag);
+    res.setHeader('Cache-Control', 'public, max-age=604800, immutable');
+    if (req.headers['if-none-match'] === etag) return res.status(304).end();
+    res.type('image/svg+xml');
+    return res.send(soundArtSVG(id));
   });
 
   // Owner-only private sound manifest. In a hosted artifact (or without local private

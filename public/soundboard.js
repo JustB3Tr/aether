@@ -9,7 +9,7 @@ const VOLUME_KEY = 'aether6_soundboard_volume';
 const MAX_RECENT = 10;
 const MAX_VOICES = 6;
 const GROUPS = ['Farts', 'Reactions', 'Cartoon', 'Meme pack'];
-const MEME_LIMIT = 120;
+const SOUND_PAGE = 120;
 
 const state = {
   context: null,
@@ -19,7 +19,9 @@ const state = {
   recent: readJSON(RECENT_KEY, []),
   privateSounds: [],
   privateQuery: '',
+  privateLimit: SOUND_PAGE,
   memeQuery: '',
+  memeLimit: SOUND_PAGE,
   filter: 'all',
   volume: Number.isFinite(Number(readJSON(VOLUME_KEY, null))) ? Number(readJSON(VOLUME_KEY, 0.3)) : 0.3,
   wired: false,
@@ -98,11 +100,15 @@ export function stopAllSounds() {
   state.voices.clear();
 }
 
-const wave = '<svg viewBox="0 0 48 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"><path d="M1 8h4l2-5 3 10 3-8 3 6 2-3h5l2-4 3 8 2-4h13"/></svg>';
+// Each pad gets deterministic cover art from the server, derived from its id.
+// It is decorative: the button already carries the accessible name.
+function art(sound) {
+  return `<img class="sound-art" src="/sound-art/${encodeURIComponent(sound.id)}" alt="" width="320" height="180" loading="lazy" decoding="async">`;
+}
 
 function pad(sound) {
   return `<button type="button" class="sound-pad" data-sound="${escapeHTML(sound.id)}" data-group="${escapeHTML(sound.group)}" aria-label="Play ${escapeHTML(sound.name)}, ${escapeHTML(sound.group)}">
-    <span class="sound-wave" aria-hidden="true">${wave}</span>
+    ${art(sound)}
     <span class="sound-name">${escapeHTML(sound.name)}</span>
     <span class="sound-group">${escapeHTML(sound.group)}</span>
   </button>`;
@@ -119,7 +125,7 @@ export function soundboardView() {
     <div class="row-between soundboard-head">
       <div>
         <h1>Meme Soundboard</h1>
-        <p class="page-lede">Fourteen original comic effects, bundled locally. Tap a pad, stack a few, then stop the noise.</p>
+        <p class="page-lede">Fourteen original comic effects plus a licensed meme pack, played locally in your browser. Tap a pad, stack a few, then stop the noise.</p>
       </div>
     </div>
     ${supported ? '' : '<p class="form-error" role="alert">This browser does not expose Web Audio, so sounds cannot play here. Everything else on the page still works.</p>'}
@@ -152,10 +158,11 @@ export function soundboardView() {
       <label class="visually-hidden" for="memeSearch">Search the meme pack</label>
       <input class="input" id="memeSearch" type="search" placeholder="Search the meme pack" value="${escapeHTML(state.memeQuery)}" style="max-width:320px;margin-bottom:var(--space-3)">
       <div class="sound-grid" data-meme-grid></div>
+      <div class="sound-more" data-meme-more></div>
       <p class="form-note" data-meme-note></p>
     </section>
 
-    <p class="form-note">All effects are original synthesized audio bundled with Aether as local WAV files. Nothing is fetched from a third party.</p>
+    <p class="form-note">Original effects are synthesized and bundled as local WAV files. The meme pack is licensed audio streamed from this Aether instance to signed-in users only. See the game credits for attribution and takedown details. Nothing is fetched from a third party.</p>
     <div data-private-anchor></div>
   </div>`;
 }
@@ -170,18 +177,24 @@ function applyFilter() {
 
 function renderMemePads() {
   const grid = document.querySelector('[data-meme-grid]');
+  const more = document.querySelector('[data-meme-more]');
   const note = document.querySelector('[data-meme-note]');
   if (!grid) return;
   const query = state.memeQuery.trim().toLowerCase();
   const matches = query ? MEME_MANIFEST.filter(sound => sound.name.toLowerCase().includes(query)) : MEME_MANIFEST;
-  const shown = matches.slice(0, MEME_LIMIT);
+  const shown = matches.slice(0, state.memeLimit);
   grid.innerHTML = shown.map(sound => `<button type="button" class="sound-pad" data-sound="${escapeHTML(sound.id)}" data-group="Meme pack" aria-label="Play ${escapeHTML(sound.name)}, Meme pack">
-    <span class="sound-wave" aria-hidden="true">${wave}</span>
+    ${art(sound)}
     <span class="sound-name">${escapeHTML(sound.name)}</span>
     <span class="sound-group">Meme pack</span>
   </button>`).join('');
+  if (more) {
+    more.innerHTML = matches.length > shown.length
+      ? `<button type="button" class="button ghost" data-action="load-more-sounds">Load more sounds</button>`
+      : '';
+  }
   if (note) note.textContent = matches.length > shown.length
-    ? `Showing ${shown.length} of ${matches.length}. Refine the search to narrow it down.`
+    ? `Showing ${shown.length} of ${matches.length} matching sounds.`
     : matches.length ? `${matches.length} matching sounds.` : 'No sounds match that search.';
 }
 
@@ -194,27 +207,27 @@ async function loadPrivateSounds() {
   } catch { return []; }
 }
 
-const PRIVATE_LIMIT = 120;
-
 function renderPrivateSounds() {
   const anchor = document.querySelector('[data-private-anchor]');
   if (!anchor || !state.privateSounds.length) return;
   const query = state.privateQuery.trim().toLowerCase();
   const matches = query ? state.privateSounds.filter(sound => sound.name.toLowerCase().includes(query)) : state.privateSounds;
-  const shown = matches.slice(0, PRIVATE_LIMIT);
+  const shown = matches.slice(0, state.privateLimit);
   anchor.innerHTML = `<section class="sound-section" data-sound-section="Private" aria-labelledby="sound-private">
     <div class="row-between"><h2 id="sound-private">Private</h2><span class="muted sound-count">${state.privateSounds.length} local files · not shipped</span></div>
     <label class="visually-hidden" for="privateSearch">Search private sounds</label>
     <input class="input" id="privateSearch" type="search" placeholder="Search private sounds" value="${escapeHTML(state.privateQuery)}" style="max-width:320px;margin-bottom:var(--space-3)">
     <div class="sound-grid">${shown.map(sound => `<button type="button" class="sound-pad" data-sound="${escapeHTML(sound.id)}" aria-label="Play ${escapeHTML(sound.name)}, Private">
-      <span class="sound-wave" aria-hidden="true">${wave}</span>
+      ${art(sound)}
       <span class="sound-name">${escapeHTML(sound.name)}</span>
       <span class="sound-group">Private</span>
     </button>`).join('')}</div>
-    ${matches.length > shown.length ? `<p class="form-note">Showing ${shown.length} of ${matches.length}. Refine the search to narrow it down.</p>` : ''}
+    ${matches.length > shown.length ? `<div class="sound-more"><button type="button" class="button ghost" data-action="load-more-private">Load more sounds</button></div>` : ''}
+    ${matches.length ? `<p class="form-note">Showing ${shown.length} of ${matches.length} private sounds.</p>` : '<p class="form-note">No sounds match that search.</p>'}
   </section>`;
   document.querySelector('#privateSearch')?.addEventListener('input', event => {
     state.privateQuery = event.target.value;
+    state.privateLimit = SOUND_PAGE;
     renderPrivateSounds();
     const next = document.querySelector('#privateSearch');
     next?.focus();
@@ -233,6 +246,17 @@ export function wireSoundboard() {
   document.addEventListener('click', event => {
     const filter = event.target.closest('[data-filter]');
     if (filter) { state.filter = filter.dataset.filter; applyFilter(); return; }
+    if (event.target.closest('[data-action="load-more-sounds"]')) {
+      state.memeLimit += SOUND_PAGE;
+      renderMemePads();
+      document.querySelector('[data-meme-grid] .sound-pad:last-of-type')?.scrollIntoView({ block: 'nearest' });
+      return;
+    }
+    if (event.target.closest('[data-action="load-more-private"]')) {
+      state.privateLimit += SOUND_PAGE;
+      renderPrivateSounds();
+      return;
+    }
     const padButton = event.target.closest('[data-sound], [data-recent-id]');
     if (padButton) {
       const id = padButton.dataset.sound || padButton.dataset.recentId;
@@ -249,6 +273,7 @@ export function wireSoundboard() {
   document.addEventListener('input', event => {
     if (event.target.id !== 'memeSearch') return;
     state.memeQuery = event.target.value;
+    state.memeLimit = SOUND_PAGE;
     renderMemePads();
     const input = document.querySelector('#memeSearch');
     input?.focus();
