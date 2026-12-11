@@ -35,6 +35,8 @@ Status: `[ ]` todo, `[~]` in progress, `[x]` done, `[!]` blocked/unverified, `[-
 - [x] Catalog quarantine/provenance/dedupe/admin overrides without deleting source
 - [x] Broken-game reports
 - [x] Admin API: roles, catalog, analytics, health, audit, flags, reports, backup
+- [x] Local game copies and serving (2026-12-11): mirror tool, `/local-games` route behind the same auth as the proxy, catalog marks a title local only once its manifest exists, player prefers the copy; credits in `GAME-CREDITS.md`, design in `LOCAL-GAMES.md`
+- [ ] Mirror bulk run for all 2,602 entries on the deployment host (payloads are git-ignored; ~GBs)
   - 2026-12-10 admin browser journey (`tools/admin-journey.mjs`, isolated instance): 8/8 screens and 50/50 checks pass - roles, catalog quarantine/restore, report resolve, maintenance flag, backup checksum, audit trail, ordinary-user 403. See `ADMIN-JOURNEY.md`.
 - [ ] Admin UI polish (found 2026-12-10): add a users search control (the API supports `?q=`) and make the catalog filter cover all 246 entries, not just the 120 rendered rows
 - [x] Admin authorization tests (ordinary user 403; self-demotion blocked)
