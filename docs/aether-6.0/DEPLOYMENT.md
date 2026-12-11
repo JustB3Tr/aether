@@ -13,9 +13,10 @@ plan; see [ORACLE-SETUP.md](ORACLE-SETUP.md).
 | Local | `local` | Authenticated proxy browser | Same engines | Owner's machine |
 
 Both modes mount the proxy when its optional packages are installed (`AETHER_INCLUDE_PROXY=1`,
-the Dockerfile default). The viewer, engine assets and WebSocket upgrades return **401** without
-a session and **200** with one; `/arcade/index.html` and `/tools/index.html` stay 404. Verified in
-`test/http.test.mjs`. A slim image built with `AETHER_INCLUDE_PROXY=0` boots without the proxy,
+the Dockerfile default). The viewer and engine assets return **401** without a session and **200**
+with one; WebSocket upgrades return **401** without a session (a successful upgrade is a 101) and
+**403** when the admin `browser` flag is off; `/arcade/index.html` and `/tools/index.html` stay
+404. Verified in `test/http.test.mjs`. A slim image built with `AETHER_INCLUDE_PROXY=0` boots without the proxy,
 serves the direct-link library and fails closed on viewer paths.
 
 ## 2. Oracle Always Free facts (verified 2026-12-08)

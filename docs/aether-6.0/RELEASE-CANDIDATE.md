@@ -66,6 +66,8 @@ Diff `d13efe8..HEAD`: **206 files changed, 10,792 insertions, 2,354 deletions** 
 
 Local evidence in `.aether-6.0/shots/` (git-ignored):
 
+Additional themed captures: `.aether-6.0/shots-6.0/{light,dark,oled}/` (54 screenshots from `tools/visual-audit.mjs`).
+
 | Before (5.5.2) | After (6.0) |
 | --- | --- |
 | `baseline/home-desktop.png` | `6-home-desktop.png` |
@@ -91,15 +93,29 @@ rest remain `shipped-unverified`. 29 entries are quarantined with reasons (archi
 and local tools). **No game is verified playable end-to-end.** This gate fails, though coverage
 is no longer zero.
 
+**Update 2026-12-10 - full sweep.** `tools/playability-sweep.mjs` probed all 246 public entries
+serially through the hosted proxy: 245 delivered a document and 1 (`discord-77c07c`) stayed
+blocked-or-empty. Inside the 245: 12 Cloudflare/bot challenges, 4 Google sign-in walls, 3
+Ultraviolet error pages, 69 canvas/script shells with no visible body text, 175 with visible
+body text. Concurrency 3 saturated the proxy transport (176 Ultraviolet error pages), so the
+serial run is the authoritative one. The sweep proves delivery, not gameplay: no entry is
+verified playable end-to-end, so this gate still **fails**. Details in `PLAYABILITY-REPORT.md`.
+
 ## 6. Tests
 
 ```powershell
 npm test
+node tools/passkey-smoke.mjs --base http://localhost:15101   # Chromium + virtual authenticator
+node tools/visual-audit.mjs --base http://127.0.0.1:15101    # screenshots + axe, 3 themes x 3 browsers
+node tools/asset-audit.mjs                                  # every referenced asset exists and is valid
+node tools/headers-audit.mjs --base http://127.0.0.1:15101  # headers, CSP, cookie flags, CORS
+node tools/catalog-data-audit.mjs                          # catalog schema, duplicates, matrix cross-check
+node tools/local-mode-check.mjs                            # local-mode journeys on an isolated instance
 node tools/catalog-matrix.mjs
 node tools/load-test.mjs http://127.0.0.1:15100 20 12
 ```
 
-36/36 tests pass (`node --test` across `test/` and `security/`); the 5.x baseline was 70/70 JS
+114/114 tests pass (`node --test` across `test/` and `security/`: the 60 candidate tests plus 54 coverage tests added 2026-12-10 - see `TEST-COVERAGE.md`); the 5.x baseline was 70/70 JS
 and 30/30 updater before archiving. Details in `QA.md`.
 
 ## 7. Security
@@ -111,8 +127,10 @@ legacy metadata, missing catalog ids, hosted viewer files, ineffective flags, mi
 async error paths, import races). All were fixed and the affected suites re-run. Remaining
 open/accepted items: local proxy-chain advisories (the hosted dependency audit is now clean:
 `npm audit --omit=optional` reports 0 vulnerabilities), email verification requiring SMTP,
-unverified third-party embeds, and same-origin proxy exposure in local mode. No external
-penetration test was performed.
+unverified third-party embeds, and same-origin proxy exposure in local mode. A 2026-12-10
+headers audit (`HEADERS-AUDIT.md`) recorded 13 pass / 4 warn / 0 fail; its two medium findings
+(anonymous proxy 401 response headers, proxy-viewer CSP) and HSTS transport gating were fixed,
+and the remaining CSP refinements are accepted. No external penetration test was performed.
 
 ## 8. Performance and load
 
@@ -143,32 +161,44 @@ availability, home-region constraint. Full plan in `DEPLOYMENT.md`.
 - Deployment, TLS, DNS, ingress, secrets: `docs/aether-6.0/DEPLOYMENT.md`
 - Backup / restore / rollback: `DEPLOYMENT.md` section 10 and `tools/restore-backup.mjs`
 - Migration / archive restoration: `docs/aether-6.0/MIGRATION.md`
+- Documentation review evidence: `docs/aether-6.0/RUNBOOK-REVIEW.md`
 - Local startup: `README.md`
 
 ## 13. Acceptance gates
 
 | Gate | Result |
 | --- | --- |
-| Coherent monochrome UI in light/dark/OLED | **Pass** (visually checked; light/OLED screenshots not all captured) |
+| Coherent monochrome UI in light/dark/OLED | **Pass** (54 captures: 9 routes x 2 viewports x 3 themes in `.aether-6.0/shots-6.0/`, `tools/visual-audit.mjs`) |
 | Uncluttered Home | **Pass** |
 | Navigation matches scope | **Pass** (desktop + mobile) |
 | Archived features absent but recoverable | **Pass** (404 in both modes; source in `archive/5.x`) |
-| All shipped games verified playable | **Fail** (none verified end-to-end; 964-row matrix) |
-| Public account gate and secure admin access | **Pass** (tests + browser) |
+| All shipped games verified playable | **Fail** (all 246 entries probed through the proxy - 245 delivered a document - but none verified playable end-to-end; `PLAYABILITY-REPORT.md`) |
+| Public account gate and secure admin access | **Pass** (tests + browser; admin journey 50/50 checks across 8 screens on an isolated instance - `ADMIN-JOURNEY.md`) |
 | Sync and legacy preservation proven with fixtures | **Pass** |
 | Hosted proxy exposure | **Pass** (authenticated browser; viewer, engine and upgrade paths return 401 anonymously, 200 with a session; a slim build fails closed with 404) |
-| Keyboard/mobile/reduced-motion checks | **Pass** (automated in Chromium/Firefox/WebKit, including 320-390 px and 200% text; the owner accepted this instead of a manual screen-reader session, targeting laptop/desktop) |
+| Keyboard/mobile/reduced-motion checks | **Pass** (automated in Chromium/Firefox/WebKit, including 320-390 px and 200% text; axe-core 4.14.1 WCAG A/AA audit is 0 violations across 54 runs after fixing four label-in-name patterns - `VISUAL-AUDIT.md`; keyboard audit: 278 Tab stops, 0 missing focus indicators, 0 traps - `A11Y-KEYBOARD.md`; the owner accepted this instead of a manual screen-reader session, targeting laptop/desktop) |
 | No critical/high exploitable vulnerability | **Accepted** (no critical; hosted audit clean; the 8 local-proxy DoS advisories were accepted by the owner on 2026-12-10 with mitigations) |
 | ARM64 validation and verified $0 plan | **Partial** (plan verified; arm64 images built and started under emulation, native hardware pending) |
-| Local hosted smoke, restart persistence, restore/rollback drill | **Partial** (hosted smoke on amd64+arm64 images and the restore drill pass; restart persistence exercised in dev; a real production-volume rollback drill was not run) |
+| Local hosted smoke, restart persistence, restore/rollback drill | **Partial** (hosted smoke on amd64+arm64 images, the restore drill and a local-mode 6/6 check pass - `LOCAL-MODE.md`; a real production-volume rollback drill was not run) |
 
 ## 14. Known limitations
 
-- Catalog gameplay is unverified; Poki/CrazyGames and other publishers may block proxying or
-  embedding. Hosted mode only launches direct links or unverified direct embeds.
+- Catalog gameplay is unverified: the full sweep delivers 245/246 entries through the proxy,
+  but challenges, sign-in walls and canvas shells mean none is proven playable end-to-end;
+  Poki/CrazyGames and other publishers may block proxying or embedding.
 - No email delivery by default: recovery codes instead of email resets.
+- Parallel proxied launches in one browser saturate the proxy transport: at concurrency 3,
+  176/246 entries ended on Ultraviolet's error page versus 3/246 serially. One proxied game at
+  a time is the trustworthy path (`PLAYABILITY-REPORT.md`).
 - The local proxy shares the app origin; the 6.0 client does not support a separate proxy origin.
-- Google OIDC is untested with real Google credentials (passkey sign-in is verified).
+- Google OIDC was confirmed working on the live instance by the owner (2026-12-10); the passkey
+  ceremony is exercised in Chromium with a virtual authenticator, but a physical authenticator
+  is still unverified.
+- No software license or third-party notices are shipped yet (only the sound-pack license);
+  12 dependency packages are copyleft/reciprocal, mostly in the optional proxy chain
+  (`LICENSES.md`).
+- Admin backups omit the audit log and mail outbox, and they contain credentials and sessions:
+  keep them private (`ADMIN-JOURNEY.md`).
 - Real phones and a real screen-reader session are untested; Firefox, WebKit and 200% text
   reflow are covered by the automated harness.
 

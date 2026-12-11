@@ -167,14 +167,32 @@ export function createProxy({ config, accounts, flags, security, version }) {
     next();
   });
 
-  app.get('/proxy-viewer', (_req, res) => {
+  app.get('/proxy-viewer', (req, res) => {
     res.setHeader('Cache-Control', 'no-store');
     res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
     // No COEP here: requiring corp on this document blocks the nested Ultraviolet/
     // Scramjet frame in current Chromium (net::ERR_BLOCKED_BY_RESPONSE). The default
     // Libcurl/Wisp transports do not need SharedArrayBuffer isolation.
     res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
-    res.setHeader('Content-Security-Policy', `frame-ancestors 'self'${config.appOrigin ? ` ${config.appOrigin}` : ''}`);
+    // The viewer is a privileged document that loads engine code, so it gets a full
+    // policy, not just frame-ancestors. Everything it needs is same-origin: scripts,
+    // the BareMux worker, the proxied iframe and the Wisp WebSocket (whose scheme
+    // 'self' does not cover in every browser, so the origin is spelled out).
+    const origin = requestOrigin(req).origin;
+    const wsOrigin = origin.replace(/^http/, 'ws');
+    res.setHeader('Content-Security-Policy', [
+      "default-src 'self'",
+      "script-src 'self'",
+      "style-src 'self' 'unsafe-inline'",
+      "img-src 'self' data:",
+      `connect-src 'self' ${wsOrigin}`,
+      "frame-src 'self'",
+      "worker-src 'self' blob:",
+      "object-src 'none'",
+      "base-uri 'none'",
+      "form-action 'none'",
+      `frame-ancestors 'self'${config.appOrigin ? ` ${config.appOrigin}` : ''}`
+    ].join('; '));
     res.sendFile(join(ROOT, 'public', 'proxy-viewer.html'));
   });
 

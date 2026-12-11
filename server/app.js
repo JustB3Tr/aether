@@ -98,7 +98,10 @@ export async function createAether(config, { createProxy } = {}) {
       // The proxy viewer route replaces this with its own frame-ancestors policy.
       res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: http: data: blob:; font-src 'self'; connect-src 'self'; frame-src 'self' https: http: blob:; media-src 'self' https: http:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'");
     }
-    if (config.production && (req.socket.encrypted || String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim() === 'https')) {
+    // HSTS only makes sense on HTTPS responses; browsers ignore it over plain
+    // HTTP. Gate on the actual transport (direct TLS or a TLS-terminating proxy)
+    // rather than NODE_ENV, so an HTTPS deployment always sends it.
+    if (req.socket.encrypted || String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim() === 'https') {
       res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
     }
     next();
@@ -241,6 +244,55 @@ export async function createAether(config, { createProxy } = {}) {
     if (config.hosted || !existsSync(file)) return res.send('export default [];\n');
     return res.send(readFileSync(file, 'utf8'));
   });
+
+  // ---- Locally mirrored games ----
+  // aether/local/games/<id>/ holds a copy pulled by tools/mirror-games.mjs, so a
+  // mirrored title runs same-origin with no proxy in the path. Mirrors are
+  // third-party code: they need inline script/style, eval (Unity) and outbound
+  // calls to their own CDN and telemetry, so those are allowed explicitly.
+  const localGamesDirectory = join(ROOT, 'aether', 'local', 'games');
+  const localGameCsp = [
+    "default-src 'self' data: blob:",
+    "script-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob: https:",
+    "style-src 'self' 'unsafe-inline' data: https:",
+    "img-src 'self' data: blob: https: http:",
+    "media-src 'self' data: blob: https:",
+    "font-src 'self' data: https:",
+    "connect-src 'self' data: blob: https: wss:",
+    "worker-src 'self' blob:",
+    "frame-src 'self' data: blob: https: http:",
+    "object-src 'self' data: blob:",
+    "base-uri 'self'",
+    "form-action 'self'"
+  ].join('; ');
+  app.get('/local-games/:id', (req, res, next) => {
+    if (req.path.endsWith('/')) return next();
+    res.redirect(301, `/local-games/${req.params.id}/`);
+  });
+  app.use('/local-games', (req, res, next) => {
+    res.setHeader('Content-Security-Policy', localGameCsp);
+    res.setHeader('Cross-Origin-Resource-Policy', 'same-origin');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    next();
+  }, (req, res, next) => {
+    if (config.hosted) return auth.requireAuth(req, res, next);
+    next();
+  }, express.static(localGamesDirectory, {
+    index: 'index.html',
+    extensions: ['html'],
+    maxAge: '1h',
+    fallthrough: true,
+    redirect: false,
+    setHeaders: (res, filePath) => {
+      // Brotli payloads are decompressed by the game's own loader; a .js.br is
+      // executed as script, so label it as such rather than by its outer suffix.
+      if (/\.js\.br$/i.test(filePath)) res.setHeader('Content-Type', 'text/javascript; charset=utf-8');
+      else if (/\.br$/i.test(filePath)) res.setHeader('Content-Type', 'application/octet-stream');
+    }
+  }),
+  // A missing asset must 404, not fall through to the SPA shell (which would be
+  // served as HTML and rejected as a script).
+  (req, res) => res.status(404).type('text/plain').send('Not found in this local copy'));
 
   // ---- Profile and sync ----
   app.get('/api/profile', auth.requireAuth, async (req, res, next) => {

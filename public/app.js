@@ -451,7 +451,7 @@ function renderAccountChrome() {
   const label = account ? account.email.split('@')[0] : 'Sign in';
   $('accountLabel').textContent = label;
   $('accountButton').setAttribute('aria-label', account ? `Account menu, signed in as ${account.email}` : 'Account menu, signed out');
-  $('accountAvatar').textContent = account ? initials(account.email) : 'A';
+  $('accountAvatar').dataset.initial = account ? initials(account.email) : 'A';
   $('signOutButton').hidden = !account;
   $('signInButton').hidden = Boolean(account);
   document.querySelector('[data-menu="admin"]').hidden = !account?.roles?.includes('admin');
@@ -706,12 +706,13 @@ function availabilityLabel(item) {
     case 'link-only': return 'External';
     case 'proxy': return 'Proxy';
     case 'archived': return 'Archived';
+    case 'local': return 'Local';
     default: return 'Unavailable';
   }
 }
 
 function availabilityCounts(counts) {
-  const labels = { proxy: 'playable', quarantined: 'quarantined', 'link-only': 'external', 'direct-embed-unverified': 'direct' };
+  const labels = { proxy: 'playable', local: 'local copy', quarantined: 'quarantined', 'link-only': 'external', 'direct-embed-unverified': 'direct' };
   return Object.entries(counts || {}).map(([key, count]) => `${count} ${labels[key] || key}`).join(' · ') || 'Empty';
 }
 
@@ -719,8 +720,8 @@ function gameCard(item, { rail = false } = {}) {
   const art = artworkSrc(item);
   const favorite = state.favorites.has(item.id);
   return `<article class="game-card" data-card="${esc(item.id)}">
-    <a class="game-cover" href="#play/${encodeURIComponent(item.id)}" aria-label="Open ${esc(item.name)}">
-      <span class="game-mono" aria-hidden="true">${esc(monogram(item))}</span>
+    <a class="game-cover" href="#play/${encodeURIComponent(item.id)}" aria-label="Open ${esc(item.name)}. ${esc(availabilityLabel(item))}">
+      <span class="game-mono" aria-hidden="true" data-mono="${esc(monogram(item))}"></span>
       ${art ? `<img data-art src="${esc(art)}" alt="" loading="lazy" decoding="async">` : ''}
       <span class="game-availability"><span class="status-dot"></span>${availabilityLabel(item)}</span>
     </a>
@@ -818,7 +819,7 @@ function gamesView() {
       </select>
     </div>
     <p class="toolbar-count" role="status">${items.length} ${active.kind === 'app' ? 'apps' : 'games'}${active.query ? ` matching “${esc(active.query)}”` : ''}</p>
-    ${items.length ? `<div class="game-grid" style="margin-top:var(--space-4)">${shown.map(item => gameCard(item)).join('')}</div>` : emptyState('Nothing matches', 'Try a different search or clear the filters.', '<button class="button ghost" data-action="reset-library">Reset filters</button>')}
+    ${items.length ? `<h2 class="visually-hidden">All games</h2><div class="game-grid" style="margin-top:var(--space-4)">${shown.map(item => gameCard(item)).join('')}</div>` : emptyState('Nothing matches', 'Try a different search or clear the filters.', '<button class="button ghost" data-action="reset-library">Reset filters</button>')}
     ${items.length > shown.length ? `<div class="load-more-row"><button class="button ghost" data-action="load-more">Load more (${items.length - shown.length})</button></div>` : ''}
   </div>`;
 }
@@ -850,11 +851,11 @@ function playerView(id) {
 
   // Landing on a game page never embeds or proxies a third-party page on its own;
   // the visitor chooses Play or the original site.
-  const stage = launchPanel(item, { engines: Boolean(item.canProxy), embed: Boolean(item.canEmbed) });
+  const stage = launchPanel(item, { engines: Boolean(item.canProxy), embed: Boolean(item.canEmbed), local: Boolean(item.canLocal) });
   return `<div class="player">${bar}<div class="player-stage" id="playerStage">${stage}</div></div>`;
 }
 
-function launchPanel(item, { engines = false, embed = false } = {}) {
+function launchPanel(item, { engines = false, embed = false, local = false } = {}) {
   const external = item.directLink || (item.url && /^https?:/i.test(item.url) ? item.url : null);
   const engine = state.player.engine || (item.launch === 'rammer' ? 'rammer' : 'uv');
   const art = artworkSrc(item);
@@ -862,8 +863,9 @@ function launchPanel(item, { engines = false, embed = false } = {}) {
     <div class="launch-mono" aria-hidden="true"><span class="art-mono">${esc(monogram(item))}</span>${art ? `<img data-art src="${esc(art)}" alt="" loading="lazy" decoding="async">` : ''}</div>
     <h2>${esc(item.name)}</h2>
     <p class="launch-desc">${esc(item.description || 'A game from the open web.')}</p>
-    <p class="launch-note">${engines
-      ? 'Runs in the Aether Browser. Loading depends on the publisher; some sites refuse to be proxied.'
+    <p class="launch-note">${local
+      ? 'A local copy runs on this Aether server. No proxy and no publisher page needed.'
+      : engines ? 'Runs in the Aether Browser. Loading depends on the publisher; some sites refuse to be proxied.'
       : 'Opens on the original publisher site.'}</p>
     ${engines ? `<div class="route-picker" role="group" aria-label="Browser engine">
       <button class="chip" type="button" data-engine="uv" aria-pressed="${engine === 'uv'}">Ultraviolet</button>
@@ -871,9 +873,11 @@ function launchPanel(item, { engines = false, embed = false } = {}) {
       <button class="chip" type="button" data-engine="rammer" aria-pressed="${engine === 'rammer'}">Rammerhead</button>
     </div>` : ''}
     <div class="launch-actions">
-      ${engines ? `<button class="button" type="button" data-action="start-proxy">${icon('play')} Play</button>`
+      ${local ? `<button class="button" type="button" data-action="start-local">${icon('play')} Play local copy</button>`
+        : engines ? `<button class="button" type="button" data-action="start-proxy">${icon('play')} Play</button>`
         : embed ? `<button class="button" type="button" data-action="start-embed">${icon('play')} Play</button>` : ''}
-      ${external ? `<a class="button ${engines || embed ? 'ghost' : ''}" href="${esc(external)}" target="_blank" rel="noopener noreferrer">${icon('external')} Open source site</a>` : ''}
+      ${external ? `<a class="button ${local || engines || embed ? 'ghost' : ''}" href="${esc(external)}" target="_blank" rel="noopener noreferrer">${icon('external')} Open source site</a>` : ''}
+      ${!local && engines ? `<a class="button quiet" href="${esc(item.localPath || '#')}" data-action="start-local">Local copy</a>` : ''}
       <button class="button quiet" type="button" data-action="copy-link">${icon('copy')} Copy link</button>
     </div>
   </div>`;
@@ -912,7 +916,7 @@ function browserView() {
   const engines = [['uv', 'Ultraviolet'], ['scramjet', 'Scramjet'], ['rammer', 'Rammerhead']];
   const start = `<div class="browser-start">
     <p class="eyebrow">Browser</p>
-    <h2>Every site, one window</h2>
+    <h1>Every site, one window</h1>
     <p>Enter an address or a search. Pages open through Aether's proxy in a separate session, and the original site stays one click away.</p>
     ${recent.length ? `<div class="browser-recents" aria-label="Recent pages">
       ${recent.map(entry => `<button class="browser-recent" type="button" data-browser-open="${esc(entry.url)}">
@@ -924,6 +928,7 @@ function browserView() {
     <p class="browser-note">Respect each site's terms. Aether does not solve CAPTCHAs or evade rate limits.</p>
   </div>`;
   return `<div class="browser-page">
+    ${state.browser.active ? '<h1 class="visually-hidden">Aether Browser</h1>' : ''}
     <form class="browser-toolbar" id="browserForm">
       <div class="browser-nav">
         <button class="icon-button" type="button" data-browser-nav="back" aria-label="Back" ${canBack ? '' : 'disabled'}>${icon('back')}</button>
@@ -965,7 +970,7 @@ function profileView() {
     <p class="eyebrow">Profile</p>
     <div class="identity-row" style="margin-bottom:var(--space-8)">
       <div class="avatar-large" aria-hidden="true">${esc(initials(account.email))}</div>
-      <div><h2>${esc(account.email)}</h2><p>${account.roles.includes('admin') ? 'Administrator' : 'Member'} · joined ${esc(String(account.createdAt || '').slice(0, 10))}</p></div>
+      <div><h1>${esc(account.email)}</h1><p>${account.roles.includes('admin') ? 'Administrator' : 'Member'} · joined ${esc(String(account.createdAt || '').slice(0, 10))}</p></div>
     </div>
     <div class="stack">
       <section class="panel" aria-labelledby="syncTitle">
@@ -1281,6 +1286,19 @@ function wireAuth() {
 
 // ---------- Player wiring ----------
 
+function startLocalLaunch() {
+  const item = itemById(state.player.id);
+  if (!item?.localPath) return;
+  const stage = $('playerStage');
+  const name = esc(item.name);
+  stage.innerHTML = `<iframe class="player-frame" id="playerFrame" src="${esc(item.localPath)}" title="${name}" allow="fullscreen; autoplay; gamepad; clipboard-read; clipboard-write" allowfullscreen></iframe>
+    <div class="player-loading" id="playerLoading"><span class="spinner"></span><span id="playerLoadingText">Starting the local copy</span><button class="text-link" type="button" data-action="cancel-launch" style="margin-left:auto">Cancel</button></div>`;
+  const frame = $('playerFrame');
+  const clear = () => $('playerLoading')?.remove();
+  frame.addEventListener('load', clear, { once: true });
+  setTimeout(clear, 4000);
+}
+
 function startProxyLaunch() {
   const item = itemById(state.player.id);
   if (!item) return;
@@ -1398,22 +1416,48 @@ async function loadAdminTab(tab) {
         <dt>Memory (RSS)</dt><dd>${(data.memory / 1024 / 1024).toFixed(0)} MB</dd>
       </dl>`;
     } else if (tab === 'users') {
+      const userRows = accounts => accounts.map(account => `<tr><td>${esc(account.email)}</td><td>${account.roles.map(role => `<span class="badge ${role === 'admin' ? 'warning' : ''}">${esc(role)}</span>`).join(' ')}</td><td class="mono">${esc(String(account.createdAt).slice(0, 10))}</td><td class="tabular">${account.passkeyCount}</td><td class="table-actions"><button class="button quiet small" data-admin-roles="${esc(account.id)}" data-current-roles="${esc(account.roles.join(','))}">${account.roles.includes('admin') ? 'Demote' : 'Make admin'}</button></td></tr>`).join('') || '<tr><td colspan="5" class="muted">No accounts match.</td></tr>';
+      const renderUsers = async (query = '') => {
+        const result = await api(`/api/admin/users?limit=50&q=${encodeURIComponent(query)}`);
+        const body = $('adminUsersBody');
+        if (!body) return;
+        body.innerHTML = userRows(result.accounts);
+        $('adminUsersCount').textContent = query ? `${result.total} matching` : String(result.total);
+      };
       const data = await api('/api/admin/users?limit=50');
-      target.innerHTML = `<h2>Users <span class="muted" style="font-size:var(--text-sm)">${data.total}</span></h2>
-        <div class="table-wrap"><table><thead><tr><th>Email</th><th>Roles</th><th>Created</th><th>Passkeys</th><th></th></tr></thead><tbody>
-        ${data.accounts.map(account => `<tr><td>${esc(account.email)}</td><td>${account.roles.map(role => `<span class="badge ${role === 'admin' ? 'warning' : ''}">${esc(role)}</span>`).join(' ')}</td><td class="mono">${esc(String(account.createdAt).slice(0, 10))}</td><td class="tabular">${account.passkeyCount}</td><td class="table-actions"><button class="button quiet small" data-admin-roles="${esc(account.id)}" data-current-roles="${esc(account.roles.join(','))}">${account.roles.includes('admin') ? 'Demote' : 'Make admin'}</button></td></tr>`).join('')}
+      target.innerHTML = `<h2>Users <span class="muted" id="adminUsersCount" style="font-size:var(--text-sm)">${data.total}</span></h2>
+        <div class="admin-toolbar"><input class="input" id="adminUsersSearch" type="search" placeholder="Search by email or id" aria-label="Search users" style="max-width:320px"></div>
+        <div class="table-wrap"><table><thead><tr><th>Email</th><th>Roles</th><th>Created</th><th>Passkeys</th><th></th></tr></thead><tbody id="adminUsersBody">
+        ${userRows(data.accounts)}
         </tbody></table></div>`;
+      let usersTimer;
+      $('adminUsersSearch')?.addEventListener('input', event => {
+        clearTimeout(usersTimer);
+        const query = event.target.value.trim();
+        usersTimer = setTimeout(() => { void renderUsers(query); }, 250);
+      });
     } else if (tab === 'catalog') {
+      const catalogRows = items => items.map(item => `<tr><td><strong>${esc(item.name)}</strong><br><span class="mono muted">${esc(item.id)}</span></td><td>${esc(item.availability)}</td><td>${item.quarantine?.reason ? `<span class="badge danger">${esc(item.quarantine.reason)}</span>` : item.override?.quarantined ? `<span class="badge danger">${esc(item.override.reason || 'Admin quarantine')}</span>` : '<span class="muted">Visible</span>'}</td><td class="table-actions"><button class="button quiet small" data-admin-quarantine="${esc(item.id)}" data-quarantined="${Boolean(item.quarantine || item.override?.quarantined)}">${item.quarantine || item.override?.quarantined ? 'Restore' : 'Quarantine'}</button></td></tr>`).join('') || '<tr><td colspan="4" class="muted">No entries match.</td></tr>';
+      const renderCatalog = async (query = '') => {
+        const result = await api(`/api/admin/catalog?q=${encodeURIComponent(query)}`);
+        const body = $('adminCatalogBody');
+        if (!body) return;
+        const shownItems = result.items.slice(0, 120);
+        body.innerHTML = catalogRows(shownItems);
+        $('adminCatalogNote').textContent = `Showing ${shownItems.length} of ${result.items.length} matching entries. Source entries are never deleted; quarantine is an overlay in userdata.`;
+      };
       const data = await api('/api/admin/catalog?q=');
       const items = data.items.slice(0, 120);
       target.innerHTML = `<h2>Catalog</h2>
-        <div class="admin-toolbar"><input class="input" id="adminCatalogSearch" placeholder="Filter by name or id" aria-label="Filter catalog" style="max-width:320px"><span class="badge">${data.summary.total} entries</span></div>
-        <div class="table-wrap"><table><thead><tr><th>Game</th><th>Availability</th><th>Quarantine</th><th></th></tr></thead><tbody>
-        ${items.map(item => `<tr><td><strong>${esc(item.name)}</strong><br><span class="mono muted">${esc(item.id)}</span></td><td>${esc(item.availability)}</td><td>${item.quarantine?.reason ? `<span class="badge danger">${esc(item.quarantine.reason)}</span>` : item.override?.quarantined ? `<span class="badge danger">${esc(item.override.reason || 'Admin quarantine')}</span>` : '<span class="muted">Visible</span>'}</td><td class="table-actions"><button class="button quiet small" data-admin-quarantine="${esc(item.id)}" data-quarantined="${Boolean(item.quarantine || item.override?.quarantined)}">${item.quarantine || item.override?.quarantined ? 'Restore' : 'Quarantine'}</button></td></tr>`).join('')}
-        </tbody></table></div><p class="form-note">Showing ${items.length} of ${data.summary.total}. Source entries are never deleted; quarantine is an overlay in userdata.</p>`;
+        <div class="admin-toolbar"><input class="input" id="adminCatalogSearch" type="search" placeholder="Filter by name or id" aria-label="Filter catalog" style="max-width:320px"><span class="badge">${data.summary.total} entries</span></div>
+        <div class="table-wrap"><table><thead><tr><th>Game</th><th>Availability</th><th>Quarantine</th><th></th></tr></thead><tbody id="adminCatalogBody">
+        ${catalogRows(items)}
+        </tbody></table></div><p class="form-note" id="adminCatalogNote">Showing ${items.length} of ${data.summary.total}. Source entries are never deleted; quarantine is an overlay in userdata.</p>`;
+      let catalogTimer;
       $('adminCatalogSearch')?.addEventListener('input', event => {
-        const query = event.target.value.toLowerCase();
-        target.querySelectorAll('tbody tr').forEach(row => { row.hidden = !row.textContent.toLowerCase().includes(query); });
+        clearTimeout(catalogTimer);
+        const query = event.target.value.trim();
+        catalogTimer = setTimeout(() => { void renderCatalog(query); }, 250);
       });
     } else if (tab === 'reports') {
       const data = await api('/api/admin/reports?limit=50');
@@ -1490,8 +1534,18 @@ function bindShell() {
   $('signOutButton').addEventListener('click', () => { closeMenu(); void signOut(); });
   $('globalSearch')?.addEventListener('click', openSearch);
   menu.querySelectorAll('a[data-menu]').forEach(link => link.addEventListener('click', closeMenu));
+  // The skip link must move focus, not change the hash: the hash router would
+  // otherwise render "#main" as an unknown route and destroy the page.
+  document.querySelector('.skip-link')?.addEventListener('click', event => {
+    event.preventDefault();
+    $('main').focus();
+    $('main').scrollIntoView();
+  });
 
-  window.addEventListener('hashchange', route);
+  window.addEventListener('hashchange', () => {
+    route();
+    if (!document.querySelector('dialog[open]')) $('main').focus({ preventScroll: true });
+  });
   window.addEventListener('online', () => { state.online = true; state.sync.status = 'pending'; updateSyncIndicators(); scheduleSync(200); toast('Back online. Syncing saved changes.'); });
   window.addEventListener('offline', () => { state.online = false; state.sync.status = 'offline'; updateSyncIndicators(); toast('Offline. Changes stay on this device.', { error: true }); });
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (state.settings.theme === 'system') applyTheme('system'); });
@@ -1554,6 +1608,7 @@ function bindShell() {
       case 'report': void reportGame(); break;
       case 'copy-link': void navigator.clipboard?.writeText(location.href).then(() => toast('Link copied')).catch(() => toast('Could not copy', { error: true })); break;
       case 'start-proxy': startProxyLaunch(); break;
+      case 'start-local': startLocalLaunch(); break;
       case 'start-embed': startEmbedLaunch(); break;
       case 'cancel-launch': state.player.launchId = randomId(); renderCurrent(); break;
       case 'sync-now': void flushSync(); break;
@@ -1723,7 +1778,6 @@ async function boot() {
   renderAccountChrome();
   updateSyncIndicators();
   route();
-  if (!document.querySelector('dialog[open]')) $('main').focus({ preventScroll: true });
 }
 
 void boot();

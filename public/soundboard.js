@@ -101,7 +101,7 @@ export function stopAllSounds() {
 const wave = '<svg viewBox="0 0 48 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"><path d="M1 8h4l2-5 3 10 3-8 3 6 2-3h5l2-4 3 8 2-4h13"/></svg>';
 
 function pad(sound) {
-  return `<button type="button" class="sound-pad" data-sound="${escapeHTML(sound.id)}" data-group="${escapeHTML(sound.group)}" aria-label="Play ${escapeHTML(sound.name)}">
+  return `<button type="button" class="sound-pad" data-sound="${escapeHTML(sound.id)}" data-group="${escapeHTML(sound.group)}" aria-label="Play ${escapeHTML(sound.name)}, ${escapeHTML(sound.group)}">
     <span class="sound-wave" aria-hidden="true">${wave}</span>
     <span class="sound-name">${escapeHTML(sound.name)}</span>
     <span class="sound-group">${escapeHTML(sound.group)}</span>
@@ -175,7 +175,7 @@ function renderMemePads() {
   const query = state.memeQuery.trim().toLowerCase();
   const matches = query ? MEME_MANIFEST.filter(sound => sound.name.toLowerCase().includes(query)) : MEME_MANIFEST;
   const shown = matches.slice(0, MEME_LIMIT);
-  grid.innerHTML = shown.map(sound => `<button type="button" class="sound-pad" data-sound="${escapeHTML(sound.id)}" data-group="Meme pack" aria-label="Play ${escapeHTML(sound.name)}">
+  grid.innerHTML = shown.map(sound => `<button type="button" class="sound-pad" data-sound="${escapeHTML(sound.id)}" data-group="Meme pack" aria-label="Play ${escapeHTML(sound.name)}, Meme pack">
     <span class="sound-wave" aria-hidden="true">${wave}</span>
     <span class="sound-name">${escapeHTML(sound.name)}</span>
     <span class="sound-group">Meme pack</span>
@@ -206,7 +206,7 @@ function renderPrivateSounds() {
     <div class="row-between"><h2 id="sound-private">Private</h2><span class="muted sound-count">${state.privateSounds.length} local files · not shipped</span></div>
     <label class="visually-hidden" for="privateSearch">Search private sounds</label>
     <input class="input" id="privateSearch" type="search" placeholder="Search private sounds" value="${escapeHTML(state.privateQuery)}" style="max-width:320px;margin-bottom:var(--space-3)">
-    <div class="sound-grid">${shown.map(sound => `<button type="button" class="sound-pad" data-sound="${escapeHTML(sound.id)}" aria-label="Play ${escapeHTML(sound.name)}">
+    <div class="sound-grid">${shown.map(sound => `<button type="button" class="sound-pad" data-sound="${escapeHTML(sound.id)}" aria-label="Play ${escapeHTML(sound.name)}, Private">
       <span class="sound-wave" aria-hidden="true">${wave}</span>
       <span class="sound-name">${escapeHTML(sound.name)}</span>
       <span class="sound-group">Private</span>

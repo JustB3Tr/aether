@@ -1,6 +1,10 @@
 import { createHash } from 'node:crypto';
 import { createJsonStore } from './store.js';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
+import { existsSync, readdirSync } from 'node:fs';
+
+const ROOT = resolve(import.meta.dirname, '..');
+const LOCAL_GAMES_DIR = join(ROOT, 'aether', 'local', 'games');
 
 function normalizeURL(value) {
   try {
@@ -31,6 +35,8 @@ export function createCatalog({ gamesData, usersDir, deployment, proxyAvailable 
   const seenUrls = new Map();
   const seenIds = new Set();
   const items = [];
+  // Ids with a finished local mirror (aether/local/games/<id>/manifest.json).
+  const mirrored = new Set();
 
   function baseRecord(item, kind) {
     const record = { ...item, kind };
@@ -68,6 +74,13 @@ export function createCatalog({ gamesData, usersDir, deployment, proxyAvailable 
   async function initialize() {
     overrides = await overridesStore.read('catalog-overrides', { schemaVersion: 1, overrides: {} });
     if (!overrides || typeof overrides !== 'object' || !overrides.overrides) overrides = { schemaVersion: 1, overrides: {} };
+    // A mirror counts only once its manifest exists, so a half-finished download
+    // is never advertised as locally available.
+    try {
+      for (const entry of readdirSync(LOCAL_GAMES_DIR, { withFileTypes: true })) {
+        if (entry.isDirectory() && existsSync(join(LOCAL_GAMES_DIR, entry.name, 'manifest.json'))) mirrored.add(entry.name);
+      }
+    } catch { /* no mirrors yet: every title stays proxied */ }
   }
 
   function enriched(item) {
@@ -75,6 +88,7 @@ export function createCatalog({ gamesData, usersDir, deployment, proxyAvailable 
     const record = { ...item, ...override, override };
     let availability;
     if (record.quarantine || override.quarantined) availability = 'quarantined';
+    else if (mirrored.has(item.id)) availability = 'local';
     else if (record.launch === 'local') availability = 'local';
     // With the proxy installed every remote title opens in the Aether Browser,
     // including those previously kept as direct embeds.
@@ -83,6 +97,8 @@ export function createCatalog({ gamesData, usersDir, deployment, proxyAvailable 
     else availability = 'link-only';
     record.availability = availability;
     record.canEmbed = availability === 'direct-embed-unverified';
+    record.canLocal = availability === 'local';
+    record.localPath = availability === 'local' ? `/local-games/${encodeURIComponent(record.id)}/` : null;
     record.directLink = isRemote(record.sourceUrl) ? record.sourceUrl : isRemote(record.url) ? record.url : null;
     record.canProxy = proxyAvailable && availability === 'proxy' && Boolean(record.directLink);
     return record;

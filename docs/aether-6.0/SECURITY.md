@@ -40,7 +40,7 @@ Severity reflects exploitability in the 6.0 configuration.
 | # | Severity | Finding | Status |
 | --- | --- | --- | --- |
 | S1 | High (5.5.2) | No account authentication; profile UUID was a bearer capability | **Fixed** in 6.0 (accounts + server-side authorization) |
-| S2 | High | Dependency advisories in the proxy chain (`ws` pong DoS, `ip` SSRF classification, Hammerhead/RH chain) | **Accepted by the owner (2026-12-10)** - the browser is account-gated, destination-guarded and rate-limited on every deployment. A public instance should keep registrations invite-only; the admin `browser` flag is the kill switch. A slim image built with `AETHER_INCLUDE_PROXY=0` omits the proxy and its audit is clean. |
+| S2 | High | Dependency advisories in the proxy chain (`ip` SSRF classification, `uuid` buffer bounds, `glob` ignore bypass via Hammerhead/RH) | **Accepted by the owner (2026-12-10)** - see the disposition in section 4a. The browser is account-gated, destination-guarded and rate-limited on every deployment. A public instance should keep registrations invite-only; the admin `browser` flag is the kill switch. A slim image built with `AETHER_INCLUDE_PROXY=0` omits the proxy and its audit is clean. |
 | S3 | High | `body-parser`/`qs` DoS advisories (Express 4) | **Resolved** - the lockfile now resolves body-parser 1.20.9 and qs 6.16.2; `npm audit --omit=optional` reports **0 vulnerabilities**. A full image with the proxy still carries the proxy-chain advisories in S2. |
 | S5 | Moderate | Email verification needs SMTP; without it accounts are not email-verified | **Open / documented** - recovery codes provide safe password recovery. A hosted launch that requires verified email must configure SMTP (OCI Email Delivery has a free monthly allowance). |
 | S6 | Moderate | Third-party game embeds are unverified; a site can refuse framing or behave maliciously | **Open / by design** - sandbox, credentialless frames, external fallback, no Aether saves exposed to them. Not claimed playable until tested. |
@@ -51,13 +51,51 @@ Severity reflects exploitability in the 6.0 configuration.
 
 ## 4. Verification performed
 
-- `npm audit --omit=dev`: 11 advisories (5 high, 6 moderate, 0 critical), mostly proxy chain.
-- Hosted install (`--omit=optional`): 2 advisories (body-parser high, qs moderate).
+- Hosted install (`npm audit --omit=optional`): **0 vulnerabilities** (re-checked 2026-12-10).
+- Full install including the optional proxy packages: **8 advisories (3 high, 5 moderate, 0
+  critical)**, all inside the Rammerhead/Hammerhead chain; disposition in section 4a.
 - Automated tests cover auth, CSRF, admin authorization, cross-account isolation, hosted
   proxy gating (401 anonymous, 200 signed in), config validation, proxy-header trust, proxy
   upgrade authorization and backup checksum/tamper refusal.
 - Browser check: the hosted shell has no console errors; the proxy loaded example.com through
   Ultraviolet, Scramjet and Rammerhead.
+
+## 4a. Dependency-advisory disposition (2026-12-10)
+
+`npm audit` (full install) reports 8 advisories, all inherited from the optional Rammerhead
+packages. The hosted artifact omits them and is clean. Each advisory and why it is accepted:
+
+| Advisory | Chain | Why it is accepted here |
+| --- | --- | --- |
+| `ip` SSRF miscategorisation in `isPublic` (high) | `@rubynetwork/rh` -> `sticky-session-custom` -> `ip` | `ip` is used only to hash client addresses for Rammerhead session stickiness. Every proxy destination is instead checked by Aether's own guard (`security/public-guard.js`): DNS resolved fresh, public unicast addresses only, ports 80/443 only, no direct IPs, no UDP. |
+| `uuid` missing buffer bounds check (moderate) | `@rubynetwork/rh` -> `uuid` | Requires calling v3/v5/v6 with an attacker-supplied `buf`; Rammerhead only generates ids without a caller-provided buffer. |
+| `glob` ignore-pattern bypass (moderate) | `testcafe-hammerhead` -> `@electron/asar` -> `glob` | `@electron/asar` file globbing is packaging tooling; Aether passes no user input to it at runtime. |
+| Aggregated `@rubynetwork/rh`, `rammerhead`, `sticky-session-custom`, `testcafe-hammerhead`, `@electron/asar`, `glob`, `ip`, `uuid` rows | - | The same three root advisories counted per dependent package. Upstream has no fixed release; accepted by the owner on 2026-12-10. |
+
+Mitigations on top of the disposition: the whole proxy is behind the account session gate
+(401 anonymously), the admin `browser` flag can disable it, and every route is rate-limited
+and destination-guarded. Keep registrations restricted while the browser is enabled.
+
+## 4b. Browser request audit (2026-12-10)
+
+Read-only audit of `server/proxy.js`, `security/public-guard.js` and `security/upgrade-guard.js`;
+no upstream CAPTCHA or traffic measurement was performed, and no fingerprint spoofing exists.
+
+- **Session gate:** `/proxy-viewer`, engine assets and WebSocket upgrades all require the
+  account session; the `browser` flag can return 403; a slim image 404s instead.
+- **Rate and size budgets (per IP unless global):** HTTP requests 400 burst / 20 per s (global
+  2000 / 200); Rammerhead session creation 6 burst / 10 per min (global 30 / 100);
+  upgrades 10 burst / 20 per min; outbound bytes 32 MiB burst / 10 MiB per s (global 128 MiB /
+  50 MiB); inbound 16 MiB burst / 4 MiB per s.
+- **Connection limits:** at most 16 concurrent proxy upgrades per IP and 256 in total;
+  60-minute connection lifetime; 5-minute idle timeout.
+- **Destination guard:** private, loopback, link-local and non-public addresses refused;
+  ports 80/443 only; UDP streams disabled; 16 streams per host and 64 in total; DNS TTL 0 so
+  every connection re-resolves.
+- **Session reuse:** the Rammerhead session for Poki is cached in `sessionStorage` for at most
+  60 minutes and revalidated with `/sessionexists` before reuse; other sites get a fresh
+  session. All proxied pages run in separate session storage from Aether itself.
+- **No evasion features:** no CAPTCHA solving, no user-agent spoofing, no identity rotation.
 
 ## 5. Independent review round (2026-12-09)
 

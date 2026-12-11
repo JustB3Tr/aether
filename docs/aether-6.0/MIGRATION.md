@@ -67,8 +67,12 @@ Originals, the Focus workspace, the tools shelf and the old eight-page shell liv
 1. Copy the relevant folder back into `public/` (for example `archive/5.x/arcade` to
    `public/arcade`).
 2. Re-register its routes in the 6.0 client or mount the archived shell separately.
-3. Un-quarantine the matching entries in the admin catalog panel (`archived-original`).
+3. Clear any catalog quarantine for the restored entries in the admin catalog panel (the
+   overlay is stored in `userdata/system/catalog-overrides.json`). Entries that are no longer in
+   `data/games.json` must be re-added to the catalog before the panel can manage them.
 4. Run the archived test suite from the restored path: `node --test public/arcade/tests/*.test.mjs`.
+   One test fails until the 5.x catalog is restored: `core.test.mjs` expects the 26 Aether
+   Originals entries that 6.0 removed from `data/games.json` (39 of 40 pass on a clean restore).
 
 The server API for saves is compatible, so arcade/tool saves continue to work.
 

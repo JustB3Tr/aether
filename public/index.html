@@ -82,7 +82,7 @@
           <kbd aria-hidden="true">/</kbd>
         </button>
         <button class="account-button" id="accountButton" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="accountMenu">
-          <span class="account-avatar" id="accountAvatar" aria-hidden="true">A</span>
+          <span class="account-avatar" id="accountAvatar" aria-hidden="true" data-initial="A"></span>
           <span class="account-label" id="accountLabel">Account</span>
           <svg class="icon icon-chevron" aria-hidden="true"><use href="#i-chevron"/></svg>
         </button>
@@ -110,12 +110,14 @@
 
   <main id="main" tabindex="-1"></main>
 
-  <nav class="mobile-nav" aria-label="Primary mobile">
-    <a href="#home" data-nav="home"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg><span>Home</span></a>
-    <a href="#games" data-nav="games"><svg class="icon" aria-hidden="true"><use href="#i-games"/></svg><span>Games</span></a>
-    <a href="#browser" data-nav="browser"><svg class="icon" aria-hidden="true"><use href="#i-globe"/></svg><span>Browser</span></a>
-    <a href="#profile" data-nav="profile"><svg class="icon" aria-hidden="true"><use href="#i-user"/></svg><span>Profile</span></a>
-  </nav>
+  <footer class="site-footer">
+    <nav class="mobile-nav" aria-label="Primary mobile">
+      <a href="#home" data-nav="home"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg><span>Home</span></a>
+      <a href="#games" data-nav="games"><svg class="icon" aria-hidden="true"><use href="#i-games"/></svg><span>Games</span></a>
+      <a href="#browser" data-nav="browser"><svg class="icon" aria-hidden="true"><use href="#i-globe"/></svg><span>Browser</span></a>
+      <a href="#profile" data-nav="profile"><svg class="icon" aria-hidden="true"><use href="#i-user"/></svg><span>Profile</span></a>
+    </nav>
+  </footer>
 
   <dialog class="search-dialog" id="searchDialog" aria-label="Search the library">
     <form method="dialog" class="search-form" role="search">

@@ -25,7 +25,18 @@ export async function startAether({ config = loadConfig(), port } = {}) {
         const cookies = aether.auth.parseCookies(req.headers.cookie);
         const token = cookies[aether.auth.sessionCookieName(req)];
         const session = token ? await aether.accounts.validateSession(token) : null;
-        if (!session) { res.statusCode = 401; res.setHeader('Cache-Control', 'no-store'); return res.end('Sign in to use the Aether Browser'); }
+        if (!session) {
+          res.statusCode = 401;
+          res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+          res.setHeader('Cache-Control', 'no-store');
+          res.setHeader('X-Content-Type-Options', 'nosniff');
+          res.setHeader('Referrer-Policy', 'same-origin');
+          res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=(), usb=()');
+          res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
+          res.setHeader('Cross-Origin-Resource-Policy', 'same-origin');
+          res.setHeader('Content-Security-Policy', "default-src 'none'; frame-ancestors 'none'");
+          return res.end('Sign in to use the Aether Browser');
+        }
       }
       if (proxy && proxy.isEnginePath(pathname)) proxy.boundProxyResponse(req, res);
       // The Express route serves the patched Rammerhead client; the RH server's own

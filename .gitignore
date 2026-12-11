@@ -26,3 +26,6 @@ media/meme/
 # Personal license document (contains private addresses); kept locally.
 /LICENSE.md
 
+
+# Mirrored game payloads: fetched per host with tools/mirror-games.mjs (many GB).
+aether/local/games/
