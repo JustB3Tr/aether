@@ -264,10 +264,11 @@ main { display: block; min-height: calc(100vh - var(--header-height)); }
   transition: border-color var(--duration-fast) var(--ease);
 }
 .game-cover:hover { border-color: var(--border-strong); text-decoration: none; }
-.game-cover img { width: 100%; height: 100%; object-fit: cover; transition: opacity var(--duration-base) var(--ease); }
+/* The artwork sits above the monogram fallback; a failed image fades out to reveal it. */
+.game-cover img { position: relative; z-index: 1; width: 100%; height: 100%; object-fit: cover; transition: opacity var(--duration-base) var(--ease); }
 .game-cover img.is-missing { opacity: 0; }
 .game-mono {
-  position: absolute; inset: 0; display: grid; place-items: center;
+  position: absolute; inset: 0; z-index: 0; display: grid; place-items: center;
   font-size: clamp(2rem, 5vw, 3.5rem); font-weight: var(--weight-medium); letter-spacing: -0.04em;
   color: var(--art-ink); background: var(--art-tint); text-transform: uppercase; user-select: none;
 }
@@ -275,7 +276,7 @@ main { display: block; min-height: calc(100vh - var(--header-height)); }
   content: ''; position: absolute; inset: 12px; border: 1px solid currentColor; border-radius: calc(var(--radius-card) - 8px); opacity: 0.16;
 }
 .game-availability {
-  position: absolute; left: 8px; bottom: 8px; display: inline-flex; align-items: center; gap: 5px;
+  position: absolute; z-index: 2; left: 8px; bottom: 8px; display: inline-flex; align-items: center; gap: 5px;
   height: 22px; padding: 0 8px; border-radius: var(--radius-xs); font-size: 11px; letter-spacing: 0.03em;
   background: var(--surface-translucent); color: var(--text); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
   border: 1px solid var(--border);
@@ -348,10 +349,13 @@ main { display: block; min-height: calc(100vh - var(--header-height)); }
   align-items: center; justify-content: center; text-align: center; gap: var(--space-4); padding: var(--space-8) var(--space-6);
 }
 .launch-mono {
+  position: relative; overflow: hidden;
   width: 96px; height: 96px; display: grid; place-items: center; border-radius: var(--radius-card);
   background: var(--art-tint); color: var(--art-ink); font-size: 2.25rem; font-weight: var(--weight-medium);
   letter-spacing: -0.04em; text-transform: uppercase; border: 1px solid var(--border);
 }
+.launch-mono img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.launch-mono img.is-missing { opacity: 0; }
 .launch-panel h2 { font-size: var(--text-2xl); letter-spacing: var(--tracking-display); }
 .launch-panel .launch-desc { color: var(--text-2); max-width: 44ch; }
 .launch-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); justify-content: center; }

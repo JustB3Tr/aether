@@ -109,8 +109,13 @@ function monogram(item) {
 }
 
 function artworkSrc(item) {
-  if (item.artwork?.status !== 'remote' || typeof item.logo !== 'string') return '';
-  try { const url = new URL(item.logo); if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password) return ''; url.hash = ''; return `/api/artwork?url=${encodeURIComponent(url.href)}`; } catch { return ''; }
+  const logo = typeof item.logo === 'string' ? item.logo : '';
+  if (item.artwork?.status === 'remote') {
+    try { const url = new URL(logo); if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password) return ''; url.hash = ''; return `/api/artwork?url=${encodeURIComponent(url.href)}`; } catch { return ''; }
+  }
+  // Original Aether cover artwork is served straight from the app bundle.
+  if (item.artwork?.status === 'local' && /^\/assets\/catalog\/[a-z0-9][a-z0-9._-]*\.svg$/i.test(logo)) return logo;
+  return '';
 }
 
 function timeAgo(value) {
@@ -852,8 +857,9 @@ function playerView(id) {
 function launchPanel(item, { engines = false, embed = false } = {}) {
   const external = item.directLink || (item.url && /^https?:/i.test(item.url) ? item.url : null);
   const engine = state.player.engine || (item.launch === 'rammer' ? 'rammer' : 'uv');
+  const art = artworkSrc(item);
   return `<div class="launch-panel">
-    <div class="launch-mono" aria-hidden="true">${esc(monogram(item))}</div>
+    <div class="launch-mono" aria-hidden="true"><span class="art-mono">${esc(monogram(item))}</span>${art ? `<img data-art src="${esc(art)}" alt="" loading="lazy" decoding="async">` : ''}</div>
     <h2>${esc(item.name)}</h2>
     <p class="launch-desc">${esc(item.description || 'A game from the open web.')}</p>
     <p class="launch-note">${engines

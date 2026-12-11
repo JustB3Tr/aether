@@ -16,6 +16,13 @@ function isRemote(value) {
   return typeof value === 'string' && /^https?:\/\//i.test(value);
 }
 
+// Original Aether cover artwork ships with the app under public/assets/catalog.
+const LOCAL_ARTWORK = /^\/assets\/catalog\/[a-z0-9][a-z0-9._-]*\.svg$/i;
+
+function localArtwork(value) {
+  return typeof value === 'string' && LOCAL_ARTWORK.test(value);
+}
+
 // The 6.0 catalog is derived from the preserved 5.x catalog. Nothing is deleted:
 // excluded entries stay in data/games.json and are marked unavailable with a reason.
 export function createCatalog({ gamesData, usersDir, deployment, proxyAvailable = false, now = Date.now }) {
@@ -37,8 +44,9 @@ export function createCatalog({ gamesData, usersDir, deployment, proxyAvailable 
     if (seenIds.has(record.id)) record.quarantine = { reason: 'Duplicate catalog id', code: 'duplicate-id' };
     else if (duplicateOf) record.quarantine = { reason: `Duplicate of ${duplicateOf}`, code: 'duplicate-url' };
     else if (!isRemote(url) && !local) record.quarantine = { reason: 'No valid launch URL', code: 'invalid-url' };
-    else if (!isRemote(item.logo)) record.artwork = { status: 'monogram', reason: 'No verified remote artwork; generated monogram shown' };
-    else record.artwork = { status: 'remote' };
+    else if (isRemote(item.logo)) record.artwork = { status: 'remote' };
+    else if (localArtwork(item.logo)) record.artwork = { status: 'local', reason: 'Bundled original Aether artwork' };
+    else record.artwork = { status: 'monogram', reason: 'No verified remote artwork; generated monogram shown' };
     if (record.quarantine) record.available = false;
     if (!record.quarantine) {
       seenUrls.set(normalizeURL(url) || `id:${record.id}`, record.id);

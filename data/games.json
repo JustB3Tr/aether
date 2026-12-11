@@ -3,7 +3,7 @@
     {
       "name": "Slope",
       "url": "https://www.y8.com/games/slope",
-      "logo": "/logos/logo-d93975e058b46e13.png",
+      "logo": "/assets/catalog/slope.svg",
       "category": "Arcade",
       "featured": true,
       "previousUrl": "https://slopeunblocked.org/play/",
@@ -50,7 +50,7 @@
     {
       "name": "Veck.io",
       "url": "https://veck.io/",
-      "logo": "/logos/logo-5f3f59eb8e549e31.png",
+      "logo": "/assets/catalog/veck-io.svg",
       "category": "FPS",
       "featured": true,
       "sourceUrl": "https://veck.io/",
@@ -71,7 +71,7 @@
     {
       "name": "Shell Shockers",
       "url": "https://shellshock.io/",
-      "logo": "/logos/logo-001ad93909c5d5d0.png",
+      "logo": "/assets/catalog/shell-shockers.svg",
       "category": "FPS",
       "featured": true,
       "sourceUrl": "https://shellshock.io/",
@@ -91,7 +91,7 @@
     {
       "name": "Krunker",
       "url": "https://krunker.io/",
-      "logo": "/logos/logo-4e3bb734caec1b2c.jpg",
+      "logo": "/assets/catalog/krunker.svg",
       "category": "FPS",
       "sourceUrl": "https://krunker.io/",
       "launch": "direct",
@@ -110,7 +110,7 @@
     {
       "name": "Smash Karts",
       "url": "https://smashkarts.io/",
-      "logo": "/logos/logo-44d65a5322a2a34b.png",
+      "logo": "/assets/catalog/smash-karts.svg",
       "category": "Racing",
       "featured": true,
       "sourceUrl": "https://smashkarts.io/",
@@ -130,7 +130,7 @@
     {
       "name": "Zombs Royale",
       "url": "https://zombsroyale.io/",
-      "logo": "/logos/logo-a5cbbbbbe3b3a7ef.png",
+      "logo": "/assets/catalog/zombs-royale.svg",
       "category": "Battle Royale",
       "sourceUrl": "https://zombsroyale.io/",
       "launch": "proxy",
@@ -176,7 +176,7 @@
     {
       "name": "Run 3",
       "url": "https://www.coolmathgames.com/0-run-3",
-      "logo": "",
+      "logo": "/assets/catalog/run-3.svg",
       "category": "Arcade",
       "previousUrl": "https://run3.io/",
       "sourceUrl": "https://www.coolmathgames.com/0-run-3",
@@ -247,7 +247,7 @@
     {
       "name": "Diep.io",
       "url": "https://diep.io/",
-      "logo": "/logos/logo-8a05ffe3fbe55d6d.png",
+      "logo": "/assets/catalog/diep-io.svg",
       "category": "Arcade",
       "sourceUrl": "https://diep.io/",
       "launch": "proxy",
@@ -266,7 +266,7 @@
     {
       "name": "Agar.io",
       "url": "https://agar.io/",
-      "logo": "/logos/logo-c894ec4b92b7fe15.png",
+      "logo": "/assets/catalog/agar-io.svg",
       "category": "Arcade",
       "sourceUrl": "https://agar.io/",
       "launch": "proxy",
@@ -285,7 +285,7 @@
     {
       "name": "Slither.io",
       "url": "https://slither.io/",
-      "logo": "/logos/logo-eabf076c835145a7.png",
+      "logo": "/assets/catalog/slither-io.svg",
       "category": "Arcade",
       "sourceUrl": "https://slither.io/",
       "launch": "proxy",
@@ -324,7 +324,7 @@
     {
       "name": "MooMoo.io",
       "url": "https://moomoo.io/",
-      "logo": "/logos/logo-e671a170a978dfde.png",
+      "logo": "/assets/catalog/moomoo-io.svg",
       "category": "Survival",
       "sourceUrl": "https://moomoo.io/",
       "launch": "proxy",
@@ -344,7 +344,7 @@
     {
       "name": "Little Alchemy 2",
       "url": "https://littlealchemy2.com/",
-      "logo": "/logos/logo-398afadfcfe30678.png",
+      "logo": "/assets/catalog/little-alchemy-2.svg",
       "category": "Puzzle",
       "sourceUrl": "https://littlealchemy2.com/",
       "launch": "proxy",
@@ -363,7 +363,7 @@
     {
       "name": "2048",
       "url": "https://play2048.co/",
-      "logo": "/logos/logo-6e12ef6998dfb6fa.jpg",
+      "logo": "/assets/catalog/2048.svg",
       "category": "Puzzle",
       "sourceUrl": "https://play2048.co/",
       "launch": "proxy",
@@ -382,7 +382,7 @@
     {
       "name": "Chess",
       "url": "https://www.chess.com/play/computer",
-      "logo": "/logos/logo-a5fca9cbf0431ddc.png",
+      "logo": "/assets/catalog/chess.svg",
       "category": "Board",
       "sourceUrl": "https://www.chess.com/play/computer",
       "launch": "proxy",
@@ -401,7 +401,7 @@
     {
       "name": "Tetris",
       "url": "https://tetris.com/play-tetris",
-      "logo": "/logos/logo-bbf1c52db619f0e5.png",
+      "logo": "/assets/catalog/tetris.svg",
       "category": "Puzzle",
       "sourceUrl": "https://tetris.com/play-tetris",
       "launch": "proxy",
@@ -420,7 +420,7 @@
     {
       "name": "Wordle",
       "url": "https://www.nytimes.com/games/wordle/",
-      "logo": "/logos/logo-d4b5a4192f9f5db3.png",
+      "logo": "/assets/catalog/wordle.svg",
       "category": "Puzzle",
       "sourceUrl": "https://www.nytimes.com/games/wordle/",
       "launch": "proxy",
@@ -439,7 +439,7 @@
     {
       "name": "Bloons TD",
       "url": "https://www.crazygames.com/game/bloons-tower-defense",
-      "logo": "",
+      "logo": "/assets/catalog/bloons-td.svg",
       "category": "Strategy",
       "previousUrl": "https://bloons.io/",
       "sourceUrl": "https://www.crazygames.com/game/bloons-tower-defense",
@@ -464,7 +464,7 @@
     {
       "name": "CrazyGames",
       "url": "https://www.crazygames.com/",
-      "logo": "/logos/logo-c32beef223293ada.png",
+      "logo": "/assets/catalog/crazygames.svg",
       "category": "Portal",
       "featured": true,
       "sourceUrl": "https://www.crazygames.com/",
@@ -485,7 +485,7 @@
     {
       "name": "Poki",
       "url": "https://poki.com/",
-      "logo": "/logos/logo-7e1ad7cdb3f19470.png",
+      "logo": "/assets/catalog/poki.svg",
       "category": "Portal",
       "sourceUrl": "https://poki.com/",
       "launch": "proxy",
@@ -505,7 +505,7 @@
     {
       "name": "Pac-Man",
       "url": "https://www.google.com/logos/2010/pacman10-i.html",
-      "logo": "/logos/logo-e5c8afae518cbf7c.png",
+      "logo": "/assets/catalog/pac-man.svg",
       "category": "Retro",
       "sourceUrl": "https://www.google.com/logos/2010/pacman10-i.html",
       "launch": "proxy",
@@ -524,7 +524,7 @@
     {
       "name": "Minecraft Classic",
       "url": "https://classic.minecraft.net/",
-      "logo": "/logos/logo-14a8787defc3cd04.png",
+      "logo": "/assets/catalog/minecraft-classic.svg",
       "category": "Sandbox",
       "featured": true,
       "sourceUrl": "https://classic.minecraft.net/",
@@ -594,7 +594,7 @@
     {
       "name": "Drift Hunters",
       "url": "https://www.crazygames.com/game/drift-hunters",
-      "logo": "",
+      "logo": "/assets/catalog/drift-hunters.svg",
       "category": "Racing",
       "previousUrl": "https://drifthunters.io/",
       "sourceUrl": "https://www.crazygames.com/game/drift-hunters",
@@ -618,7 +618,7 @@
     {
       "name": "Cookie Clicker",
       "url": "https://orteil.dashnet.org/cookieclicker/",
-      "logo": "/logos/logo-1e6caced05c80fa5.png",
+      "logo": "/assets/catalog/cookie-clicker.svg",
       "category": "Idle",
       "sourceUrl": "https://orteil.dashnet.org/cookieclicker/",
       "launch": "proxy",
@@ -683,7 +683,7 @@
     {
       "name": "Skribbl.io",
       "url": "https://skribbl.io/",
-      "logo": "/logos/logo-f80fb9703722b4e0.png",
+      "logo": "/assets/catalog/skribbl-io.svg",
       "category": "Party",
       "sourceUrl": "https://skribbl.io/",
       "launch": "proxy",
@@ -702,7 +702,7 @@
     {
       "name": "Gartic Phone",
       "url": "https://garticphone.com/",
-      "logo": "/logos/logo-abf06781c0616518.png",
+      "logo": "/assets/catalog/gartic-phone.svg",
       "category": "Party",
       "sourceUrl": "https://garticphone.com/",
       "launch": "proxy",
@@ -721,7 +721,7 @@
     {
       "name": "Codenames",
       "url": "https://codenames.game/",
-      "logo": "/logos/logo-6438ab14885a3ce9.png",
+      "logo": "/assets/catalog/codenames.svg",
       "category": "Party",
       "sourceUrl": "https://codenames.game/",
       "launch": "proxy",
@@ -740,7 +740,7 @@
     {
       "name": "Kahoot!",
       "url": "https://kahoot.it/",
-      "logo": "/logos/logo-895078da7dc58516.svg",
+      "logo": "/assets/catalog/kahoot.svg",
       "category": "Party",
       "sourceUrl": "https://kahoot.it/",
       "launch": "proxy",
@@ -761,7 +761,7 @@
     {
       "name": "Jackbox",
       "url": "https://jackbox.tv/",
-      "logo": "/logos/logo-deece6c64845d56f.png",
+      "logo": "/assets/catalog/jackbox.svg",
       "category": "Party",
       "sourceUrl": "https://jackbox.tv/",
       "launch": "proxy",
@@ -782,7 +782,7 @@
     {
       "name": "GeoGuessr",
       "url": "https://www.geoguessr.com/",
-      "logo": "/logos/logo-e9df761a8ebf60c5.png",
+      "logo": "/assets/catalog/geoguessr.svg",
       "category": "Trivia",
       "sourceUrl": "https://www.geoguessr.com/",
       "launch": "proxy",
@@ -802,7 +802,7 @@
     {
       "name": "Typing Club",
       "url": "https://www.typingclub.com/",
-      "logo": "/logos/logo-1d66167222dce244.png",
+      "logo": "/assets/catalog/typing-club.svg",
       "category": "Skill",
       "sourceUrl": "https://www.typingclub.com/",
       "launch": "proxy",
@@ -821,7 +821,7 @@
     {
       "name": "Monkeytype",
       "url": "https://monkeytype.com/",
-      "logo": "/logos/logo-f8f510cc2d83c8fc.png",
+      "logo": "/assets/catalog/monkeytype.svg",
       "category": "Skill",
       "sourceUrl": "https://monkeytype.com/",
       "launch": "proxy",
@@ -840,7 +840,7 @@
     {
       "name": "Sudoku",
       "url": "https://sudoku.com/",
-      "logo": "/logos/logo-fcf1f2c972e8cddd.png",
+      "logo": "/assets/catalog/sudoku.svg",
       "category": "Puzzle",
       "sourceUrl": "https://sudoku.com/",
       "launch": "proxy",
@@ -859,7 +859,7 @@
     {
       "name": "Minesweeper",
       "url": "https://minesweeper.online/",
-      "logo": "/logos/logo-8da999cebf318528.png",
+      "logo": "/assets/catalog/minesweeper.svg",
       "category": "Puzzle",
       "sourceUrl": "https://minesweeper.online/",
       "launch": "proxy",
@@ -878,7 +878,7 @@
     {
       "name": "Solitaire",
       "url": "https://solitaired.com/",
-      "logo": "/logos/logo-1afc421f5e8b2106.png",
+      "logo": "/assets/catalog/solitaire.svg",
       "category": "Cards",
       "sourceUrl": "https://solitaired.com/",
       "launch": "proxy",
@@ -897,7 +897,7 @@
     {
       "name": "Lichess",
       "url": "https://lichess.org/",
-      "logo": "/logos/logo-858b4a783e43d0de.svg",
+      "logo": "/assets/catalog/lichess.svg",
       "category": "Board",
       "sourceUrl": "https://lichess.org/",
       "launch": "proxy",
@@ -916,7 +916,7 @@
     {
       "name": "Checkers",
       "url": "https://www.247checkers.com/",
-      "logo": "/logos/logo-e66726c5e4c22a9b.png",
+      "logo": "/assets/catalog/checkers.svg",
       "category": "Board",
       "sourceUrl": "https://www.247checkers.com/",
       "launch": "proxy",
@@ -935,7 +935,7 @@
     {
       "name": "Tic Tac Toe",
       "url": "https://playtictactoe.org/",
-      "logo": "/logos/logo-ab54bd82142f419d.png",
+      "logo": "/assets/catalog/tic-tac-toe.svg",
       "category": "Board",
       "sourceUrl": "https://playtictactoe.org/",
       "launch": "proxy",
@@ -954,7 +954,7 @@
     {
       "name": "Bubble Shooter",
       "url": "https://www.bubbleshooter.net/",
-      "logo": "/logos/logo-2dccaf84440ea2bc.png",
+      "logo": "/assets/catalog/bubble-shooter.svg",
       "category": "Puzzle",
       "sourceUrl": "https://www.bubbleshooter.net/",
       "launch": "proxy",
@@ -973,7 +973,7 @@
     {
       "name": "Happy Wheels",
       "url": "https://www.totaljerkface.com/happy_wheels.tjf",
-      "logo": "/logos/logo-a78a4eaf54de5e8e.jpg",
+      "logo": "/assets/catalog/happy-wheels.svg",
       "category": "Arcade",
       "sourceUrl": "https://www.totaljerkface.com/happy_wheels.tjf",
       "launch": "proxy",
@@ -1018,7 +1018,7 @@
     {
       "name": "Bloxd.io",
       "url": "https://bloxd.io/",
-      "logo": "/logos/logo-7d3c459e26f822c2.png",
+      "logo": "/assets/catalog/bloxd-io.svg",
       "category": "Sandbox",
       "sourceUrl": "https://bloxd.io/",
       "launch": "proxy",
@@ -1037,7 +1037,7 @@
     {
       "name": "OvO",
       "url": "https://www.crazygames.com/game/ovo",
-      "logo": "/logos/logo-37f3589cb6058348.png",
+      "logo": "/assets/catalog/ovo.svg",
       "category": "Platformer",
       "sourceUrl": "https://www.crazygames.com/game/ovo",
       "launch": "proxy",
@@ -3488,7 +3488,7 @@
       "sourceUrl": "https://adarkroom.doublespeakgames.com/",
       "launch": "direct",
       "access": "Free browser play",
-      "logo": "img/adr.png",
+      "logo": "/assets/catalog/a-dark-room.svg",
       "id": "a-dark-room",
       "checkedAt": "2026-10-08",
       "httpStatus": 200,
@@ -3530,7 +3530,7 @@
       "sourceUrl": "https://www.decisionproblem.com/paperclips/index2.html",
       "launch": "direct",
       "access": "Free browser play",
-      "logo": "",
+      "logo": "/assets/catalog/universal-paperclips.svg",
       "id": "universal-paperclips",
       "checkedAt": "2026-10-08",
       "httpStatus": 200,
@@ -3550,7 +3550,7 @@
       "sourceUrl": "https://littlealchemy.com/",
       "launch": "direct",
       "access": "Free browser play",
-      "logo": "",
+      "logo": "/assets/catalog/little-alchemy.svg",
       "id": "little-alchemy",
       "checkedAt": "2026-10-08",
       "httpStatus": 200,
@@ -3570,7 +3570,7 @@
       "sourceUrl": "https://kittensgame.com/web/",
       "launch": "direct",
       "access": "Free browser play",
-      "logo": "",
+      "logo": "/assets/catalog/kittens-game.svg",
       "id": "kittens-game",
       "checkedAt": "2026-10-08",
       "httpStatus": 200,
@@ -3590,7 +3590,7 @@
       "sourceUrl": "https://trimps.github.io/",
       "launch": "direct",
       "access": "Free browser play",
-      "logo": "",
+      "logo": "/assets/catalog/trimps.svg",
       "id": "trimps",
       "checkedAt": "2026-10-08",
       "httpStatus": 200,
@@ -3610,7 +3610,7 @@
       "sourceUrl": "https://ivark.github.io/",
       "launch": "direct",
       "access": "Free browser play",
-      "logo": "",
+      "logo": "/assets/catalog/antimatter-dimensions.svg",
       "id": "antimatter-dimensions",
       "checkedAt": "2026-10-08",
       "httpStatus": 200,
@@ -3630,7 +3630,7 @@
       "sourceUrl": "https://candybox2.github.io/candybox/",
       "launch": "direct",
       "access": "Free browser play",
-      "logo": "",
+      "logo": "/assets/catalog/candy-box.svg",
       "id": "candy-box",
       "checkedAt": "2026-10-08",
       "httpStatus": 200,
@@ -3650,7 +3650,7 @@
       "sourceUrl": "https://candybox2.github.io/",
       "launch": "direct",
       "access": "Free browser play",
-      "logo": "",
+      "logo": "/assets/catalog/candy-box-2.svg",
       "id": "candy-box-2",
       "checkedAt": "2026-10-08",
       "httpStatus": 200,
@@ -3733,7 +3733,7 @@
       "sourceUrl": "https://wwwtyro.github.io/Astray/",
       "launch": "direct",
       "access": "Free browser play",
-      "logo": "",
+      "logo": "/assets/catalog/astray.svg",
       "id": "astray",
       "checkedAt": "2026-10-08",
       "httpStatus": 200,
@@ -3753,7 +3753,7 @@
       "sourceUrl": "https://killedbyapixel.github.io/SpaceHuggers/",
       "launch": "direct",
       "access": "Free browser play",
-      "logo": "",
+      "logo": "/assets/catalog/space-huggers.svg",
       "id": "space-huggers",
       "checkedAt": "2026-10-08",
       "httpStatus": 200,
@@ -3774,7 +3774,7 @@
       "sourceUrl": "https://killedbyapixel.github.io/BounceBack/",
       "launch": "direct",
       "access": "Free browser play",
-      "logo": "",
+      "logo": "/assets/catalog/bounce-back.svg",
       "id": "bounce-back",
       "checkedAt": "2026-10-08",
       "httpStatus": 200,
@@ -3794,7 +3794,7 @@
       "sourceUrl": "https://phoboslab.org/q1k3/",
       "launch": "direct",
       "access": "Free browser play",
-      "logo": "",
+      "logo": "/assets/catalog/q1k3.svg",
       "id": "q1k3",
       "checkedAt": "2026-10-08",
       "httpStatus": 200,
@@ -3814,7 +3814,7 @@
       "sourceUrl": "https://phoboslab.org/underrun/",
       "launch": "direct",
       "access": "Free browser play",
-      "logo": "",
+      "logo": "/assets/catalog/underrun.svg",
       "id": "underrun",
       "checkedAt": "2026-10-08",
       "httpStatus": 200,
@@ -3834,7 +3834,7 @@
       "sourceUrl": "https://phoboslab.org/voidcall/",
       "launch": "direct",
       "access": "Free browser play",
-      "logo": "",
+      "logo": "/assets/catalog/voidcall.svg",
       "id": "voidcall",
       "checkedAt": "2026-10-08",
       "httpStatus": 200,
@@ -3854,7 +3854,7 @@
       "sourceUrl": "https://phoboslab.org/xibalba/",
       "launch": "direct",
       "access": "Free browser play",
-      "logo": "",
+      "logo": "/assets/catalog/xibalba.svg",
       "id": "xibalba",
       "checkedAt": "2026-10-08",
       "httpStatus": 200,
@@ -3874,7 +3874,7 @@
       "sourceUrl": "https://phoboslab.org/xtype/",
       "launch": "direct",
       "access": "Free browser play",
-      "logo": "",
+      "logo": "/assets/catalog/xtype.svg",
       "id": "xtype",
       "checkedAt": "2026-10-08",
       "httpStatus": 200,
@@ -3894,7 +3894,7 @@
       "sourceUrl": "https://playbiolab.com/",
       "launch": "direct",
       "access": "Free browser play",
-      "logo": "",
+      "logo": "/assets/catalog/biolab-disaster.svg",
       "id": "biolab-disaster",
       "checkedAt": "2026-10-08",
       "httpStatus": 200,
@@ -4374,7 +4374,7 @@
       "sourceUrl": "https://venge.io/",
       "launch": "direct",
       "access": "Free browser play",
-      "logo": "",
+      "logo": "/assets/catalog/venge-io-official.svg",
       "developer": "OnRush Studio",
       "launchNotes": "Official game site. Recommended direct launch; gameplay and account flows have not been verified inside Aether."
     },
@@ -4393,7 +4393,7 @@
       "sourceUrl": "https://deadshot.io/",
       "launch": "direct",
       "access": "Free browser play",
-      "logo": "",
+      "logo": "/assets/catalog/deadshot-io.svg",
       "launchNotes": "Official site. Recommended direct launch for real-time networking; gameplay has not been verified inside Aether."
     },
     {
@@ -4411,7 +4411,7 @@
       "sourceUrl": "https://kour.io/",
       "launch": "direct",
       "access": "Free browser play",
-      "logo": "",
+      "logo": "/assets/catalog/kour-io.svg",
       "launchNotes": "Official site. Recommended direct launch for WebGL and real-time networking; gameplay has not been verified inside Aether."
     },
     {
@@ -4429,7 +4429,7 @@
       "sourceUrl": "https://repuls.io/",
       "launch": "direct",
       "access": "Free browser play",
-      "logo": "",
+      "logo": "/assets/catalog/repuls-io.svg",
       "launchNotes": "Official site. Recommended direct launch; the publisher advises a separate browser window for the best experience."
     },
     {
@@ -4447,7 +4447,7 @@
       "sourceUrl": "https://warbrokers.io/",
       "launch": "direct",
       "access": "Free browser play",
-      "logo": "",
+      "logo": "/assets/catalog/war-brokers.svg",
       "launchNotes": "Official site. Recommended direct launch; publisher FAQ recommends a separate browser window for performance."
     },
     {
@@ -4777,163 +4777,163 @@
     {
       "name": "YouTube",
       "url": "https://www.youtube.com",
-      "logo": "/logos/logo-744e227b2723cfdc.svg",
+      "logo": "/assets/catalog/youtube-d9331a.svg",
       "category": "Video"
     },
     {
       "name": "Discord",
       "url": "https://discord.com/app",
-      "logo": "/logos/logo-3b40645d553d86f2.svg",
+      "logo": "/assets/catalog/discord-77c07c.svg",
       "category": "Chat"
     },
     {
       "name": "Spotify",
       "url": "https://open.spotify.com",
-      "logo": "/logos/logo-53edcf76fba96d2d.svg",
+      "logo": "/assets/catalog/spotify-98e9b4.svg",
       "category": "Music"
     },
     {
       "name": "Reddit",
       "url": "https://www.reddit.com",
-      "logo": "/logos/logo-411d75793e656a70.svg",
+      "logo": "/assets/catalog/reddit-1feab9.svg",
       "category": "Social"
     },
     {
       "name": "Twitch",
       "url": "https://www.twitch.tv",
-      "logo": "/logos/logo-b10a66592f87cf61.svg",
+      "logo": "/assets/catalog/twitch-7b2688.svg",
       "category": "Video"
     },
     {
       "name": "TikTok",
       "url": "https://www.tiktok.com",
-      "logo": "/logos/logo-abe968142b2c7766.svg",
+      "logo": "/assets/catalog/tiktok-27e641.svg",
       "category": "Social"
     },
     {
       "name": "Instagram",
       "url": "https://www.instagram.com",
-      "logo": "/logos/logo-47d981e7856f60ab.svg",
+      "logo": "/assets/catalog/instagram-027b9d.svg",
       "category": "Social"
     },
     {
       "name": "X (Twitter)",
       "url": "https://twitter.com",
-      "logo": "/logos/logo-835f59eef34fe347.svg",
+      "logo": "/assets/catalog/x-twitter-f3e57d.svg",
       "category": "Social"
     },
     {
       "name": "Netflix",
       "url": "https://www.netflix.com",
-      "logo": "/logos/logo-7fea15eea5118472.svg",
+      "logo": "/assets/catalog/netflix-3f7853.svg",
       "category": "Video"
     },
     {
       "name": "ChatGPT",
       "url": "https://chat.openai.com",
-      "logo": "/logos/logo-3a1dd941a107749a.png",
+      "logo": "/assets/catalog/chatgpt-5297be.svg",
       "category": "AI"
     },
     {
       "name": "Claude",
       "url": "https://claude.ai",
-      "logo": "/logos/logo-b16f8d71c79d204e.svg",
+      "logo": "/assets/catalog/claude-5502a6.svg",
       "category": "AI"
     },
     {
       "name": "Wikipedia",
       "url": "https://www.wikipedia.org",
-      "logo": "/logos/logo-65f982fc4688e0df.svg",
+      "logo": "/assets/catalog/wikipedia-186806.svg",
       "category": "Reference"
     },
     {
       "name": "GitHub",
       "url": "https://github.com",
-      "logo": "/logos/logo-3afd34281e3f37c9.svg",
+      "logo": "/assets/catalog/github-996e1f.svg",
       "category": "Dev"
     },
     {
       "name": "Stack Overflow",
       "url": "https://stackoverflow.com",
-      "logo": "/logos/logo-b96a44d7a514f30c.svg",
+      "logo": "/assets/catalog/stack-overflow-6f60e0.svg",
       "category": "Dev"
     },
     {
       "name": "Gmail",
       "url": "https://mail.google.com",
-      "logo": "/logos/logo-f3ac6c44b6c73989.svg",
+      "logo": "/assets/catalog/gmail-c79ac1.svg",
       "category": "Email"
     },
     {
       "name": "Google Drive",
       "url": "https://drive.google.com",
-      "logo": "/logos/logo-88dd4a484f95b396.svg",
+      "logo": "/assets/catalog/google-drive-27d531.svg",
       "category": "Files"
     },
     {
       "name": "Google Docs",
       "url": "https://docs.google.com",
-      "logo": "/logos/logo-2ad494e9d08de2a4.svg",
+      "logo": "/assets/catalog/google-docs-862326.svg",
       "category": "Files"
     },
     {
       "name": "Google Sheets",
       "url": "https://sheets.google.com",
-      "logo": "/logos/logo-df36c200e1624fd2.svg",
+      "logo": "/assets/catalog/google-sheets-66b833.svg",
       "category": "Files"
     },
     {
       "name": "GeForce NOW",
       "url": "https://play.geforcenow.com",
-      "logo": "/logos/logo-8532a547e18a9ab1.svg",
+      "logo": "/assets/catalog/geforce-now-9970af.svg",
       "category": "Cloud Gaming"
     },
     {
       "name": "SoundCloud",
       "url": "https://soundcloud.com",
-      "logo": "/logos/logo-79b3b5c32160ee32.svg",
+      "logo": "/assets/catalog/soundcloud-bfdfa6.svg",
       "category": "Music"
     },
     {
       "name": "Pinterest",
       "url": "https://www.pinterest.com",
-      "logo": "/logos/logo-2ac8060ad5806912.svg",
+      "logo": "/assets/catalog/pinterest-0c3526.svg",
       "category": "Social"
     },
     {
       "name": "Tumblr",
       "url": "https://www.tumblr.com",
-      "logo": "/logos/logo-6e6d39528492900d.svg",
+      "logo": "/assets/catalog/tumblr-4b9186.svg",
       "category": "Social"
     },
     {
       "name": "Notion",
       "url": "https://www.notion.so",
-      "logo": "/logos/logo-7b2231e6d9e72023.svg",
+      "logo": "/assets/catalog/notion-d00ed4.svg",
       "category": "Productivity"
     },
     {
       "name": "Figma",
       "url": "https://www.figma.com",
-      "logo": "/logos/logo-ad95b8e8af36ed5e.svg",
+      "logo": "/assets/catalog/figma-fd3c2a.svg",
       "category": "Design"
     },
     {
       "name": "Khan Academy",
       "url": "https://www.khanacademy.org",
-      "logo": "/logos/logo-179398f7c4b8325a.svg",
+      "logo": "/assets/catalog/khan-academy-26480a.svg",
       "category": "Learning"
     },
     {
       "name": "Duolingo",
       "url": "https://www.duolingo.com",
-      "logo": "/logos/logo-4ab467b25e4d94de.svg",
+      "logo": "/assets/catalog/duolingo-d2b79b.svg",
       "category": "Learning"
     },
     {
       "name": "Desmos",
       "url": "https://www.desmos.com/calculator",
-      "logo": "/logos/logo-7cd02e4e69c56e97.png",
+      "logo": "/assets/catalog/desmos-3011f7.svg",
       "category": "Learning"
     },
     {
@@ -4942,7 +4942,8 @@
       "category": "Design",
       "description": "Prototype HTML, CSS, and JavaScript with a live browser preview.",
       "source": "CodePen",
-      "launch": "proxy"
+      "launch": "proxy",
+      "logo": "/assets/catalog/codepen-180f80.svg"
     },
     {
       "name": "Excalidraw",
@@ -4950,7 +4951,8 @@
       "category": "Design",
       "description": "Sketch game screens, maps, and player flows on a simple virtual whiteboard.",
       "source": "Excalidraw",
-      "launch": "direct"
+      "launch": "direct",
+      "logo": "/assets/catalog/excalidraw-857943.svg"
     },
     {
       "name": "Photopea",
@@ -4958,7 +4960,8 @@
       "category": "Design",
       "description": "Edit images and game art in a browser-based graphics editor.",
       "source": "Photopea",
-      "launch": "direct"
+      "launch": "direct",
+      "logo": "/assets/catalog/photopea-873756.svg"
     },
     {
       "id": "app-beepbox",
