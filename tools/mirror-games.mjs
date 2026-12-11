@@ -218,6 +218,15 @@ async function mirrorGame(entry) {
     }
   }
 
+  // The viewer loads /local-games/<id>/ and needs an index.html; several upstreams
+  // name the entry page after an id (889.html).
+  const entryRel = (() => { try { return new URL(entry.url).pathname.slice(rootPath.length); } catch { return ''; } })();
+  if (entryRel && entryRel !== 'index.html') {
+    const entryFile = join(dir, ...entryRel.split('/'));
+    const indexPath = join(dir, 'index.html');
+    if (existsSync(entryFile) && !existsSync(indexPath)) { try { copyFileSync(entryFile, indexPath); } catch { /* best effort */ } }
+  }
+
   manifest.bytes = total;
   manifest.finishedAt = new Date().toISOString();
   // Unity builds on this host concatenate the build dir and "_root"

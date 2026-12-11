@@ -45,6 +45,11 @@ host quirks are handled explicitly:
   so payloads are pulled into `Build/` and a `Build_root` junction is created.
 - Same-origin absolute references (`/js/main.js`) are rewritten to `_root/<path>` so
   they resolve locally instead of hitting the app root.
+- Some upstreams name the entry page after an id (`889.html`); it is copied to
+  `index.html` because the viewer always loads the directory.
+
+The catalog reads the mirror directory at startup, so **restart the server after a
+mirror run** for new copies to appear as local.
 
 `tools/fix-mirror-paths.mjs` re-applies the rewrite to existing copies;
 `tools/repair-mirror-failures.mjs` retries assets that failed during a crawl.
