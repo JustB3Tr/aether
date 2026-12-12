@@ -10586,7 +10586,7 @@
     },
     {
       "name": "Steal A Brainrot",
-      "url": "https://math.geet.in.net/get/steal-a-brainrot/embed.html",
+      "url": "https://classroomlesson.github.io/basic-ruffle-player/html/steal_a_brainrot_2/index.html",
       "logo": "https://math.geet.in.net/get/steal-a-brainrot/logo.jpg",
       "category": "Arcade",
       "kind": "game",
@@ -10594,6 +10594,7 @@
       "source": "CalcSolver",
       "sourceUrl": "https://math.geet.in.net/get/steal-a-brainrot/embed.html",
       "launch": "proxy",
+      "localMirrorDisabled": true,
       "access": "Free browser play",
       "tags": [
         "arcade",
@@ -10630,7 +10631,7 @@
     },
     {
       "name": "Stick Merge",
-      "url": "https://math.geet.in.net/get/stick-merge/game.html",
+      "url": "https://23azostore.github.io/s3/stick-merge/",
       "logo": "https://math.geet.in.net/get/stick-merge/splash.png",
       "category": "Arcade",
       "kind": "game",
@@ -10638,6 +10639,7 @@
       "source": "CalcSolver",
       "sourceUrl": "https://math.geet.in.net/get/stick-merge/game.html",
       "launch": "proxy",
+      "localMirrorDisabled": true,
       "access": "Free browser play",
       "tags": [
         "arcade",
@@ -10762,7 +10764,7 @@
     },
     {
       "name": "Eagle Craft",
-      "url": "https://math.geet.in.net/get/eagle-craft/embed.html",
+      "url": "https://eaglercraftgame.github.io/go/minecraft-1.5.2/",
       "logo": "https://math.geet.in.net/get/eagle-craft/logo.jpg",
       "category": "Sandbox",
       "kind": "game",
@@ -10770,6 +10772,7 @@
       "source": "CalcSolver",
       "sourceUrl": "https://math.geet.in.net/get/eagle-craft/embed.html",
       "launch": "proxy",
+      "localMirrorDisabled": true,
       "access": "Free browser play",
       "tags": [
         "sandbox",
@@ -10784,7 +10787,7 @@
     },
     {
       "name": "Obby on a Bike",
-      "url": "https://math.geet.in.net/get/obby-on-a-bike/embed.html",
+      "url": "https://files.twoplayergames.org/files/games/h1/obby-on-a-bike-v01e/index.html",
       "logo": "https://math.geet.in.net/get/obby-on-a-bike/logo.png",
       "category": "Arcade",
       "kind": "game",
@@ -10792,6 +10795,7 @@
       "source": "CalcSolver",
       "sourceUrl": "https://math.geet.in.net/get/obby-on-a-bike/embed.html",
       "launch": "proxy",
+      "localMirrorDisabled": true,
       "access": "Free browser play",
       "tags": [
         "arcade",
@@ -10806,7 +10810,7 @@
     },
     {
       "name": "Survival Race",
-      "url": "https://math.geet.in.net/get/survival-race/embed.html",
+      "url": "https://jasongamesdev.github.io/survival-race/",
       "logo": "https://math.geet.in.net/get/survival-race/logo.png",
       "category": "Racing",
       "kind": "game",
@@ -10814,6 +10818,7 @@
       "source": "CalcSolver",
       "sourceUrl": "https://math.geet.in.net/get/survival-race/embed.html",
       "launch": "proxy",
+      "localMirrorDisabled": true,
       "access": "Free browser play",
       "tags": [
         "racing",
@@ -10851,7 +10856,7 @@
     },
     {
       "name": "Cuphead",
-      "url": "https://math.geet.in.net/get/cuphead/embed.html",
+      "url": "https://julianbiancardi.github.io/Cuphead/",
       "logo": "https://math.geet.in.net/get/cuphead/logo.png",
       "category": "Arcade",
       "kind": "game",
@@ -10859,6 +10864,7 @@
       "source": "CalcSolver",
       "sourceUrl": "https://math.geet.in.net/get/cuphead/embed.html",
       "launch": "proxy",
+      "localMirrorDisabled": true,
       "access": "Free browser play",
       "tags": [
         "arcade",
@@ -10873,7 +10879,7 @@
     },
     {
       "name": "Gladihoppers",
-      "url": "https://math.geet.in.net/get/gladihoppers/embed.html",
+      "url": "https://gladihoppers-pro.github.io/file/",
       "logo": "https://math.geet.in.net/get/gladihoppers/logo.png",
       "category": "Arcade",
       "kind": "game",
@@ -10881,6 +10887,7 @@
       "source": "CalcSolver",
       "sourceUrl": "https://math.geet.in.net/get/gladihoppers/embed.html",
       "launch": "proxy",
+      "localMirrorDisabled": true,
       "access": "Free browser play",
       "tags": [
         "arcade",
@@ -10895,7 +10902,7 @@
     },
     {
       "name": "Italian Brainrot Obby Parkour",
-      "url": "https://math.geet.in.net/get/italian-brainrot-obby-parkour/embed.html",
+      "url": "https://files.twoplayergames.org/files/games/h1/italian-brainrot-obby-parkour-v01l/index.html",
       "logo": "https://math.geet.in.net/get/italian-brainrot-obby-parkour/logo.png",
       "category": "Arcade",
       "kind": "game",
@@ -10903,6 +10910,7 @@
       "source": "CalcSolver",
       "sourceUrl": "https://math.geet.in.net/get/italian-brainrot-obby-parkour/embed.html",
       "launch": "proxy",
+      "localMirrorDisabled": true,
       "access": "Free browser play",
       "tags": [
         "arcade",

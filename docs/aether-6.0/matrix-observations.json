@@ -2048,5 +2048,105 @@
     "evidence_path": ".aether-6.0/shots/game-wrestle-bros.png",
     "failure_reason": "",
     "disposition": "observed-input-change"
+  },
+  "gunspin-6a97d8|proxy|Desktop|local": {
+    "date": "2026-12-12",
+    "load_outcome": "canvas-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-gunspin-6a97d8.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "cuphead-abbb96|proxy|Desktop|local": {
+    "date": "2026-12-12",
+    "load_outcome": "canvas-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-cuphead-abbb96.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "eagle-craft-bacdc9|proxy|Desktop|local": {
+    "date": "2026-12-12",
+    "load_outcome": "canvas-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-eagle-craft-bacdc9.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "gladihoppers-1908a1|proxy|Desktop|local": {
+    "date": "2026-12-12",
+    "load_outcome": "canvas-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-gladihoppers-1908a1.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "italian-brainrot-obby-parkour-ecd4a9|proxy|Desktop|local": {
+    "date": "2026-12-12",
+    "load_outcome": "canvas-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-italian-brainrot-obby-parkour-ecd4a9.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "mini-putt-96bb86|proxy|Desktop|local": {
+    "date": "2026-12-12",
+    "load_outcome": "canvas-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-mini-putt-96bb86.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "obby-on-a-bike-1b00a1|proxy|Desktop|local": {
+    "date": "2026-12-12",
+    "load_outcome": "canvas-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-obby-on-a-bike-1b00a1.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "steal-a-brainrot-0d1d8f|proxy|Desktop|local": {
+    "date": "2026-12-12",
+    "load_outcome": "canvas-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-steal-a-brainrot-0d1d8f.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "stick-merge-c10ca4|proxy|Desktop|local": {
+    "date": "2026-12-12",
+    "load_outcome": "canvas-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-stick-merge-c10ca4.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
+  },
+  "survival-race-9b6ef1|proxy|Desktop|local": {
+    "date": "2026-12-12",
+    "load_outcome": "canvas-rendered",
+    "time_to_playable_s": null,
+    "input_verified": "no",
+    "save_behavior": "third-party storage; not checked",
+    "evidence_path": ".aether-6.0/shots/game-survival-race-9b6ef1.png",
+    "failure_reason": "",
+    "disposition": "loaded-input-unverified"
   }
 }
