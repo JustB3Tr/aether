@@ -569,8 +569,11 @@ async function checkAccountMenu(page, home) {
     result.tabSequence.push({ role: stop.role, name: stop.name, inMenu: Boolean(await page.evaluate(() => document.getElementById('accountMenu')?.contains(document.activeElement))) });
     if (!result.tabSequence[result.tabSequence.length - 1].inMenu) { result.leftMenu = true; break; }
   }
-  // Re-open focus inside the menu before testing Escape.
-  await page.evaluate(() => document.querySelector('#accountMenu a, #accountMenu button')?.focus());
+  // Tabbing out dismisses the menu. Escape needs its own open menu.
+  if (await page.locator('#accountMenu').isHidden()) {
+    await page.locator('#accountButton').press('Enter');
+  }
+  await page.locator('#accountMenu a, #accountMenu button').first().focus();
   await page.keyboard.press('Escape');
   await page.waitForTimeout(120);
   result.escapeClosed = await page.evaluate(() => document.getElementById('accountMenu')?.hidden === true);

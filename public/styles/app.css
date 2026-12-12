@@ -1,7 +1,10 @@
 /* Cove interface */
 
 *, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+html {
+  -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
+  scroll-padding-block-start: calc(var(--header-height) + var(--space-2));
+}
 body {
   margin: 0;
   min-height: 100vh;
@@ -277,7 +280,8 @@ main { display: block; min-height: calc(100dvh - var(--header-height) - 1px); }
   .home-search > .icon { display: none; }
 }
 @media (max-height: 680px), (pointer: coarse) {
-  [data-view='home']:has(.home-search:focus-within) .site-footer { display: none; }
+  /* Make room for suggestions while keeping the dock next in the Tab order. */
+  [data-view='home']:has(.home-search:focus-within) .site-footer { opacity: 0; pointer-events: none; }
   .home-page:has(.home-search:focus-within) { align-items: start; padding-block: var(--space-3); }
   .home-search:focus-within .search-results { max-height: max(124px, calc(100dvh - 296px)); }
 }
@@ -543,6 +547,7 @@ body:has(.player.is-expanded) :is(.site-header, .site-footer) { visibility: hidd
 .segmented { display: inline-flex; padding: 4px; gap: 4px; background: var(--surface-2); border-radius: var(--radius-control); border: 1px solid var(--border); }
 .segmented button { min-height: 32px; padding: 0 8px; border-radius: 4px; font-size: var(--text-sm); color: var(--text-2); }
 .segmented button[aria-pressed='true'] { background: var(--bg); color: var(--text); outline: 1px solid var(--border-strong); }
+.segmented button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .danger-zone { border-color: var(--danger); }
 .danger-zone .panel-head h2 { color: var(--danger); }
 .avatar-large {
@@ -666,6 +671,7 @@ dialog::backdrop { background: var(--scrim); -webkit-backdrop-filter: blur(3px);
 }
 @media (max-width: 640px) {
   :root { --header-height: 56px; }
+  :root:has(body:not([data-signin-required])) { scroll-padding-block-end: calc(var(--mobile-nav-height) + env(safe-area-inset-bottom) + var(--space-2)); }
   .header-inner { padding: 0 var(--space-4); gap: var(--space-3); }
   .primary-nav { display: none; }
   .account-label { display: none; }
@@ -741,7 +747,7 @@ dialog::backdrop { background: var(--scrim); -webkit-backdrop-filter: blur(3px);
 .sound-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(156px, 1fr)); gap: var(--space-3); }
 .sound-pad {
   position: relative; display: flex; flex-direction: column; align-items: stretch; gap: 2px;
-  scroll-margin-top: calc(var(--header-height) + 100px);
+  scroll-margin-top: 92px;
   padding: 0 0 var(--space-3); overflow: hidden; min-height: 84px; width: 100%;
   border: 1px solid var(--border); border-radius: var(--radius-card);
   background: var(--bg-elevated); color: var(--text); text-align: left;
@@ -769,7 +775,7 @@ dialog::backdrop { background: var(--scrim); -webkit-backdrop-filter: blur(3px);
   .sound-recent, .sound-label, .sound-volume { font-size: var(--text-sm); }
   .sound-filters { gap: 6px; }
   .sound-filters .chip { padding-inline: 8px; }
-  .sound-pad { scroll-margin-top: calc(var(--header-height) + 124px); }
+  .sound-pad { scroll-margin-top: 116px; }
   .sound-grid { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
 }
 @media (max-height: 520px) {
@@ -794,3 +800,21 @@ dialog::backdrop { background: var(--scrim); -webkit-backdrop-filter: blur(3px);
 .tool-name { font-size: var(--text-md); font-weight: var(--weight-medium); }
 .tool-desc { font-size: var(--text-sm); color: var(--text-3); }
 .tool-open { margin-left: auto; font-size: var(--text-xs); color: var(--text-3); flex: none; }
+
+/* System palettes remove background images, shadows and most fill colors. */
+@media (forced-colors: active) {
+  .select { appearance: auto; background-image: none; padding-inline-end: var(--space-2); }
+  .home-search > button { border: 1px solid ButtonText; }
+  .search-results [role='option']:is([aria-selected='true'], :hover) {
+    outline: 2px solid Highlight; outline-offset: -2px;
+  }
+  :is(.primary-nav, .mobile-nav, .header-actions, .admin-nav) :is([aria-current='page'], [aria-current='true']),
+  :is(.chip, .theme-choice)[aria-pressed='true'], .chip[data-active='true'] {
+    outline: 2px solid Highlight; outline-offset: -4px;
+  }
+  .segmented button[aria-pressed='true'] { text-decoration: underline; text-underline-offset: 3px; }
+  .switch::after { border: 8px solid ButtonText; }
+  :is(nav, .header-actions, .segmented, .menu-theme, .chip-row) :focus-visible {
+    outline: 2px dashed Highlight; outline-offset: 1px;
+  }
+}

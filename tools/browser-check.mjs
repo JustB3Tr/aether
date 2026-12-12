@@ -111,6 +111,15 @@ for (const name of requested) {
     }
     await page.keyboard.press('/');
     check(engineReport, await home.evaluate(input => document.activeElement === input), 'Slash focuses the inline search');
+    await page.setViewportSize({ width: 568, height: 320 });
+    await home.fill('drive');
+    await page.locator('#homeResults [role="option"]').first().waitFor();
+    await home.press('Escape');
+    await page.keyboard.press('Tab');
+    check(engineReport, await page.locator('.home-search > button:focus').count() === 1, 'Tab reaches the search button');
+    await page.keyboard.press('Tab');
+    check(engineReport, await dock.evaluate(nav => nav.querySelector('[data-nav="games"]') === document.activeElement && nav.checkVisibility({ checkOpacity: true })), 'The dock is reachable after search in landscape');
+    await page.setViewportSize({ width: 1280, height: 800 });
     await home.fill('2048');
     await page.locator('#homeResults [data-id="2048"]').waitFor();
     check(engineReport, await page.locator('#homeResults [aria-selected="true"]').getAttribute('data-id') === '2048', 'Exact match is first');

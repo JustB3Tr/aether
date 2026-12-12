@@ -1374,12 +1374,13 @@ function authView({ mode = 'signin', error = '' } = {}) {
           ${recovery ? '<p>Use a recovery code to set a new password.</p>' : '<p>Sync your favorite games and saves across devices.</p>'}
 
           <div id="authError" class="form-error" role="alert" ${error ? '' : 'hidden'}>${esc(error)}</div>
-          ${recovery ? recoveryForm() : register ? registerForm() : signinForm()}
-          ${!recovery && (passkeysAvailable() || config.googleEnabled) ? `<div class="form-divider">or</div>
+          ${!recovery && (passkeysAvailable() || config.googleEnabled) ? `
             <div class="auth-alt">
+              ${config.googleEnabled ? `<a class="button ghost wide" tabindex="0" href="/api/auth/oidc/google/start">${icon('globe')} Continue with Google</a>` : ''}
               ${passkeysAvailable() ? `<button class="button ghost wide" data-action="passkey-signin">${icon('passkey')} Use a passkey</button>` : ''}
-              ${config.googleEnabled ? `<a class="button ghost wide" href="/api/auth/oidc/google/start">${icon('globe')} Continue with Google</a>` : ''}
-            </div>` : ''}
+            </div>
+            <div class="form-divider">or</div>` : ''}
+          ${recovery ? recoveryForm() : register ? registerForm() : signinForm()}
           <div class="auth-links">
             ${register || recovery ? '<button type="button" class="text-link" data-auth-mode="signin">Back to sign in</button>'
               : '<button type="button" class="text-link" data-auth-mode="register">Create account</button><button type="button" class="text-link" data-auth-mode="recovery">Use a recovery code</button>'}
