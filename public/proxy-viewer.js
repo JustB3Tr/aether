@@ -3,6 +3,8 @@
   const $ = id => document.getElementById(id);
   const config = window.AETHER_PROXY_CONFIG || {};
   const query = new URLSearchParams(location.search);
+  const theme = query.get('theme');
+  if (['dark', 'light', 'oled'].includes(theme)) document.documentElement.dataset.theme = theme;
   const engine = query.get('engine');
   const transport = query.get('transport') || 'libcurl';
   let target;
@@ -17,10 +19,18 @@
     report('engine-ready');
     clearTimeout(navigationTimer);
     if (!documentReceived) navigationTimer = setTimeout(() => {
-      if (!documentReceived) report('error', 'No page response yet. You can keep waiting or choose another route.');
+      if (!documentReceived) {
+        show('Waiting for the page', 'The site has not responded yet. You can keep waiting or return to the browser controls.');
+        report('error', 'The site has not responded yet.');
+      }
     }, 30_000);
   }
-  const show = (title, detail) => { $('statusTitle').textContent = title; $('statusDetail').textContent = detail; $('status').hidden = false; };
+  const show = (title, detail, loading = false) => {
+    $('statusTitle').textContent = title;
+    $('statusDetail').textContent = detail;
+    $('status').querySelector('.orbit').hidden = !loading;
+    $('status').hidden = false;
+  };
   const timeout = (promise, ms, message) => new Promise((resolve, reject) => {
     const timer = setTimeout(() => reject(new Error(message)), ms);
     Promise.resolve(promise).then(value => { clearTimeout(timer); resolve(value); }, error => { clearTimeout(timer); reject(error); });
@@ -175,9 +185,9 @@
   (async () => {
     if (!target || !['http:', 'https:'].includes(target.protocol) || !['uv', 'scramjet', 'rammer', 'fern', 'wisp', 'bare'].includes(engine)) throw new Error('This browser session has an invalid destination or engine.');
     if (!window.isSecureContext || !navigator.serviceWorker) throw new Error('This browser route requires HTTPS.');
-    document.title = `${target.hostname} | Aether Browser`;
+    document.title = `${target.hostname} | Cove Browser`;
     document.body.dataset.motion = query.get('motion') === 'reduced' ? 'reduced' : 'system';
-    show('Preparing the browser', `Connecting to ${target.hostname}.`);
+    show('Preparing the browser', `Connecting to ${target.hostname}.`, true);
     report('preparing');
     if (engine === 'uv') await launchUV(target.href);
     else if (engine === 'scramjet') await launchScramjet(target.href);
@@ -187,7 +197,7 @@
     else if (engine === 'bare') await launchBare(target.href);
   })().catch(error => {
     clearTimeout(navigationTimer);
-    show('This launch needs another route', error.message || 'The browser engine could not start.');
+    show('Could not open this page', error.message || 'The browser engine could not start.');
     report('error', error.message || 'The browser engine could not start.');
   });
 })();

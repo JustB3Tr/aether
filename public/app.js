@@ -1,6 +1,9 @@
-/* Aether 6.0 client. Vanilla ES module, no build step, no third-party runtime. */
+/* Cove 6.0 client. Vanilla ES module, no build step, no third-party runtime. */
 
-import { soundboardView, wireSoundboard, stopAllSounds } from './soundboard.js?v=6.0.0-20261211';
+import { soundboardView, wireSoundboard, stopAllSounds } from './soundboard.js?v=cove-1';
+import { drawCover } from './cover-art.js?v=cove-1';
+import { appIcon } from './app-icons.js?v=cove-1';
+import { engines as PROXY_ENGINES, transports as SCRAMJET_TRANSPORTS, serverOrigin, proxyPreferences, otherServerLink } from './proxy-preferences.js?v=cove-1';
 
 const config = window.AETHER_CONFIG || { version: 'dev', deployment: 'local', hosted: false, proxyEnabled: false };
 const $ = id => document.getElementById(id);
@@ -8,6 +11,9 @@ const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&a
 const icon = (name, className = 'icon') => `<svg class="${className}" aria-hidden="true"><use href="#i-${name}"/></svg>`;
 const reducedMotion = () => document.documentElement.dataset.motion === 'reduced' ||
   (document.documentElement.dataset.motion !== 'full' && matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+const proxyKey = () => `aether6_proxy_preference_${state.auth.account?.id || 'guest'}`;
+let proxyPreference = proxyPreferences(null, location.origin);
 
 const META = {
   settings: '__meta__settings',
@@ -41,19 +47,20 @@ const state = {
   catalog: { items: [], byId: new Map(), summary: null, loaded: false, error: null },
   profile: { saves: {}, saveMeta: {} },
   guest: { saves: {}, saveMeta: {} },
-  settings: { theme: 'system', motion: 'system', historyEnabled: false },
+  settings: { theme: document.documentElement.dataset.themePreference || 'dark', motion: 'system', historyEnabled: false },
   favorites: new Set(),
   recents: [],
   route: { name: 'home', param: null, query: new URLSearchParams() },
-  library: { query: '', category: 'all', sort: 'name', favorites: false, kind: 'game', limit: 60 },
-  player: { id: null, launchId: null, engine: null, transport: 'libcurl', loading: null },
-  browser: { engine: 'uv', transport: 'libcurl', input: '', target: '', active: null, stack: [], index: -1 },
+  library: { query: '', category: 'all', sort: 'featured', collection: 'all', kind: 'game', limit: 60 },
+  player: { id: null, launchId: null, engine: null, transport: 'libcurl', server: '' },
+  browserDraft: '',
+  browser: { server: '', engine: 'uv', transport: 'libcurl', input: '', target: '', active: null, stack: [], index: -1 },
   sync: { inFlight: false, timer: null, status: navigator.onLine ? 'idle' : 'offline' },
   online: navigator.onLine,
   clientId: local('aether6_client', null) || (() => { const id = randomId(); store('aether6_client', id); return id; })(),
   recoveryCodes: null,
   intendedRoute: null,
-  admin: { tab: 'overview', data: {} },
+  admin: { tab: 'overview', page: 1, query: '' },
 };
 
 // ---------- Small utilities ----------
@@ -103,19 +110,61 @@ function initials(name) {
   return String(name || '?').trim().split(/\s+/).slice(0, 2).map(part => part[0]).join('').toUpperCase();
 }
 
-function monogram(item) {
-  const words = String(item.name || '?').trim().split(/\s+/);
-  return (words[0]?.[0] || '?') + (words[1]?.[0] || '');
-}
-
 function artworkSrc(item) {
   const logo = typeof item.logo === 'string' ? item.logo : '';
   if (item.artwork?.status === 'remote') {
     try { const url = new URL(logo); if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password) return ''; url.hash = ''; return `/api/artwork?url=${encodeURIComponent(url.href)}`; } catch { return ''; }
   }
-  // Original Aether cover artwork is served straight from the app bundle.
-  if (item.artwork?.status === 'local' && /^\/assets\/catalog\/[a-z0-9][a-z0-9._-]*\.svg$/i.test(logo)) return logo;
+  // The old generated monogram posters use the retired brand.
+  if (item.artwork?.status === 'local' && logo !== `/assets/catalog/${item.id}.svg` &&
+      /^\/assets\/catalog\/[a-z0-9][a-z0-9._-]*\.svg$/i.test(logo)) return logo;
+
   return '';
+}
+
+function cover(item, className) {
+  if (item.kind === 'app') {
+    return `<span class="cover app-cover ${className}" aria-hidden="true">${appIcon(item.name)}</span>`;
+  }
+  return `<span class="cover ${className}" aria-hidden="true" data-cover="${esc(item.id)}">${esc(initials(item.name))}</span>`;
+}
+
+const artworkFailures = new Map();
+
+function paintCover(node) {
+  const item = itemById(node.dataset.cover);
+  if (!item || !node.isConnected) return;
+  node.removeAttribute('data-cover');
+  const canvas = document.createElement('canvas');
+  canvas.width = 160;
+  canvas.height = 100;
+  if (drawCover(canvas, item)) node.replaceChildren(canvas);
+  const src = artworkSrc(item);
+  if (!src || Date.now() < (artworkFailures.get(src) || 0)) return;
+  const img = new Image();
+  img.alt = '';
+  img.decoding = 'async';
+  img.onload = () => { if (node.isConnected) node.replaceChildren(img); };
+  img.onerror = () => artworkFailures.set(src, Date.now() + 120000);
+  img.src = src;
+}
+
+// Load covers near the viewport. Replacing a result set also drops observers
+// for its old nodes, so paging and typing don't accumulate hidden canvases.
+const coverObserver = window.IntersectionObserver && new IntersectionObserver(entries => {
+  for (const { target, isIntersecting } of entries) {
+    if (!isIntersecting) continue;
+    coverObserver.unobserve(target);
+    paintCover(target);
+  }
+}, { rootMargin: '120px' });
+
+function observeCovers() {
+  coverObserver?.disconnect();
+  for (const node of document.querySelectorAll('[data-cover]')) {
+    if (coverObserver) coverObserver.observe(node);
+    else paintCover(node);
+  }
 }
 
 function timeAgo(value) {
@@ -159,12 +208,12 @@ async function api(path, { method = 'GET', body, csrf = true } = {}) {
 
 function applyTheme(preference) {
   state.settings.theme = preference;
-  store('aether6_theme', preference);
+  try { localStorage.setItem('aether6_theme', preference); } catch {}
   const dark = matchMedia('(prefers-color-scheme: dark)').matches;
   document.documentElement.dataset.theme = preference === 'system' ? (dark ? 'dark' : 'light') : preference;
   document.documentElement.dataset.themePreference = preference;
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content',
-    document.documentElement.dataset.theme === 'light' ? '#f5f5f2' : document.documentElement.dataset.theme === 'oled' ? '#000000' : '#0e0e0f');
+    document.documentElement.dataset.theme === 'light' ? '#f5f8f7' : document.documentElement.dataset.theme === 'oled' ? '#000000' : '#0b1010');
   document.querySelectorAll('[data-theme-choice]').forEach(button => {
     button.setAttribute('aria-pressed', String(button.dataset.themeChoice === preference));
   });
@@ -196,7 +245,10 @@ function mergeSettings(saved = {}) {
 
 async function persistSettings(patch = {}) {
   mergeSettings({ ...state.settings, ...patch });
-  store('aether6_settings', state.settings);
+  // Appearance can carry across sign-ins. Browser history requires an opt-in
+  // from the current account, even on a shared device.
+  const { theme, motion, density } = state.settings;
+  store('aether6_settings', { theme, motion, density });
   const payload = { ...state.settings, updatedAt: Date.now() };
   if (state.auth.authenticated) queueChange(META.settings, payload);
   else { state.guest.saves[META.settings] = payload; storeGuest(); }
@@ -258,6 +310,7 @@ function scheduleSync(delay = 500) {
 
 async function flushSync() {
   if (!state.auth.authenticated || state.sync.inFlight) return;
+  const accountId = state.auth.account.id;
   const pending = readPending();
   const keys = Object.keys(pending);
   if (!keys.length) { state.sync.status = 'synced'; updateSyncIndicators(); return; }
@@ -266,6 +319,7 @@ async function flushSync() {
   updateSyncIndicators();
   try {
     const result = await api('/api/profile/sync', { method: 'POST', body: { changes: pending, clientId: state.clientId } });
+    if (accountId !== state.auth.account?.id) return;
     const after = readPending();
     for (const key of result.applied || []) {
       if (after[key] && after[key].updatedAt === pending[key].updatedAt) delete after[key];
@@ -278,10 +332,12 @@ async function flushSync() {
     cacheProfile();
     state.sync.status = Object.keys(after).length ? 'pending' : 'synced';
   } catch (error) {
+    if (accountId !== state.auth.account?.id) return;
     state.sync.status = error.status === 0 || !state.online ? 'offline' : 'error';
     if (error.status === 401) {
-      state.auth.authenticated = false; state.auth.account = null; state.auth.csrf = null;
+      resetAccount();
       renderCurrent();
+      toast('Your session expired. Sign in to resume syncing.', { error: true });
     }
   } finally {
     state.sync.inFlight = false;
@@ -295,8 +351,8 @@ function updateSyncIndicators() {
     const status = state.sync.status;
     node.textContent = status === 'synced' ? 'Synced' : status === 'syncing' ? 'Syncing' : status === 'pending' ? 'Waiting to sync' : status === 'offline' ? 'Offline - saved on this device' : status === 'error' ? 'Sync needs attention' : 'Up to date';
   });
-  const badge = document.querySelector('[data-sync-badge]');
-  if (badge) badge.textContent = state.sync.status === 'offline' ? 'Offline' : Object.keys(readPending()).length ? 'Pending sync' : 'Synced';
+  const counter = document.querySelector('[data-pending-count]');
+  if (counter) counter.textContent = String(Object.keys(readPending()).length);
 }
 
 function setFavorites(list) {
@@ -312,13 +368,14 @@ function toggleFavorite(id) {
   else state.favorites.add(id);
   const list = [...state.favorites];
   setFavorites(list);
-  const shelf = $('homeFavorites');
-  if (shelf) {
-    const hadFocus = shelf.contains(document.activeElement);
-    shelf.innerHTML = homeShelf(homeFavorites(), 'Star a game to keep it close', 'Your favorites will appear here.');
-    if (hadFocus) $('favoritesTitle').focus();
-  }
   queueChange(META.favorites, list);
+  if ($('libraryResults') && state.library.collection === 'favorites') {
+    const sibling = document.activeElement?.closest('.game-card')?.nextElementSibling;
+    const nextId = sibling?.dataset.card;
+    renderLibraryResults();
+    const next = [...document.querySelectorAll('.game-favorite')].find(button => button.dataset.favorite === nextId);
+    (next || document.querySelector('[data-collection="favorites"]'))?.focus({ preventScroll: true });
+  }
 }
 
 function addRecent(id) {
@@ -344,7 +401,7 @@ function browserTarget(value) {
   const candidate = /^https?:\/\//i.test(raw) ? raw : looksHost ? `https://${raw}` : null;
   try {
     const url = new URL(candidate || `https://duckduckgo.com/?q=${encodeURIComponent(raw)}`);
-    return ['http:', 'https:'].includes(url.protocol) ? url : null;
+    return ['http:', 'https:'].includes(url.protocol) && !url.username && !url.password ? url : null;
   } catch { return null; }
 }
 
@@ -367,11 +424,150 @@ function proxyViewerHref(target, engine = 'uv', launchId = randomId(), transport
   viewer.searchParams.set('transport', transport);
   viewer.searchParams.set('launchId', launchId);
   viewer.searchParams.set('motion', reducedMotion() ? 'reduced' : 'system');
+  viewer.searchParams.set('theme', document.documentElement.dataset.theme || 'dark');
   return viewer.pathname + viewer.search;
+}
+
+function proxySelectors(prefix, selection) {
+  const options = (values, selected) => values.map(([id, label, enabled = true]) =>
+    `<option value="${esc(id)}" ${selected === id ? 'selected' : ''} ${enabled ? '' : 'disabled'}>${esc(label)}</option>`).join('');
+  const settings = prefix === 'preferred';
+  const engines = settings ? [['', 'Automatic'], ...PROXY_ENGINES] : PROXY_ENGINES;
+  const servers = [['', 'This server'], ...proxyPreference.servers.map(origin => [origin, new URL(origin).host])];
+  return `<div class="proxy-selectors">
+    ${settings || servers.length > 1 ? `<label>Cove server<select class="select" id="${prefix}Server">${options(servers, selection.server)}</select></label>` : ''}
+    <label>Proxy engine<select class="select" id="${prefix}Engine">${options(engines, selection.engine)}</select></label>
+    <label ${selection.engine === 'scramjet' ? '' : 'hidden'}>Scramjet transport<select class="select" id="${prefix}Transport">${options(SCRAMJET_TRANSPORTS, selection.transport)}</select></label>
+  </div>`;
+}
+
+function loadProxyPreferences() {
+  const stored = local(proxyKey(), null);
+  proxyPreference = proxyPreferences(stored, location.origin);
+  Object.assign(state.browser, {
+    server: proxyPreference.server, engine: proxyPreference.engine || 'uv', transport: proxyPreference.transport,
+    input: '', target: '', active: null, stack: [], index: -1,
+  });
+  state.player.id = null;
+}
+
+function saveProxyPreferences() {
+  if (!store(proxyKey(), proxyPreference)) toast('Your proxy choice will last for this session only.', { error: true });
+}
+
+function serverSettings() {
+  if (!state.auth.authenticated) {
+    return `<section class="panel" aria-labelledby="proxyTitle">
+      <div class="panel-head"><div><h2 id="proxyTitle" tabindex="-1">Proxy preferences</h2>
+        <p>Sign in to choose a default engine and save trusted Cove servers on this device.</p>
+      </div></div>
+      <a class="button ghost" data-resume-auth href="#auth">Sign in</a>
+    </section>`;
+  }
+  return `<section class="panel proxy-panel" aria-labelledby="proxyTitle">
+    <div class="panel-head"><div><h2 id="proxyTitle" tabindex="-1">Proxy preferences</h2>
+      <p>Saved on this device. Automatic follows each game’s default and uses Ultraviolet in Browser.</p>
+    </div></div>
+    ${proxySelectors('preferred', proxyPreference)}
+    <div class="server-settings">
+      <h3>Other Cove servers</h3>
+      <p>Use another Cove installation you trust. It opens in a new tab and handles its own sign-in.</p>
+      ${proxyPreference.servers.map(origin => `<div class="saved-server">
+        <span>${esc(origin)}</span>
+        <button type="button" class="button quiet small" data-remove-server="${esc(origin)}" aria-label="Remove ${esc(origin)}">Remove</button>
+      </div>`).join('')}
+      <form id="serverForm" novalidate>
+        <label for="serverOrigin">Server address</label>
+        <div class="server-form-row">
+          <input id="serverOrigin" type="url" class="input" inputmode="url" spellcheck="false" autocomplete="off" placeholder="https://cove.example.com" aria-describedby="serverError" required>
+          <button type="submit" class="button ghost">Add server</button>
+        </div>
+        <p id="serverError" class="form-error" role="alert" hidden></p>
+      </form>
+    </div>
+  </section>`;
+}
+
+function wireServerSettings() {
+  if (!$('serverForm')) return;
+  wireProxySelectors('preferred', proxyPreference, key => {
+    saveProxyPreferences();
+    state.browser[key] = proxyPreference[key];
+    if (!state.browser.engine) state.browser.engine = 'uv';
+    if (key === 'server') state.browser.active = null;
+    if (state.browser.active) state.browser.active = proxyViewerHref(state.browser.target, state.browser.engine, undefined, state.browser.transport);
+    state.player.id = null;
+  });
+  $('serverForm').addEventListener('submit', event => {
+    event.preventDefault();
+    const input = $('serverOrigin');
+    const origin = serverOrigin(input.value);
+    if (!origin || origin === location.origin || proxyPreference.servers.includes(origin)) {
+      const error = $('serverError');
+      error.textContent = origin ? 'This server is already available.' : 'Enter an HTTPS origin, such as https://cove.example.com. Localhost can use HTTP.';
+      error.hidden = false;
+      input.setAttribute('aria-invalid', 'true');
+      input.focus();
+      return;
+    }
+    proxyPreference.servers.push(origin);
+    updateServerList();
+    toast('Server added', { timeout: 2300 });
+  });
+  document.querySelectorAll('[data-remove-server]').forEach(button => {
+    button.addEventListener('click', () => {
+      const origin = button.dataset.removeServer;
+      proxyPreference.servers = proxyPreference.servers.filter(entry => entry !== origin);
+      if (proxyPreference.server === origin) proxyPreference.server = '';
+      if (state.browser.server === origin) state.browser.server = '';
+      if (state.player.server === origin) state.player.server = '';
+      updateServerList();
+    });
+  });
+}
+
+function updateServerList() {
+  saveProxyPreferences();
+  document.querySelector('.proxy-panel').outerHTML = serverSettings();
+  wireServerSettings();
+  $('preferredServer').focus({ preventScroll: true });
+}
+
+function wireProxySelectors(prefix, selection, onChange) {
+  for (const key of ['server', 'engine', 'transport']) {
+    const selector = $(prefix + key[0].toUpperCase() + key.slice(1));
+    selector?.addEventListener('change', () => {
+      selection[key] = selector.value;
+      $(prefix + 'Transport').closest('label').hidden = selection.engine !== 'scramjet';
+      onChange(key);
+    });
+  }
+}
+
+// A handoff from another installation pre-fills this server's controls. Opening
+// an arbitrary link never launches a game, submits a URL or changes a default.
+function receiveServerSelection() {
+  const { name, param, query } = state.route;
+  if (!state.auth.authenticated || !config.browserEnabled || !config.proxyEnabled) return;
+  if (!['browser', 'play'].includes(name) || !query.has('engine')) return;
+  const { engine, transport } = proxyPreferences(Object.fromEntries(query), location.origin);
+  if (!engine) return;
+  if (name === 'browser') {
+    const address = query.get('address') || '';
+    Object.assign(state.browser, { server: '', engine, transport, input: address, active: null, target: '', stack: [], index: -1 });
+  } else if (param) {
+    Object.assign(state.player, { server: '', engine, transport });
+  }
+  history.replaceState(null, '', location.hash.split('?')[0]);
+  state.route.query = new URLSearchParams();
 }
 
 function openBrowser(target, { engine = state.browser.engine, push = true } = {}) {
   const href = target.href;
+  if (state.browser.server) {
+    window.open(otherServerLink(state.browser, null, href), '_blank', 'noopener,noreferrer');
+    return;
+  }
   if (push) {
     // The start page is the first history entry, so Back behaves like a browser
     // instead of dead-ending on the first destination.
@@ -415,13 +611,14 @@ async function loadAuth() {
 }
 
 async function loadProfile() {
+  loadProxyPreferences();
   if (!state.auth.authenticated) {
     state.guest = local('aether6_guest', { saves: {}, saveMeta: {} });
     state.guest.saves ||= {};
     state.guest.saveMeta ||= {};
     setFavorites(profileMeta(META.favorites, local('aether6_favorites', [])));
     state.recents = profileMeta(META.recents, local('aether6_recents', []));
-    mergeSettings(profileMeta(META.settings, local('aether6_settings', {})));
+    mergeSettings(profileMeta(META.settings, { ...local('aether6_settings', {}), historyEnabled: false }));
     normalizeLegacyMeta();
     return;
   }
@@ -431,40 +628,62 @@ async function loadProfile() {
     state.profile = { saves: data.profile.saves || {}, saveMeta: data.profile.saveMeta || {}, uuid: data.profile.uuid, updated: data.profile.updated };
     cacheProfile();
   } catch (error) {
-    if (cached) { state.profile = { saves: cached.saves || {}, saveMeta: cached.saveMeta || {} }; toast('Showing your cached profile until Aether reconnects.', { error: true }); }
+    if (cached) { state.profile = { saves: cached.saves || {}, saveMeta: cached.saveMeta || {} }; toast('Showing your cached profile until Cove reconnects.', { error: true }); }
     else toast(error.message, { error: true });
   }
   setFavorites(profileMeta(META.favorites, state.auth.authenticated ? [] : local('aether6_favorites', [])));
   state.recents = profileMeta(META.recents, state.auth.authenticated ? [] : local('aether6_recents', []));
-  mergeSettings(profileMeta(META.settings, local('aether6_settings', {})));
+  mergeSettings(profileMeta(META.settings, { ...local('aether6_settings', {}), historyEnabled: false }));
   normalizeLegacyMeta();
   // Replay any changes made on this device while offline.
   if (Object.keys(readPending()).length) scheduleSync(50);
 }
 
-async function signOut() {
-  try { await api('/api/auth/logout', { method: 'POST' }); } catch {}
+function resetAccount() {
+  clearTimeout(state.sync.timer);
+  state.sync.status = state.online ? 'idle' : 'offline';
   state.auth = { authenticated: false, account: null, csrf: null, providers: state.auth.providers, reauthRequired: false };
   state.profile = { saves: {}, saveMeta: {} };
-  state.favorites = new Set(); state.recents = [];
-  state.settings = { theme: 'system', motion: 'system', historyEnabled: false };
+  state.recoveryCodes = null;
+  state.browserDraft = '';
+  state.intendedRoute = null;
+  state.admin = { tab: 'overview', page: 1, query: '' };
+  state.settings.historyEnabled = false;
+  resetLibraryFilters();
+  if ($('searchDialog').open) $('searchDialog').close();
+  if ($('confirmDialog').open) $('confirmDialog').close('cancel');
+  void loadProfile();
   renderAccountChrome();
-  navigate('#auth');
+}
+
+async function signOut(everywhere = false) {
+  try { await api(everywhere ? '/api/auth/logout-all' : '/api/auth/logout', { method: 'POST' }); }
+  catch (error) {
+    if (error.status !== 401) {
+      toast('Sign out failed. Check your connection and try again.', { error: true });
+      return;
+    }
+  }
+  resetAccount();
+  if (location.hash === '#auth') route();
+  else navigate('#auth');
 }
 
 function renderAccountChrome() {
   const account = state.auth.account;
-  const label = account ? account.email.split('@')[0] : 'Sign in';
+  const label = account ? account.email.split('@')[0] : 'Guest';
+  document.body.toggleAttribute('data-signin-required', Boolean(config.hosted && !state.auth.authenticated));
   $('accountLabel').textContent = label;
-  $('accountButton').setAttribute('aria-label', account ? `Account menu, signed in as ${account.email}` : 'Account menu, signed out');
-  $('accountAvatar').dataset.initial = account ? initials(account.email) : 'A';
+  $('accountButton').setAttribute('aria-label', account ? `Account menu, signed in as ${account.email}` : 'Guest account menu');
+  $('accountAvatar').dataset.initial = account ? initials(account.email) : '';
+  $('accountButton').classList.toggle('is-guest', !account);
   $('signOutButton').hidden = !account;
   $('signInButton').hidden = Boolean(account);
   document.querySelector('[data-menu="admin"]').hidden = !account?.roles?.includes('admin');
   const head = $('accountMenuHead');
   head.innerHTML = account
     ? `<strong>${esc(account.email)}</strong><span>${account.roles.includes('admin') ? 'Administrator · ' : ''}${account.emailVerified ? 'Verified email' : 'Email not verified'}</span>`
-    : `<strong>Not signed in</strong><span>Local browsing as a guest</span>`;
+    : `<strong>Guest</strong><span>Sign in to sync your library</span>`;
 }
 
 // ---------- WebAuthn helpers ----------
@@ -544,10 +763,16 @@ async function afterSignIn(result, { keepAuthView = false } = {}) {
   renderAccountChrome();
   await loadProfile();
   await mergeGuestData();
-  const intended = state.intendedRoute;
-  state.intendedRoute = null;
   if (keepAuthView) renderCurrent();
-  else navigate(intended || '#home');
+  else finishAuth();
+}
+
+function finishAuth() {
+  const intended = state.intendedRoute || '#home';
+  state.intendedRoute = null;
+  // Hosted sign-in can occupy the requested route without changing its hash.
+  if (location.hash === intended) route();
+  else navigate(intended);
 }
 
 // Guest favorites and recents made before sign-in are merged, never dropped.
@@ -585,22 +810,38 @@ async function mergeGuestData() {
 // ---------- Catalog ----------
 
 async function loadCatalog() {
+  state.catalog.error = null;
   try {
     const data = await api('/api/games', { csrf: false });
     state.catalog.items = data.games || [];
     state.catalog.summary = data.summary;
     state.catalog.byId = new Map(state.catalog.items.map(item => [item.id, item]));
     state.catalog.loaded = true;
-    state.catalog.error = null;
   } catch (error) {
     state.catalog.error = error.message;
   }
 }
 
+function refreshCatalogViews() {
+  if (['games', 'apps', 'play'].includes(state.route.name) && !$('playerFrame') && !$('signinEmail')) renderCurrent();
+  if ($('homeSearch') && !$('homeSuggestions').hidden) renderSearchResults(true);
+  if ($('searchDialog').open) renderSearchResults();
+}
+
+async function retryCatalog() {
+  if (!state.catalog.error) return;
+  const loading = loadCatalog();
+  $('homeSearch')?.focus();
+  if ($('searchDialog').open) $('searchInput').focus();
+  refreshCatalogViews();
+  await loading;
+  refreshCatalogViews();
+}
+
 function itemById(id) { return state.catalog.byId.get(id) || null; }
 
-function resetLibraryFilters(query = '') {
-  Object.assign(state.library, { query, category: 'all', favorites: false, kind: 'game', limit: 60 });
+function resetLibraryFilters(kind = 'game') {
+  Object.assign(state.library, { query: '', category: 'all', collection: 'all', kind, limit: 60 });
 }
 
 function categories() {
@@ -615,18 +856,25 @@ function categories() {
 }
 
 function filteredItems() {
-  const { query, category, sort, favorites, kind } = state.library;
+  const { query, category, sort, collection, kind } = state.library;
+  const recents = collection === 'recent'
+    ? new Map((Array.isArray(state.recents) ? state.recents : []).map((entry, index) => [entry?.id, index])) : null;
+
   const needle = query.trim().toLowerCase();
   let items = state.catalog.items.filter(item => {
     if (kind === 'game' && item.kind !== 'game') return false;
     if (kind === 'app' && item.kind !== 'app') return false;
     if (category !== 'all' && item.category !== category) return false;
-    if (favorites && !state.favorites.has(item.id)) return false;
+    if (collection === 'favorites' && !state.favorites.has(item.id)) return false;
+    if (recents && !recents.has(item.id)) return false;
     if (!needle) return true;
     return `${item.name} ${item.category} ${item.source} ${(item.tags || []).join(' ')} ${item.description}`.toLowerCase().includes(needle);
   });
   const collator = new Intl.Collator(undefined, { sensitivity: 'base', numeric: true });
+  const featured = item => Boolean(item.featured && item.category !== 'Portal');
   items = items.slice().sort((a, b) => {
+    if (recents) return recents.get(a.id) - recents.get(b.id);
+    if (sort === 'featured') return Number(featured(b)) - Number(featured(a)) || collator.compare(a.name, b.name);
     if (sort === 'category') return collator.compare(a.category || '', b.category || '') || collator.compare(a.name, b.name);
     if (sort === 'source') return collator.compare(a.source || '', b.source || '') || collator.compare(a.name, b.name);
     return collator.compare(a.name, b.name);
@@ -639,7 +887,9 @@ function filteredItems() {
 function parseHash() {
   const raw = location.hash.slice(1) || 'home';
   const [path, queryString] = raw.split('?');
-  const [name, param] = path.split('/');
+  const [name, encoded] = path.split('/');
+  let param;
+  try { param = decodeURIComponent(encoded || ''); } catch { param = ''; }
   return { name: name || 'home', param: param || null, query: new URLSearchParams(queryString || '') };
 }
 
@@ -655,17 +905,26 @@ function route() {
 function renderCurrent() {
   const { name, param, query } = state.route;
   const main = $('main');
-  const routeKey = `${name}/${param || ''}`;
+  const needsSignIn = config.hosted && !state.auth.authenticated && name !== 'auth';
+  const view = needsSignIn ? 'auth' : name;
+  const routeKey = `${view}/${param || ''}`;
+  const routeChanged = state.lastRenderKey !== routeKey;
   state.lastRenderKey = routeKey;
-  if (!(name === 'tools' && state.route.param === 'soundboard')) stopAllSounds();
+  document.body.dataset.view = view;
+  if (!['auth', 'browser'].includes(view)) state.browserDraft = '';
+  if (!(name === 'tools' && param === 'soundboard')) stopAllSounds();
+  const section = view === 'play' ? (itemById(param)?.kind === 'app' ? 'apps' : 'games') : view;
   document.querySelectorAll('[data-nav]').forEach(link => {
-    const target = link.dataset.nav;
-    const active = target === name || (target === 'games' && name === 'play') || (target === 'profile' && ['settings'].includes(name));
-    if (active) link.setAttribute('aria-current', 'page');
+    if (link.dataset.nav === section) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   });
-
-  if (config.hosted && !state.auth.authenticated && name !== 'auth') {
+  const titles = {
+    games: 'Games', apps: 'Apps', browser: 'Browser', play: itemById(param)?.name,
+    tools: param === 'soundboard' ? 'Soundboard' : 'Tools', settings: 'Settings',
+    profile: 'Profile', admin: 'Administration', auth: 'Account',
+  };
+  document.title = Object.hasOwn(titles, view) && titles[view] ? `${titles[view]} · Cove` : 'Cove';
+  if (needsSignIn) {
     state.intendedRoute = location.hash;
     main.innerHTML = authView({ mode: 'signin' });
     wireAuth();
@@ -675,53 +934,44 @@ function renderCurrent() {
   let html = '';
   switch (name) {
     case 'home': html = homeView(); break;
-    case 'games': html = gamesView(); break;
+    case 'games':
+    case 'apps': {
+      const kind = name === 'apps' ? 'app' : 'game';
+      if (kind !== state.library.kind) resetLibraryFilters(kind);
+      html = gamesView();
+      break;
+    }
     case 'play': html = playerView(param); break;
-    case 'browser': html = browserView(); break;
+    case 'browser':
+      if (state.browserDraft && state.auth.authenticated) {
+        Object.assign(state.browser, { input: state.browserDraft, active: null, target: '', stack: [], index: -1 });
+        state.browserDraft = '';
+      }
+      receiveServerSelection();
+      html = browserView();
+      break;
+
     case 'tools': html = param === 'soundboard' ? soundboardView() : toolsView(); break;
     case 'profile': html = profileView(); break;
-    case 'settings': html = settingsView(query); break
+    case 'settings': html = settingsView(query); break;
     case 'auth': html = authView({ mode: query.get('mode') || 'signin', error: query.get('error') || '' }); break;
     case 'admin': html = adminView(); break;
     default: html = notFoundView(); break;
   }
-  main.innerHTML = `<div class="view-enter">${html}</div>`;
+  main.innerHTML = `<div class="view-enter${routeChanged ? ' is-new' : ''}">${html}</div>`;
+  if (name !== 'games' && name !== 'apps') observeCovers();
   wireView(name);
-  window.scrollTo({ top: 0, behavior: 'instant' });
+  updateSyncIndicators();
+  if (routeChanged) window.scrollTo({ top: 0, behavior: 'instant' });
 }
 
 // ---------- Shared UI pieces ----------
-
-function orbitFigure(extraClass = '') {
-  return `<svg class="orbit-figure ${extraClass}" viewBox="0 0 440 440" role="img" aria-label="An orbital diagram: three rings around a center point">
-    <g class="orbit-spin">
-      <circle class="orbit-ring faint" cx="220" cy="220" r="196"/>
-      <circle class="orbit-dot" cx="220" cy="24" r="2.4"/>
-    </g>
-    <g class="orbit-spin-reverse">
-      <circle class="orbit-ring" cx="220" cy="220" r="150" stroke-dasharray="1 5"/>
-      <circle class="orbit-dot" cx="370" cy="220" r="1.8"/>
-    </g>
-    <g class="orbit-drift">
-      <circle class="orbit-ring" cx="220" cy="220" r="98"/>
-      <ellipse class="orbit-ring faint" cx="220" cy="220" rx="98" ry="34" transform="rotate(-24 220 220)"/>
-      <ellipse class="orbit-ring faint" cx="220" cy="220" rx="98" ry="34" transform="rotate(56 220 220)"/>
-      <circle class="orbit-node" cx="220" cy="122" r="3"/>
-      <circle class="orbit-node" cx="305" cy="255" r="2"/>
-      <circle class="orbit-node" cx="146" cy="262" r="2"/>
-      <circle class="orbit-dot" cx="220" cy="220" r="3.2"/>
-    </g>
-    <line class="orbit-axis" x1="24" y1="220" x2="416" y2="220"/>
-    <line class="orbit-axis" x1="220" y1="24" x2="220" y2="416"/>
-    <text class="orbit-label" x="220" y="430" text-anchor="middle">AETHER · 6.0</text>
-  </svg>`;
-}
 
 function availabilityLabel(item) {
   switch (item.availability) {
     case 'direct-embed-unverified': return 'Direct';
     case 'link-only': return 'External';
-    case 'proxy': return 'Proxy';
+    case 'proxy': return item.canLocal ? 'Local' : config.browserEnabled && config.proxyEnabled ? 'Proxy' : 'External';
     case 'archived': return 'Archived';
     case 'local': return 'Local';
     default: return 'Unavailable';
@@ -729,24 +979,21 @@ function availabilityLabel(item) {
 }
 
 function availabilityCounts(counts) {
-  const labels = { proxy: 'playable', local: 'local copy', quarantined: 'quarantined', 'link-only': 'external', 'direct-embed-unverified': 'direct' };
+  const labels = { proxy: 'via proxy', local: 'local', quarantined: 'quarantined', 'link-only': 'external', 'direct-embed-unverified': 'direct' };
   return Object.entries(counts || {}).map(([key, count]) => `${count} ${labels[key] || key}`).join(' · ') || 'Empty';
 }
 
 function gameCard(item) {
-  const art = artworkSrc(item);
   const favorite = state.favorites.has(item.id);
   return `<article class="game-card" data-card="${esc(item.id)}">
-    <a class="game-cover" href="#play/${encodeURIComponent(item.id)}" aria-label="Open ${esc(item.name)}. ${esc(availabilityLabel(item))}">
-      <span class="game-mono" aria-hidden="true" data-mono="${esc(monogram(item))}"></span>
-      ${art ? `<img data-art src="${esc(art)}" alt="" loading="lazy" decoding="async">` : ''}
-      <span class="game-availability"><span class="status-dot"></span>${availabilityLabel(item)}</span>
+    <a class="game-entry" href="#play/${encodeURIComponent(item.id)}">
+      ${cover(item, 'game-cover')}
+      <div class="game-meta">
+        <h3>${esc(item.name)}</h3>
+        <p>${esc(item.category || 'Game')} <span aria-hidden="true">·</span> ${availabilityLabel(item)}</p>
+      </div>
     </a>
     <button class="game-favorite" type="button" data-favorite="${esc(item.id)}" aria-pressed="${favorite}" aria-label="Favorite ${esc(item.name)}">${icon('star')}</button>
-    <div class="game-meta">
-      <h3><a href="#play/${encodeURIComponent(item.id)}">${esc(item.name)}</a></h3>
-      <p>${esc(item.category || 'Game')}<span aria-hidden="true">·</span>${esc(item.source || '')}</p>
-    </div>
   </article>`;
 }
 
@@ -756,154 +1003,106 @@ function emptyState(title, body, action = '') {
 
 // ---------- Views ----------
 
-function homeFavorites() {
-  return [...state.favorites].map(itemById).filter(Boolean).slice(0, 8);
-}
-
-function homeShelf(items, title, description) {
-  return items.length
-    ? `<div class="home-rail">${items.map(gameCard).join('')}</div>`
-    : `<div class="home-shelf-empty"><strong>${esc(title)}</strong><p>${esc(description)}</p></div>`;
-}
-
-function homeFeatured() {
-  const candidates = state.catalog.items.filter(item => item.kind === 'game' && item.featured &&
-    item.category !== 'Portal' && ['local', 'proxy', 'direct-embed-unverified'].includes(item.availability));
-  const categories = new Set();
-  const picks = [];
-  // Keep the shelf varied, and prefer actual cover images over monograms.
-  for (const item of [...candidates.filter(item => artworkSrc(item)?.startsWith('/api/')), ...candidates]) {
-    if (categories.has(item.category)) continue;
-    categories.add(item.category);
-    picks.push(item);
-    if (picks.length === 4) break;
-  }
-  return picks;
-}
-
-function homeNavLink(href, glyph, label, current = false) {
-  return `<a href="${href}"${current ? ' aria-current="page"' : ''}>${icon(glyph)}<span>${label}</span></a>`;
-}
-
-function homeShortcut(href, glyph, label) {
-  return `<li><a href="${href}"><span class="home-shortcut-icon">${icon(glyph)}</span><span>${label}</span></a></li>`;
-}
-
 function homeView() {
-  const recents = (state.recents || []).map(entry => itemById(entry.id)).filter(Boolean).slice(0, 8);
-  const featured = homeFeatured();
-  const gameCount = state.catalog.items.filter(item => item.kind === 'game').length;
+  const web = config.browserEnabled && config.proxyEnabled;
+  const prompt = web ? 'Games, apps or a URL' : 'Search games and apps';
   return `<div class="home-page">
-    <nav class="home-sidebar" aria-label="Arcade navigation">
-      <div class="home-sidebar-group">
-        <p>Workspace</p>
-        ${homeNavLink('#home', 'home', 'Home', true)}
-      </div>
-      <div class="home-sidebar-group">
-        <p>Explore</p>
-        ${homeNavLink('#games', 'games', 'Games')}
-        ${config.browserEnabled ? homeNavLink('#browser', 'globe', 'Browser') : ''}
-        ${homeNavLink('#tools/soundboard', 'audio', 'Soundboard')}
-      </div>
-      <div class="home-sidebar-group home-sidebar-account">
-        ${homeNavLink('#profile', 'user', 'Profile')}
-        ${homeNavLink('#settings', 'settings', 'Settings')}
-      </div>
-    </nav>
-    <div class="home-main">
-      <section class="home-hero" aria-labelledby="homeTitle">
-        <div class="home-hero-copy">
-          <svg class="home-hero-mark" viewBox="0 0 32 32" aria-hidden="true"><use href="#i-orbit"/></svg>
-          <h1 id="homeTitle">Aether</h1>
-          <p class="home-hero-lede">Your browser arcade</p>
-          <form class="home-search" role="search" aria-label="Game library" data-home-search>
-            ${icon('search')}
-            <label for="homeSearch" class="visually-hidden">Search games</label>
-            <input id="homeSearch" type="search" placeholder="Search games" autocomplete="off" required>
-            <button type="submit" aria-label="Submit game search">${icon('arrow-right')}</button>
-          </form>
-          <nav class="home-shortcuts" aria-label="Quick links">
-            <ul>
-              ${homeShortcut('#games', 'games', 'Games')}
-              ${config.browserEnabled ? homeShortcut('#browser', 'globe', 'Browser') : ''}
-              ${homeShortcut('#tools/soundboard', 'audio', 'Soundboard')}
-              ${homeShortcut('#profile', 'user', 'Profile')}
-              ${homeShortcut('#settings', 'settings', 'Settings')}
-            </ul>
-          </nav>
+    <section class="home-center" aria-labelledby="homeTitle">
+      <h1 class="wordmark hero-title" id="homeTitle" aria-label="Cove">cove</h1>
+      <form class="home-search" role="search">
+        ${icon('search')}
+        <input id="homeSearch" type="search" placeholder="${prompt}" aria-label="${web ? 'Search games, apps or enter a URL' : prompt}" aria-keyshortcuts="/"
+          role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="homeResults"
+          autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="go">
+        <button type="submit" aria-label="Open selected result">${icon('arrow-right')}</button>
+        <div class="home-suggestions" id="homeSuggestions" hidden>
+          <ul class="search-results" id="homeResults" role="listbox" aria-label="Search results"></ul>
+          <p class="search-empty" role="status" id="homeEmpty" hidden></p>
+          <button type="button" class="button ghost small" id="homeRetry" data-action="retry-catalog" hidden>Try again</button>
         </div>
-        ${gameCount ? `<p class="home-hero-count">${gameCount.toLocaleString()} games in the library</p>` : ''}
-      </section>
-      ${featured.length ? `<section class="home-section" aria-labelledby="featuredTitle">
-        <div class="home-section-head">
-          <h2 id="featuredTitle">Featured games</h2>
-          <a class="home-link" href="#games">All games ${icon('arrow-right')}</a>
-        </div>
-        <div class="home-featured">${featured.map(gameCard).join('')}</div>
-      </section>` : ''}
-      <section class="home-section" aria-labelledby="continueTitle">
-        <div class="home-section-head"><h2 id="continueTitle">Continue playing</h2></div>
-        ${homeShelf(recents, 'No recent games yet', 'Games you open will appear here.')}
-      </section>
-      <section class="home-section" aria-labelledby="favoritesTitle">
-        <div class="home-section-head"><h2 id="favoritesTitle" tabindex="-1">Favorites</h2></div>
-        <div id="homeFavorites">${homeShelf(homeFavorites(), 'Star a game to keep it close', 'Your favorites will appear here.')}</div>
-      </section>
-    </div>
+      </form>
+    </section>
   </div>`;
 }
 
-function gamesView() {
-  if (!state.catalog.loaded && !state.catalog.error) {
-    return `<div class="page"><div class="loading-page"><span class="spinner"></span>Loading the library</div></div>`;
-  }
+function catalogStatus() {
   if (state.catalog.error) {
-    return `<div class="page">${emptyState('The library could not load', state.catalog.error, '<button class="button ghost" data-action="retry-catalog">Try again</button>')}</div>`;
+    return emptyState(state.online ? 'The library could not load' : 'You’re offline', state.catalog.error,
+      '<button class="button ghost" data-action="retry-catalog">Try again</button>');
   }
-  const items = filteredItems();
-  const shown = items.slice(0, state.library.limit);
-  const cats = categories().slice(0, 14);
+  return '<div class="loading-page" role="status"><span class="spinner"></span>Loading the library</div>';
+}
+
+function gamesView() {
+  if (!state.catalog.loaded) return `<div class="page">${catalogStatus()}</div>`;
+
   const active = state.library;
-  const playableGames = state.catalog.items.filter(item => item.kind === 'game').length;
-  const playableApps = state.catalog.items.filter(item => item.kind === 'app').length;
-  return `<div class="page">
+  const kindLabel = active.kind === 'app' ? 'Apps' : 'Games';
+  return `<div class="page library-page">
     <header class="page-head">
-      <div>
-        <p class="eyebrow">Library</p>
-        <h1>Games</h1>
-        <p class="page-lede">${playableGames} games and ${playableApps} apps, playable in the Aether Browser with a link back to each source.</p>
-      </div>
-      <div class="row">
-        <a class="button ghost small" href="#browser">${icon('globe')} Browser</a>
-        ${state.auth.authenticated ? `<span class="badge" data-sync-badge>Synced</span>` : `<a class="button ghost small" href="#auth">Sign in to sync</a>`}
-      </div>
+      <h1>${kindLabel}</h1>
     </header>
     <div class="library-toolbar">
       <form class="search-field compact" role="search" data-library-search>
         ${icon('search')}
-        <input id="librarySearch" type="search" placeholder="Search games" aria-label="Search games" value="${esc(active.query)}" autocomplete="off">
+        <input id="librarySearch" type="search" placeholder="Search ${kindLabel.toLowerCase()}" aria-label="Search ${kindLabel.toLowerCase()}" value="${esc(active.query)}" autocomplete="off">
       </form>
-      <div class="chip-row" role="group" aria-label="Categories">
-        <button class="chip" data-category="all" aria-pressed="${active.category === 'all'}">All</button>
-        ${cats.map(([category, count]) => `<button class="chip" data-category="${esc(category)}" aria-pressed="${active.category === category}">${esc(category)} <span class="muted">${count}</span></button>`).join('')}
+      <div class="library-filters">
+        <button type="button" class="chip" data-collection="favorites" aria-pressed="${active.collection === 'favorites'}" aria-label="Favorites" title="Favorites">${icon('star')}<span>Favorites</span></button>
+        <button type="button" class="chip" data-collection="recent" aria-pressed="${active.collection === 'recent'}" aria-label="Recent ${kindLabel.toLowerCase()}" title="Recent ${kindLabel.toLowerCase()}">${icon('clock')}<span>Recent</span></button>
+        <select class="select" id="categorySelect" aria-label="Category">
+          <option value="all">All categories</option>
+          ${categories().map(([category]) => `<option value="${esc(category)}" ${active.category === category ? 'selected' : ''}>${esc(category)}</option>`).join('')}
+        </select>
+        <select class="select" id="sortSelect" aria-label="Sort">
+          <option value="recent" hidden>Most recent</option>
+          <option value="featured" ${active.sort === 'featured' ? 'selected' : ''}>Featured first</option>
+          <option value="name" ${active.sort === 'name' ? 'selected' : ''}>A to Z</option>
+          <option value="category" ${active.sort === 'category' ? 'selected' : ''}>By category</option>
+          <option value="source" ${active.sort === 'source' ? 'selected' : ''}>By source</option>
+        </select>
       </div>
-      <div class="toolbar-spacer"></div>
-      <button class="chip" data-favorites-filter aria-pressed="${active.favorites}">${icon('star')} Favorites</button>
-      <button class="chip" data-kind="app" aria-pressed="${active.kind === 'app'}">Apps</button>
-      <label class="visually-hidden" for="sortSelect">Sort games</label>
-      <select class="select" id="sortSelect" style="width:auto;height:30px;font-size:var(--text-sm)">
-        <option value="name" ${active.sort === 'name' ? 'selected' : ''}>A to Z</option>
-        <option value="category" ${active.sort === 'category' ? 'selected' : ''}>By category</option>
-        <option value="source" ${active.sort === 'source' ? 'selected' : ''}>By source</option>
-      </select>
     </div>
-    <p class="toolbar-count" role="status">${items.length} ${active.kind === 'app' ? 'apps' : 'games'}${active.query ? ` matching “${esc(active.query)}”` : ''}</p>
-    ${items.length ? `<h2 class="visually-hidden">All games</h2><div class="game-grid" style="margin-top:var(--space-4)">${shown.map(item => gameCard(item)).join('')}</div>` : emptyState('Nothing matches', 'Try a different search or clear the filters.', '<button class="button ghost" data-action="reset-library">Reset filters</button>')}
-    ${items.length > shown.length ? `<div class="load-more-row"><button class="button ghost" data-action="load-more">Load more (${items.length - shown.length})</button></div>` : ''}
+
+    <p class="toolbar-count" id="libraryCount" role="status"></p>
+    <div id="libraryResults"></div>
   </div>`;
 }
 
+function renderLibraryResults(append = false) {
+  const results = $('libraryResults');
+  if (!results) return;
+  const items = filteredItems();
+  const { limit, kind, query, collection, category } = state.library;
+  const label = kind === 'app' ? 'app' : 'game';
+  const recent = collection === 'recent';
+  $('sortSelect').disabled = recent;
+  $('sortSelect').value = recent ? 'recent' : state.library.sort;
+  $('libraryCount').textContent = `${items.length.toLocaleString()} ${label}${items.length === 1 ? '' : 's'}${query ? ` matching “${query}”` : ''}`;
+  if (!items.length) {
+    const emptyCollection = collection !== 'all' && !query && category === 'all';
+    const heading = recent ? `No recent ${label}s` : `No favorite ${label}s yet`;
+    const tip = recent ? `Open a ${label} to see it here.` : `Star a ${label} to see it here.`;
+    results.innerHTML = emptyState(emptyCollection ? heading : 'Nothing matches',
+      emptyCollection ? tip : 'Try a different search or clear the filters.',
+      '<button class="button ghost" data-action="reset-library">Reset filters</button>');
+
+  } else {
+    if (!append) {
+      results.innerHTML = `<h2 class="visually-hidden">${kind === 'game' ? 'Games' : 'Apps'}</h2>
+        <div class="game-grid${kind === 'app' ? ' app-grid' : ''}"></div><div class="load-more-row"><button class="button ghost" data-action="load-more">Load more</button></div>`;
+    }
+    const grid = results.querySelector('.game-grid');
+    const offset = grid.childElementCount;
+    grid.insertAdjacentHTML('beforeend', items.slice(offset, limit).map(gameCard).join(''));
+    results.querySelector('.load-more-row').hidden = items.length <= limit;
+    if (append) grid.children[offset]?.querySelector('.game-entry').focus();
+  }
+  observeCovers();
+}
+
 function playerView(id) {
+  if (!state.catalog.loaded) return `<div class="page">${catalogStatus()}</div>`;
   const item = id ? itemById(id) : null;
   if (!item) {
     return `<div class="page">${emptyState('This game is not available', 'It may have been archived or removed from the library.', '<a class="button ghost" href="#games">Back to games</a>')}</div>`;
@@ -911,17 +1110,21 @@ function playerView(id) {
   if (!state.player.id || state.player.id !== item.id) {
     state.player.id = item.id;
     state.player.launchId = randomId();
-    state.player.engine = item.launch === 'rammer' ? 'rammer' : 'uv';
-    state.player.loading = null;
+    state.player.engine = proxyPreference.engine || (item.launch === 'rammer' ? 'rammer' : 'uv');
+    state.player.transport = proxyPreference.transport;
+    state.player.server = proxyPreference.server;
     addRecent(item.id);
     if (state.auth.authenticated) void api('/api/events/launch', { method: 'POST', body: { gameId: item.id } }).catch(() => {});
   }
+  const incoming = state.route.query.has('engine');
+  receiveServerSelection();
   const favorite = state.favorites.has(item.id);
-  const title = `<div class="player-title"><h1>${esc(item.name)}</h1><span>${esc(item.category || 'Game')} · ${availabilityLabel(item)}</span></div>`;
+  const title = `<div class="player-title"><h1>${esc(item.name)}</h1><span>${availabilityLabel(item)}</span></div>`;
   const bar = `<header class="player-bar">
-    <a class="icon-button" href="#games" aria-label="Back to games">${icon('back')}</a>
+    <a class="icon-button" href="#${item.kind === 'app' ? 'apps' : 'games'}" aria-label="Back to ${item.kind === 'app' ? 'apps' : 'games'}">${icon('back')}</a>
     ${title}
     <div class="player-actions">
+      <button class="icon-button" type="button" data-action="exit-game" title="Return to launch options" aria-label="Return to launch options" hidden>${icon('close')}</button>
       <button class="icon-button" type="button" data-favorite="${esc(item.id)}" aria-pressed="${favorite}" aria-label="Favorite ${esc(item.name)}">${icon('star')}</button>
       <button class="icon-button" type="button" data-action="fullscreen" aria-label="Fullscreen">${icon('expand')}</button>
       <button class="icon-button" type="button" data-action="report" aria-label="Report a problem with ${esc(item.name)}">${icon('flag')}</button>
@@ -930,54 +1133,49 @@ function playerView(id) {
 
   // Landing on a game page never embeds or proxies a third-party page on its own;
   // the visitor chooses Play or the original site.
-  const stage = launchPanel(item, { engines: Boolean(item.canProxy), embed: Boolean(item.canEmbed), local: Boolean(item.canLocal) });
+  const stage = launchPanel(item, { engines: Boolean(item.canProxy && config.browserEnabled && config.proxyEnabled), embed: Boolean(item.canEmbed), local: Boolean(item.canLocal), incoming });
   return `<div class="player">${bar}<div class="player-stage" id="playerStage">${stage}</div></div>`;
 }
 
-function launchPanel(item, { engines = false, embed = false, local = false } = {}) {
+function launchPanel(item, { engines = false, embed = false, local = false, incoming = false } = {}) {
   const external = item.directLink || (item.url && /^https?:/i.test(item.url) ? item.url : null);
-  const engine = state.player.engine || (item.launch === 'rammer' ? 'rammer' : 'uv');
-  const art = artworkSrc(item);
-  return `<div class="launch-panel">
-    <div class="launch-mono" aria-hidden="true"><span class="art-mono">${esc(monogram(item))}</span>${art ? `<img data-art src="${esc(art)}" alt="" loading="lazy" decoding="async">` : ''}</div>
-    <h2>${esc(item.name)}</h2>
-    <p class="launch-desc">${esc(item.description || 'A game from the open web.')}</p>
-    <p class="launch-note">${local
-      ? 'A local copy runs on this Aether server. No proxy and no publisher page needed.'
-      : engines ? 'Runs in the Aether Browser. Loading depends on the publisher; some sites refuse to be proxied.'
-      : 'Opens on the original publisher site.'}</p>
-    ${engines ? `<div class="route-picker" role="group" aria-label="Browser engine">
-      <button class="chip" type="button" data-engine="uv" aria-pressed="${engine === 'uv'}">Ultraviolet</button>
-      <button class="chip" type="button" data-engine="scramjet" aria-pressed="${engine === 'scramjet'}">Scramjet</button>
-      <button class="chip" type="button" data-engine="rammer" aria-pressed="${engine === 'rammer'}">Rammerhead</button>
-      <button class="chip" type="button" data-engine="fern" aria-pressed="${engine === 'fern'}">Fern</button>
-      <button class="chip" type="button" data-engine="wisp" aria-pressed="${engine === 'wisp'}">Wisp</button>
-      <button class="chip" type="button" data-engine="bare" aria-pressed="${engine === 'bare'}">Bare</button>
-    </div>` : ''}
-    <div class="launch-actions">
-      ${local ? `<button class="button" type="button" data-action="start-local">${icon('play')} Play local copy</button>`
-        : engines ? `<button class="button" type="button" data-action="start-proxy">${icon('play')} Play</button>`
-        : embed ? `<button class="button" type="button" data-action="start-embed">${icon('play')} Play</button>` : ''}
-      ${local && engines ? `<button class="button ghost" type="button" data-action="start-proxy">${icon('globe')} Use the proxy instead</button>` : ''}
-      ${external ? `<a class="button ${local || engines || embed ? 'ghost' : ''}" href="${esc(external)}" target="_blank" rel="noopener noreferrer">${icon('external')} Open source site</a>` : ''}
-      <button class="button quiet" type="button" data-action="copy-link">${icon('copy')} Copy link</button>
+  const canUseProxy = engines && state.auth.authenticated;
+  const action = item.kind === 'app' ? 'Open' : 'Play';
+  return `<div class="launch-panel${item.kind === 'app' ? ' app-launch' : ''}">
+    ${cover(item, 'launch-cover')}
+    <div class="launch-copy">
+      <p class="launch-category">${esc(item.category || 'Game')}${item.source ? ` · ${esc(item.source)}` : ''}</p>
+      <h2>${esc(item.name)}</h2>
+      ${item.description ? `<p class="launch-desc">${esc(item.description)}</p>` : ''}
+      <div class="launch-actions">
+        ${local ? `<button class="button" type="button" data-action="start-local">${icon('play')} Play local copy</button>`
+          : canUseProxy ? `<button class="button" type="button" data-action="start-proxy">${icon('play')} ${action}</button>`
+          : embed ? `<button class="button" type="button" data-action="start-embed">${icon('play')} ${action}</button>`
+          : engines ? `<a class="button" href="#auth" data-resume-auth>Sign in to ${action.toLowerCase()}</a>` : ''}
+        ${external ? `<a class="button ${local || engines || embed ? 'ghost' : ''}" href="${esc(external)}" target="_blank" rel="noopener noreferrer">${icon('external')} Publisher site</a>` : ''}
+        <button class="icon-button" type="button" data-action="copy-link" aria-label="Copy link" title="Copy link">${icon('copy')}</button>
+      </div>
+      ${canUseProxy ? `<details class="launch-settings" ${incoming ? 'open' : ''}>
+        <summary>Proxy options</summary>
+        ${proxySelectors('player', state.player)}
+        <a href="#settings?section=proxy" class="text-link server-manage">Manage servers ${icon('arrow-right')}</a>
+        ${local ? `<button class="button ghost" type="button" data-action="start-proxy">${icon('globe')} Play through proxy</button>` : ''}
+      </details>` : ''}
     </div>
   </div>`;
 }
 
 function toolsView() {
   return `<div class="page page-narrow">
-    <p class="eyebrow">Tools</p>
-    <h1 class="page-title">Small utilities</h1>
-    <p class="page-lede">Local-first extras that do not need the network.</p>
+    <h1 class="page-title">Tools</h1>
     <div class="tools-grid">
       <a class="tool-card" href="#tools/soundboard">
         <span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 48 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M1 8h4l2-5 3 10 3-8 3 6 2-3h5l2-4 3 8 2-4h13"/></svg></span>
         <span class="tool-body">
           <span class="tool-name">Meme Soundboard</span>
-          <span class="tool-desc">Fourteen comic effects, category filters and a hard voice cap.</span>
+          <span class="tool-desc">Play sound effects, search the meme pack and replay recent clips.</span>
         </span>
-        <span class="tool-open">Open</span>
+        <span class="tool-open" aria-hidden="true">${icon('arrow-right')}</span>
       </a>
     </div>
   </div>`;
@@ -985,76 +1183,76 @@ function toolsView() {
 
 function browserView() {
   if (!config.browserEnabled) {
-    return `<div class="page">${emptyState('The browser is disabled', 'An administrator turned off the Aether Browser on this instance.', '<a class="button ghost" href="#games">Browse games</a>')}</div>`;
+    return `<div class="page">${emptyState('The browser is disabled', 'An administrator turned off the Cove Browser on this instance.', '<a class="button ghost" href="#games">Browse games</a>')}</div>`;
   }
   if (!config.proxyEnabled) {
     return `<div class="page">${emptyState('The browser is unavailable', 'This build does not include the browser proxy. Games and publisher links still open normally.', '<a class="button ghost" href="#games">Browse games</a>')}</div>`;
+  }
+  if (!state.auth.authenticated) {
+    return `<div class="browser-start">${icon('globe', 'icon browser-symbol')}<h1>Cove Browser</h1>
+      <p>Sign in to browse with Cove and choose a proxy engine.</p>
+      <a href="#auth" class="button" data-resume-auth>Sign in</a>
+    </div>`;
   }
   const recent = (Array.isArray(profileMeta(META.history, [])) ? profileMeta(META.history, []) : [])
     .filter(entry => entry && typeof entry.url === 'string')
     .slice(0, 6);
   const canBack = state.browser.index > 0;
   const canForward = state.browser.index >= 0 && state.browser.index < state.browser.stack.length - 1;
-  const engines = [
-    ['uv', 'Ultraviolet'],
-    ['scramjet', 'Scramjet'],
-    ['rammer', 'Rammerhead'],
-    ['fern', 'Fern'],
-    ['wisp', 'Wisp'],
-    ['bare', 'Bare'],
-  ];
-  const start = `<div class="browser-start">
-    <p class="eyebrow">Browser</p>
-    <h1>Every site, one window</h1>
-    <p>Enter an address or a search. Pages open through Aether's proxy in a separate session, and the original site stays one click away.</p>
-    ${recent.length ? `<div class="browser-recents" aria-label="Recent pages">
-      ${recent.map(entry => `<button class="browser-recent" type="button" data-browser-open="${esc(entry.url)}">
-        ${icon('globe')}
-        <span class="browser-recent-title">${esc(entry.title || hostName(entry.url))}</span>
-        <span class="browser-recent-host">${esc(hostName(entry.url))}</span>
-      </button>`).join('')}
-    </div>` : ''}
-    <p class="browser-note">Respect each site's terms. Aether does not solve CAPTCHAs or evade rate limits.</p>
+  const address = `<div class="browser-address">
+    ${icon('search')}
+    <input id="browserUrl" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="Search or enter an address" aria-label="Address or search" value="${esc(state.browser.input)}" required>
+    <button type="submit" class="browser-submit" aria-label="Open address">${icon('arrow-right')}</button>
   </div>`;
+  const connections = `<div class="browser-options">
+    ${proxySelectors('browser', state.browser)}
+    <a href="#settings?section=proxy" class="text-link server-manage">Manage servers ${icon('arrow-right')}</a>
+    <p class="server-destination" id="browserDestination" hidden></p>
+  </div>`;
+  if (!state.browser.active) {
+    return `<div class="browser-start" id="browserView">
+      <h1>Cove Browser</h1>
+      <form id="browserForm">
+        ${address}
+        ${connections}
+      </form>
+      ${canForward ? `<button type="button" class="text-link" data-browser-nav="forward">${icon('forward')} Forward to ${esc(hostName(state.browser.stack[state.browser.index + 1]))}</button>` : ''}
+      ${recent.length ? `<section class="browser-recents" aria-label="Recent pages">
+        <h2>Recent pages</h2>
+        ${recent.map(entry => `<button class="browser-recent" type="button" data-browser-open="${esc(entry.url)}">
+          ${icon('globe')}
+          <span class="browser-recent-title">${esc(entry.title || hostName(entry.url))}</span>
+          ${entry.title && entry.title !== hostName(entry.url) ? `<span class="browser-recent-host">${esc(hostName(entry.url))}</span>` : ''}
+          ${icon('arrow-right')}
+        </button>`).join('')}
+      </section>` : ''}
+    </div>`;
+  }
   return `<div class="browser-page">
-    ${state.browser.active ? '<h1 class="visually-hidden">Aether Browser</h1>' : ''}
+    <h1 class="visually-hidden">Cove Browser</h1>
     <form class="browser-toolbar" id="browserForm">
       <div class="browser-nav">
         <button class="icon-button" type="button" data-browser-nav="back" aria-label="Back" ${canBack ? '' : 'disabled'}>${icon('back')}</button>
         <button class="icon-button" type="button" data-browser-nav="forward" aria-label="Forward" ${canForward ? '' : 'disabled'}>${icon('forward')}</button>
-        <button class="icon-button" type="button" data-browser-nav="reload" aria-label="Reload page" ${state.browser.active ? '' : 'disabled'}>${icon('refresh')}</button>
+        <button class="icon-button" type="button" data-browser-nav="reload" aria-label="Reload page">${icon('refresh')}</button>
         <button class="icon-button" type="button" data-browser-nav="home" aria-label="Start page">${icon('home')}</button>
       </div>
-      <div class="browser-address">
-        ${icon('globe')}
-        <input id="browserUrl" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="Search or enter address" aria-label="Address or search" value="${esc(state.browser.input)}">
-        <button class="browser-submit" type="submit" aria-label="Open address">${icon('forward')}</button>
-      </div>
+      ${address}
       <div class="browser-actions">
-        <label class="visually-hidden" for="browserEngine">Browser engine</label>
-        <select class="select browser-engine" id="browserEngine">
-          ${engines.map(([value, label]) => `<option value="${value}" ${state.browser.engine === value ? 'selected' : ''}>${label}</option>`).join('')}
-        </select>
-        ${state.browser.engine === 'scramjet' ? `<label class="visually-hidden" for="browserTransport">Scramjet transport</label>
-        <select class="select browser-transport" id="browserTransport">
-          <option value="libcurl" ${state.browser.transport === 'libcurl' ? 'selected' : ''}>Libcurl</option>
-          <option value="epoxy" ${state.browser.transport === 'epoxy' ? 'selected' : ''}>Epoxy v3</option>
-          <option value="wisp" ${state.browser.transport === 'wisp' ? 'selected' : ''}>Wisp</option>
-        </select>` : ''}
-        <button class="icon-button" type="button" data-browser-nav="external" aria-label="Open the original site" ${state.browser.target ? '' : 'disabled'}>${icon('external')}</button>
+        <button class="icon-button" type="button" id="browserOptions" aria-expanded="false" aria-label="Proxy options" title="Proxy options" aria-controls="connectionPanel">${icon('tools')}</button>
+        <button class="icon-button" type="button" data-browser-nav="external" aria-label="Open the original site" title="Open the original site">${icon('external')}</button>
       </div>
+      <div id="connectionPanel" hidden>${connections}</div>
     </form>
     <div class="browser-view" id="browserView">
-      ${state.browser.active
-        ? `<iframe id="browserFrame" title="Browser session" src="${esc(state.browser.active)}" allow="fullscreen; autoplay; gamepad; clipboard-read; clipboard-write" allowfullscreen></iframe>`
-        : start}
+      <iframe id="browserFrame" title="Browser session" src="${esc(state.browser.active)}" allow="fullscreen; autoplay; gamepad; clipboard-read; clipboard-write" allowfullscreen></iframe>
     </div>
   </div>`;
 }
 
 function profileView() {
   if (!state.auth.authenticated) {
-    return `<div class="page page-narrow"><p class="eyebrow">Profile</p><h1 style="font-size:var(--text-3xl);letter-spacing:var(--tracking-display)">Your progress, everywhere</h1><p class="page-lede">Sign in to keep favorites, recents, settings and supported game saves in sync across devices.</p><div class="row" style="margin-top:var(--space-6)"><a class="button" href="#auth">Sign in</a><a class="button ghost" href="#auth?mode=register">Create an account</a></div></div>`;
+    return `<div class="page page-narrow"><h1 class="page-title">Profile</h1><p class="page-lede">Sign in to sync favorites, recents, settings and supported saves.</p><div class="row" style="margin-top:var(--space-6)"><a class="button" href="#auth" data-resume-auth>Sign in</a><a class="button ghost" href="#auth?mode=register" data-resume-auth>Create an account</a></div></div>`;
   }
   const account = state.auth.account;
   const favoritesCount = state.favorites.size;
@@ -1062,17 +1260,16 @@ function profileView() {
   const history = profileMeta(META.history, []);
   const pending = Object.keys(readPending()).length;
   return `<div class="page page-narrow">
-    <p class="eyebrow">Profile</p>
-    <div class="identity-row" style="margin-bottom:var(--space-8)">
+    <header class="page-head"><h1>Profile</h1></header>
+    <div class="identity-row panel profile-identity">
       <div class="avatar-large" aria-hidden="true">${esc(initials(account.email))}</div>
-      <div><h1>${esc(account.email)}</h1><p>${account.roles.includes('admin') ? 'Administrator' : 'Member'} · joined ${esc(String(account.createdAt || '').slice(0, 10))}</p></div>
+      <div><h2>${esc(account.email)}</h2><p>${account.roles.includes('admin') ? 'Administrator' : 'Member'} · Joined ${esc(String(account.createdAt || '').slice(0, 10))}</p></div>
     </div>
     <div class="stack">
       <section class="panel" aria-labelledby="syncTitle">
-        <div class="panel-head"><div><h2 id="syncTitle">Sync</h2><p>Profile changes are written per key with the newest timestamp winning.</p></div><span class="badge" data-sync-badge>Synced</span></div>
+        <div class="panel-head"><h2 id="syncTitle">Sync</h2><span class="muted" role="status" data-sync-status>Up to date</span></div>
         <dl class="key-value">
-          <dt>Status</dt><dd data-sync-status>Up to date</dd>
-          <dt>Pending changes</dt><dd class="tabular">${pending}</dd>
+          <dt>Pending changes</dt><dd class="tabular" data-pending-count>${pending}</dd>
           <dt>Profile key</dt><dd class="mono">${esc(account.profileId || '')}</dd>
           <dt>Last profile write</dt><dd>${esc(state.profile.updated ? timeAgo(state.profile.updated) : 'not yet')}</dd>
         </dl>
@@ -1111,8 +1308,7 @@ function settingsView(query) {
   const settings = state.settings;
   const verified = query.get('verify');
   return `<div class="page page-narrow">
-    <p class="eyebrow">Settings</p>
-    <h1 style="font-size:var(--text-3xl);letter-spacing:var(--tracking-display);margin-bottom:var(--space-8)">Make Aether yours</h1>
+    <header class="page-head"><h1>Settings</h1></header>
     ${verified ? `<div class="panel" style="margin-bottom:var(--space-4)"><p class="${verified === 'ok' ? 'text-success' : 'text-danger'}">${verified === 'ok' ? 'Email verified.' : 'That verification link is invalid or expired.'}</p></div>` : ''}
     ${query.get('linked') ? `<div class="panel" style="margin-bottom:var(--space-4)"><p class="text-success">Google account linked.</p></div>` : ''}
     <div class="stack">
@@ -1134,9 +1330,10 @@ function settingsView(query) {
           </div>
         </div>
       </section>
+      ${config.proxyEnabled && config.browserEnabled ? serverSettings() : ''}
       <section class="panel" aria-labelledby="privacyTitle">
         <div class="panel-head"><div><h2 id="privacyTitle">Privacy</h2><p>Browser history is off by default, stays private, and is never included in aggregate analytics.</p></div></div>
-        <div class="setting-row"><div><h3>Save browser history</h3><p>Only pages you open in the Aether Browser. Clear it at any time.</p></div>
+        <div class="setting-row"><div><h3>Save browser history</h3><p>Only pages you open in the Cove Browser. Clear it at any time.</p></div>
           <button class="switch" role="switch" aria-checked="${settings.historyEnabled}" aria-label="Save browser history" data-action="toggle-history"></button>
         </div>
         <div class="row" style="margin-top:var(--space-4)"><button class="button ghost small" data-action="clear-history">Clear browser history</button></div>
@@ -1146,8 +1343,8 @@ function settingsView(query) {
         ${account ? accountSecurityPanel(account) : '<a class="button" href="#auth">Sign in</a>'}
       </section>
       <section class="panel" aria-labelledby="aboutTitle">
-        <div class="panel-head"><div><h2 id="aboutTitle">About</h2><p>Aether ${esc(config.version)} · ${esc(config.deployment)} deployment${config.proxyEnabled ? ' · local browser enabled' : ' · direct links only'}</p></div></div>
-        <p class="muted" style="font-size:var(--text-sm)">A monochrome browser arcade. Game links belong to their creators and publishers; Aether does not redistribute third-party game clients.</p>
+        <div class="panel-head"><div><h2 id="aboutTitle">About</h2><p>Cove ${esc(config.version)}</p></div></div>
+        <p class="muted">Game pages link back to their publishers.</p>
       </section>
     </div>
   </div>`;
@@ -1165,43 +1362,42 @@ function accountSecurityPanel(account) {
 }
 
 function authView({ mode = 'signin', error = '' } = {}) {
-  if (state.recoveryCodes) {
-    return `<div class="auth-page"><aside class="auth-aside"><div><p class="eyebrow">One-time codes</p><h1>Keep these somewhere safe.</h1><p>Each code signs you back in once if you lose your password. They will not be shown again.</p></div>${orbitFigure()}</aside>
-      <div class="auth-panel"><div class="auth-box"><h2>Recovery codes</h2><p>Store them offline, then continue to Aether.</p><div class="recovery-codes"><div class="code-list">${state.recoveryCodes.map(code => `<code>${esc(code)}</code>`).join('')}</div></div><div class="row" style="margin-top:var(--space-4)"><button class="button ghost small" data-action="copy-codes">${icon('copy')} Copy</button><button class="button ghost small" data-action="download-codes">${icon('download')} Download</button></div><button class="button wide" style="margin-top:var(--space-6)" data-action="continue-after-codes">I saved them · continue</button></div></div></div>`;
-  }
   const register = mode === 'register';
   const recovery = mode === 'recovery';
+  const codes = state.recoveryCodes?.length;
+  const title = codes ? 'Recovery codes' : recovery ? 'Recover your account' : register ? 'Create an account' : 'Sign in';
   return `<div class="auth-page">
-    <aside class="auth-aside">
-      <div>
-        <p class="eyebrow"><span class="status-dot live"></span>Aether 6.0</p>
-        <h1>A quiet arcade for the open web.</h1>
-        <p>One account keeps your favorites, recents, settings and supported saves together. No feed, no noise.</p>
-      </div>
-      ${orbitFigure()}
-    </aside>
     <div class="auth-panel">
       <div class="auth-box">
-        <h2>${recovery ? 'Recover your account' : register ? 'Create your account' : 'Welcome back'}</h2>
-        <p>${recovery ? 'Use one recovery code to set a new password.' : register ? 'One account, every device. Recovery codes work without email.' : 'Sign in to sync your library.'}</p>
-        ${error ? `<div class="form-error" role="alert">${esc(error)}</div>` : ''}
-        ${recovery ? '' : `<div class="auth-tabs" role="tablist" aria-label="Authentication mode">
-          <button role="tab" data-auth-mode="signin" aria-selected="${!register}">Sign in</button>
-          <button role="tab" data-auth-mode="register" aria-selected="${register}">Create account</button>
-        </div>`}
-        <div id="authError" class="form-error" role="alert" hidden></div>
-        ${recovery ? recoveryForm() : register ? registerForm() : signinForm()}
-        ${recovery ? '<button class="button quiet wide" style="margin-top:var(--space-3)" data-auth-mode="signin">Back to sign in</button>' : `
-          <div class="form-divider">or</div>
-          <div class="auth-alt">
-            ${passkeysAvailable() ? `<button class="button ghost wide" data-action="passkey-signin">${icon('passkey')} Use a passkey</button>` : ''}
-            ${config.googleEnabled ? `<a class="button ghost wide" href="/api/auth/oidc/google/start">${icon('globe')} Continue with Google</a>` : ''}
-            <button class="button quiet wide" data-auth-mode="recovery">Use a recovery code</button>
+        <h1>${title}</h1>
+        ${codes ? recoveryCodePanel() : `
+          ${recovery ? '<p>Use a recovery code to set a new password.</p>' : '<p>Sync your favorite games and saves across devices.</p>'}
+
+          <div id="authError" class="form-error" role="alert" ${error ? '' : 'hidden'}>${esc(error)}</div>
+          ${recovery ? recoveryForm() : register ? registerForm() : signinForm()}
+          ${!recovery && (passkeysAvailable() || config.googleEnabled) ? `<div class="form-divider">or</div>
+            <div class="auth-alt">
+              ${passkeysAvailable() ? `<button class="button ghost wide" data-action="passkey-signin">${icon('passkey')} Use a passkey</button>` : ''}
+              ${config.googleEnabled ? `<a class="button ghost wide" href="/api/auth/oidc/google/start">${icon('globe')} Continue with Google</a>` : ''}
+            </div>` : ''}
+          <div class="auth-links">
+            ${register || recovery ? '<button type="button" class="text-link" data-auth-mode="signin">Back to sign in</button>'
+              : '<button type="button" class="text-link" data-auth-mode="register">Create account</button><button type="button" class="text-link" data-auth-mode="recovery">Use a recovery code</button>'}
           </div>
-          <p class="form-note">${config.emailDelivery ? 'Email verification is available on this instance.' : 'Email delivery is not configured, so Aether uses one-time recovery codes instead of email resets.'}</p>`}
+          ${!recovery && !config.emailDelivery ? '<p class="form-note">Keep your recovery codes. Password resets by email are unavailable on this server.</p>' : ''}`}
       </div>
     </div>
   </div>`;
+}
+
+function recoveryCodePanel() {
+  return `<p>Save each single-use code somewhere private. You won’t see them again.</p>
+    <div class="recovery-codes"><div class="code-list">${state.recoveryCodes.map(code => `<code>${esc(code)}</code>`).join('')}</div></div>
+    <div class="auth-links">
+      <button class="button ghost small" data-action="copy-codes">${icon('copy')} Copy</button>
+      <button class="button ghost small" data-action="download-codes">${icon('download')} Download</button>
+    </div>
+    <button class="button wide" data-action="continue-after-codes">I saved my codes</button>`;
 }
 
 function signinForm() {
@@ -1230,11 +1426,10 @@ function recoveryForm() {
 
 function adminView() {
   if (!state.auth.authenticated) return `<div class="page">${emptyState('Administration', 'Sign in with an administrator account.', '<a class="button" href="#auth">Sign in</a>')}</div>`;
-  if (!state.auth.account?.roles?.includes('admin')) return `<div class="page">${emptyState('Not available', 'This area requires an administrator role. The server enforces the same rule on every admin endpoint.')}</div>`;
+  if (!state.auth.account?.roles?.includes('admin')) return `<div class="page">${emptyState('Not available', 'Only administrators can open this page.')}</div>`;
   const tabs = [['overview', 'Overview'], ['users', 'Users'], ['catalog', 'Catalog'], ['reports', 'Reports'], ['flags', 'Flags'], ['audit', 'Audit log'], ['backup', 'Backup']];
-  const content = $('adminContent');
   return `<div class="page">
-    <header class="page-head"><div><p class="eyebrow">Administration</p><h1>Operations</h1><p class="page-lede">Role-gated controls. Every action is written to the redacted audit log.</p></div></header>
+    <header class="page-head"><h1>Administration</h1></header>
     <div class="admin-shell">
       <nav class="admin-nav" aria-label="Admin sections">${tabs.map(([id, label]) => `<button type="button" data-admin-tab="${id}" aria-current="${state.admin.tab === id}">${label}</button>`).join('')}</nav>
       <div class="admin-content" id="adminContent"><p class="muted">Loading…</p></div>
@@ -1243,60 +1438,64 @@ function adminView() {
 }
 
 function notFoundView() {
-  return `<div class="page">${emptyState('Page not found', 'That address does not exist in Aether.', '<a class="button ghost" href="#home">Go home</a>')}</div>`;
+  return `<div class="page">${emptyState('Page not found', 'That address does not exist in Cove.', '<a class="button ghost" href="#home">Go home</a>')}</div>`;
 }
 
 // ---------- View wiring ----------
 
 function wireView(name) {
-  if (name === 'home') {
-    const form = document.querySelector('[data-home-search]');
-    form?.addEventListener('submit', event => {
-      event.preventDefault();
-      const query = $('homeSearch').value.trim();
-      if (!query) return;
-      resetLibraryFilters(query);
-      navigate('#games');
-    });
-    document.querySelectorAll('.home-page a[href="#games"]').forEach(link => link.addEventListener('click', event => {
-      if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) resetLibraryFilters();
-    }));
-  }
-  if (name === 'games') {
+  document.querySelectorAll('[data-resume-auth]').forEach(link => link.addEventListener('click', () => {
+    state.intendedRoute = location.hash;
+  }));
+  if (name === 'home') wireSearch(true);
+  if (name === 'games' || name === 'apps') {
+
+    renderLibraryResults();
     $('librarySearch')?.addEventListener('input', event => {
-      state.library.query = event.target.value; state.library.limit = 60; renderCurrent();
-      const input = $('librarySearch'); if (input) { input.focus(); input.setSelectionRange(input.value.length, input.value.length); }
+      state.library.query = event.target.value;
+      state.library.limit = 60;
+      renderLibraryResults();
     });
-    $('sortSelect')?.addEventListener('change', event => { state.library.sort = event.target.value; renderCurrent(); });
+    for (const [id, key] of [['sortSelect', 'sort'], ['categorySelect', 'category']]) {
+      $(id)?.addEventListener('change', event => {
+        state.library[key] = event.target.value;
+        state.library.limit = 60;
+        renderLibraryResults();
+      });
+    }
+    document.querySelector('[data-library-search]')?.addEventListener('submit', event => event.preventDefault());
   }
   if (name === 'play') {
-    const frame = $('playerFrame');
-    const loading = $('playerLoading');
-    if (frame && loading && frame.src.startsWith('http')) {
-      frame.addEventListener('load', () => {
-        try { if (frame.contentWindow?.location.href === 'about:blank') return; } catch {}
-        loading.remove();
-      }, { once: true });
-      setTimeout(() => {
-        if (!document.body.contains(loading)) return;
-        loading.querySelector('.spinner')?.remove();
-        const text = $('playerLoadingText') || loading.querySelector('span:not(.spinner)');
-        if (text) text.textContent = 'Still waiting for the page. Some sites refuse to be embedded.';
-        if (!loading.querySelector('[data-action="cancel-launch"]') && !loading.querySelector('a')) {
-          const button = document.createElement('button');
-          button.type = 'button'; button.className = 'text-link'; button.dataset.action = 'cancel-launch';
-          button.textContent = 'Back to options'; button.style.marginLeft = 'auto';
-          loading.append(button);
-        }
-      }, 18_000);
-    }
+    const updateProxyAction = () => {
+      const play = document.querySelector('[data-action="start-proxy"]');
+      if (!play) return;
+      if (state.player.server) {
+        const host = new URL(state.player.server).host;
+        play.innerHTML = `${icon('external')} Open on ${esc(host)}`;
+      } else {
+        const item = itemById(state.player.id);
+        play.innerHTML = item?.canLocal ? `${icon('globe')} Play through proxy`
+          : item?.kind === 'app' ? `${icon('arrow-right')} Open` : `${icon('play')} Play`;
+      }
+    };
+    wireProxySelectors('player', state.player, updateProxyAction);
+    updateProxyAction();
   }
+
   if (name === 'auth') wireAuth();
   if (name === 'tools' && state.route.param === 'soundboard') wireSoundboard();
   if (name === 'browser') wireBrowser();
   if (name === 'settings') {
     void loadSessions();
+    wireServerSettings();
+    if (state.route.query.get('section') === 'proxy' && $('proxyTitle')) {
+      requestAnimationFrame(() => {
+        $('proxyTitle')?.scrollIntoView({ block: 'center' });
+        $('proxyTitle')?.focus({ preventScroll: true });
+      });
+    }
   }
+
   if (name === 'admin') {
     void loadAdminTab(state.admin.tab);
   }
@@ -1310,6 +1509,7 @@ function wireBrowser() {
     openBrowser(target);
   });
   $('browserUrl')?.addEventListener('focus', event => event.target.select());
+  $('browserUrl')?.addEventListener('input', event => { state.browser.input = event.target.value; });
   document.querySelectorAll('[data-browser-nav]').forEach(button => {
     button.addEventListener('click', () => {
       const action = button.dataset.browserNav;
@@ -1327,18 +1527,32 @@ function wireBrowser() {
       if (action === 'external' && state.browser.target) window.open(state.browser.target, '_blank', 'noopener');
     });
   });
-  $('browserEngine')?.addEventListener('change', event => {
-    state.browser.engine = event.target.value;
-    if (!state.browser.target) return;
-    state.browser.active = proxyViewerHref(state.browser.target, state.browser.engine, undefined, state.browser.transport);
-    renderCurrent();
+  if (!$('browserForm')) return;
+  $('browserOptions')?.addEventListener('click', () => {
+    const panel = $('connectionPanel');
+    panel.hidden = !panel.hidden;
+    $('browserOptions').setAttribute('aria-expanded', String(!panel.hidden));
   });
-  $('browserTransport')?.addEventListener('change', event => {
-    state.browser.transport = event.target.value;
-    if (!state.browser.target) return;
+  const updateDestination = () => {
+    const destination = $('browserDestination');
+    const submit = document.querySelector('.browser-submit');
+    const server = state.browser.server;
+    destination.hidden = !server;
+    destination.textContent = server ? `Open on ${new URL(server).host} in a new tab` : '';
+    submit.setAttribute('aria-label', server ? destination.textContent : 'Open address');
+    submit.innerHTML = icon(server ? 'external' : 'arrow-right');
+  };
+  wireProxySelectors('browser', state.browser, key => {
+    proxyPreference[key] = state.browser[key];
+    saveProxyPreferences();
+    state.player.id = null;
+    updateDestination();
+    if (!state.browser.active || state.browser.server || key === 'server') return;
     state.browser.active = proxyViewerHref(state.browser.target, state.browser.engine, undefined, state.browser.transport);
-    renderCurrent();
+    $('browserFrame').src = state.browser.active;
   });
+  updateDestination();
+
   document.querySelectorAll('[data-browser-open]').forEach(button => {
     button.addEventListener('click', () => {
       const target = browserTarget(button.dataset.browserOpen);
@@ -1387,35 +1601,76 @@ function wireAuth() {
 
 // ---------- Player wiring ----------
 
+function startPlayerFrame(item, src, message, { embed = false, proxy = false } = {}) {
+  const stage = $('playerStage');
+  if (!stage) return;
+  const restrictions = embed
+    ? 'sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals allow-downloads allow-pointer-lock" credentialless referrerpolicy="strict-origin-when-cross-origin"'
+    : '';
+  stage.innerHTML = `<iframe class="player-frame" id="playerFrame" title="${esc(item.name)}"
+      allow="fullscreen; autoplay; gamepad; clipboard-read; clipboard-write" allowfullscreen ${restrictions}></iframe>
+    <div class="player-loading" id="playerLoading">
+      <span class="spinner" aria-hidden="true"></span>
+      <span id="playerLoadingText" role="status">${esc(message)}</span>
+      <button class="text-link" type="button" data-action="cancel-launch">Cancel</button>
+    </div>`;
+  document.querySelector('[data-action="exit-game"]').hidden = false;
+  stage.scrollTop = 0;
+  const frame = $('playerFrame');
+  const loading = $('playerLoading');
+  if (!proxy) {
+    frame.addEventListener('load', () => {
+      try { if (frame.contentWindow?.location.href === 'about:blank') return; } catch { /* Cross-origin embed. */ }
+      loading.remove();
+    });
+  }
+  setTimeout(() => {
+    if (!loading.isConnected || !loading.querySelector('.spinner')) return;
+    loading.querySelector('.spinner').remove();
+    loading.querySelector('[role="status"]').textContent = 'Still waiting for the game. You can keep waiting or return to launch options.';
+  }, 30_000);
+  frame.src = src;
+  frame.focus({ preventScroll: true });
+}
+
 function startLocalLaunch() {
   const item = itemById(state.player.id);
-  if (!item?.localPath) return;
-  const stage = $('playerStage');
-  const name = esc(item.name);
-  stage.innerHTML = `<iframe class="player-frame" id="playerFrame" src="${esc(item.localPath)}" title="${name}" allow="fullscreen; autoplay; gamepad; clipboard-read; clipboard-write" allowfullscreen></iframe>
-    <div class="player-loading" id="playerLoading"><span class="spinner"></span><span id="playerLoadingText">Starting the local copy</span><button class="text-link" type="button" data-action="cancel-launch" style="margin-left:auto">Cancel</button></div>`;
-  const frame = $('playerFrame');
-  const clear = () => $('playerLoading')?.remove();
-  frame.addEventListener('load', clear, { once: true });
-  setTimeout(clear, 4000);
+  if (item?.canLocal && item.localPath) startPlayerFrame(item, item.localPath, 'Starting the local copy');
 }
 
 function startProxyLaunch() {
   const item = itemById(state.player.id);
-  if (!item) return;
-  const viewer = proxyViewerHref(item.url, state.player.engine || 'uv', state.player.launchId);
-  const stage = $('playerStage');
-  stage.innerHTML = `<iframe class="player-frame" id="playerFrame" src="${esc(viewer)}" title="${esc(item.name)}" allow="fullscreen; autoplay; gamepad; clipboard-read; clipboard-write" allowfullscreen></iframe>
-    <div class="player-loading" id="playerLoading"><span class="spinner"></span><span id="playerLoadingText">Starting ${esc(state.player.engine === 'rammer' ? 'Rammerhead' : state.player.engine === 'scramjet' ? 'Scramjet' : 'Ultraviolet')}</span><button class="text-link" type="button" data-action="cancel-launch" style="margin-left:auto">Cancel</button></div>`;
+  if (!item?.canProxy || !config.browserEnabled || !config.proxyEnabled || !state.auth.authenticated) return;
+  if (state.player.server) {
+    window.open(otherServerLink(state.player, item.id), '_blank', 'noopener,noreferrer');
+    return;
+  }
+  const engine = state.player.engine;
+  const engineName = PROXY_ENGINES.find(([id]) => engine === id)?.[1] || 'proxy';
+  state.player.launchId = randomId();
+  const viewer = proxyViewerHref(item.url, engine, state.player.launchId, state.player.transport);
+  startPlayerFrame(item, viewer, `Starting ${engineName}`, { proxy: true });
 }
 
 function startEmbedLaunch() {
   const item = itemById(state.player.id);
-  if (!item?.canEmbed) return;
+  if (item?.canEmbed) startPlayerFrame(item, item.url, `Connecting to ${hostName(item.url)}`, { embed: true });
+}
+
+async function toggleFullscreen() {
   const stage = $('playerStage');
-  const external = esc(item.directLink || item.url);
-  stage.innerHTML = `<iframe class="player-frame" id="playerFrame" src="${esc(item.url)}" title="${esc(item.name)}" allow="fullscreen; autoplay; gamepad; clipboard-read; clipboard-write" allowfullscreen sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals allow-downloads allow-pointer-lock" credentialless referrerpolicy="strict-origin-when-cross-origin"></iframe>
-    <div class="player-loading" id="playerLoading"><span class="spinner"></span><span>Connecting to ${esc(hostName(item.url))}</span><a class="text-link" href="${external}" target="_blank" rel="noopener noreferrer" style="margin-left:auto">Open source site</a></div>`;
+  if (!stage) return;
+  if (document.fullscreenElement) return document.exitFullscreen();
+  // Some mobile browsers only offer native fullscreen for video. Keep the
+  // player controls accessible in an expanded layout on those devices.
+  if (document.fullscreenEnabled && stage.requestFullscreen) {
+    try { await stage.requestFullscreen(); return; } catch { /* Use the layout fallback. */ }
+  }
+  const expanded = stage.closest('.player').classList.toggle('is-expanded');
+  const button = document.querySelector('[data-action="fullscreen"]');
+  button.setAttribute('aria-pressed', String(expanded));
+  button.setAttribute('aria-label', expanded ? 'Exit fullscreen' : 'Fullscreen');
+  button.innerHTML = icon(expanded ? 'collapse' : 'expand');
 }
 
 window.addEventListener('message', event => {
@@ -1424,12 +1679,15 @@ window.addEventListener('message', event => {
   if (!frame || event.source !== frame.contentWindow) return;
   const data = event.data;
   if (!data || data.type !== 'aether-proxy-status' || data.launchId !== state.player.launchId) return;
+  if (!['preparing', 'engine-ready', 'document-loaded', 'error'].includes(data.stage)) return;
+  if (data.message !== undefined && typeof data.message !== 'string') return;
   const text = $('playerLoadingText');
   const loading = $('playerLoading');
   if (!loading) return;
   if (data.stage === 'error') {
     text.textContent = data.message || 'The browser engine could not start';
     loading.querySelector('.spinner')?.remove();
+    loading.querySelector('[data-action="cancel-launch"]').textContent = 'Back to options';
   } else if (data.stage === 'document-loaded') {
     loading.remove();
   } else {
@@ -1494,13 +1752,130 @@ function modalDialog({ title, body = '', accept = 'Confirm', danger = false, inp
 
 // ---------- Admin wiring ----------
 
+const adminTables = {
+  users: {
+    title: 'Users', key: 'accounts', search: 'Search by email or ID', inputId: 'adminUsersSearch',
+    headers: ['Email', 'Roles', 'Created', 'Passkeys', 'Actions'],
+    row: account => `<tr>
+      <td>${esc(account.email)}</td>
+      <td>${account.roles.map(role => `<span class="badge">${esc(role)}</span>`).join(' ')}</td>
+      <td>${esc(String(account.createdAt).slice(0, 10))}</td><td>${account.passkeyCount}</td>
+      <td><button class="button quiet small" data-admin-roles="${esc(account.id)}" data-current-roles="${esc(account.roles.join(','))}">
+        ${account.roles.includes('admin') ? 'Demote' : 'Make admin'}
+      </button></td></tr>`,
+  },
+  catalog: {
+    title: 'Catalog', key: 'items', search: 'Filter by name or ID', inputId: 'adminCatalogSearch',
+    headers: ['Game or app', 'Availability', 'Visibility', 'Actions'],
+    row: item => {
+      const hidden = item.quarantine || item.override?.quarantined;
+      return `<tr>
+        <td><strong>${esc(item.name)}</strong><br><span class="mono muted">${esc(item.id)}</span></td>
+        <td>${esc(item.availability)}</td>
+        <td>${hidden ? `<span class="text-danger">${esc(item.quarantine?.reason || item.override?.reason || 'Quarantined')}</span>` : 'Visible'}</td>
+        <td><button class="button quiet small" data-admin-quarantine="${esc(item.id)}" data-quarantined="${Boolean(hidden)}">
+          ${hidden ? 'Restore' : 'Quarantine'}</button></td></tr>`;
+    },
+  },
+  reports: {
+    title: 'Reports', key: 'reports', headers: ['Game', 'Reason', 'Details', 'When', 'Status', 'Actions'],
+    row: report => `<tr>
+      <td>${esc(report.gameId)}</td><td>${esc(report.reason)}</td><td>${esc(report.details)}</td>
+      <td>${esc(timeAgo(report.at))}</td><td>${esc(report.status)}</td>
+      <td>${report.status === 'open' ? `<button class="button quiet small" data-resolve-report="${esc(report.id)}">Resolve</button>` : ''}</td></tr>`,
+  },
+  audit: {
+    title: 'Audit log', key: 'entries', headers: ['Time', 'Action', 'Actor', 'Target', 'Detail'],
+    row: entry => `<tr>
+      <td class="mono">${esc(entry.at)}</td><td>${esc(entry.action)}</td>
+      <td class="mono">${esc(String(entry.actor || '').slice(0, 8))}</td><td class="mono">${esc(String(entry.target || '').slice(0, 8))}</td>
+      <td class="mono">${esc(entry.detail ? JSON.stringify(entry.detail) : '')}</td></tr>`,
+  },
+};
+
+async function adminTable(target, tab) {
+  const table = adminTables[tab];
+  const position = state.admin;
+  const limit = 50;
+  let timer, revision = 0, catalog;
+  target.innerHTML = `<h2 tabindex="-1">${table.title}</h2>
+    <div class="admin-toolbar">
+      ${table.search ? `<input class="input" id="${table.inputId}" type="search" placeholder="${table.search}" aria-label="${table.search}" value="${esc(position.query)}">` : ''}
+      <span class="muted" role="status">Loading…</span>
+      <div class="admin-pager" hidden>
+        <button type="button" class="button ghost small" data-prev>Previous</button>
+        <button type="button" class="button ghost small" data-next>Next</button>
+      </div>
+    </div>
+    <div class="table-wrap" role="region" tabindex="0" aria-label="${table.title}">
+      <table><thead><tr>${table.headers.map(label => `<th scope="col">${label}</th>`).join('')}</tr></thead><tbody></tbody></table>
+    </div>`;
+  const body = target.querySelector('tbody');
+  const summary = target.querySelector('[role="status"]');
+  const prev = target.querySelector('[data-prev]');
+  const next = target.querySelector('[data-next]');
+  async function update(page) {
+    if (!target.isConnected) return;
+    const request = ++revision;
+    const { query } = position;
+    const start = (page - 1) * limit;
+    body.setAttribute('aria-busy', 'true');
+    try {
+      let rows, total;
+      if (tab === 'catalog') {
+        // The catalog endpoint returns all entries. Fetch once per visit and
+        // page locally, including matches outside the first page.
+        catalog ??= (await api('/api/admin/catalog')).items;
+        const needle = query.toLowerCase();
+        const exact = needle && catalog.find(item => item.id === query);
+        const matches = !needle ? catalog : exact ? [exact] : catalog.filter(item => `${item.name} ${item.id}`.toLowerCase().includes(needle));
+        rows = matches.slice(start, start + limit);
+        total = matches.length;
+      } else {
+        const params = new URLSearchParams({ limit, page, q: query });
+        const data = await api(`/api/admin/${tab}?${params}`);
+        total = data.total;
+        rows = data[table.key];
+      }
+      if (!target.isConnected || request !== revision) return;
+      if (page > 1 && !rows.length) return update(Math.max(1, Math.ceil(total / limit)));
+      position.page = page;
+      body.innerHTML = rows.map(table.row).join('') || `<tr><td colspan="${table.headers.length}" class="muted">${query ? 'No matches.' : 'No entries yet.'}</td></tr>`;
+      summary.textContent = total ? `${start + 1}–${start + rows.length} of ${total.toLocaleString()}` : '0 entries';
+      prev.disabled = page === 1;
+      next.disabled = start + rows.length >= total;
+      prev.parentElement.hidden = total <= limit;
+      target.querySelector('.table-wrap').scrollLeft = 0;
+    } catch (error) {
+      if (request === revision) summary.textContent = error.message;
+    } finally {
+      if (request === revision) body.removeAttribute('aria-busy');
+    }
+  }
+  target.querySelector('input')?.addEventListener('input', event => {
+    clearTimeout(timer);
+    revision++;
+    position.query = event.target.value.trim();
+    if (tab === 'catalog' && catalog) void update(1);
+    else timer = setTimeout(() => update(1), 200);
+  });
+  prev.onclick = () => update(position.page - 1);
+  next.onclick = () => update(position.page + 1);
+  await update(position.page);
+}
+
 async function loadAdminTab(tab) {
-  state.admin.tab = tab;
+  if (tab !== state.admin.tab) state.admin = { tab, page: 1, query: '' };
   document.querySelectorAll('[data-admin-tab]').forEach(button => button.setAttribute('aria-current', String(button.dataset.adminTab === tab)));
-  const target = $('adminContent');
-  if (!target) return;
-  target.innerHTML = '<p class="muted">Loading…</p>';
+  const content = $('adminContent');
+  if (!content) return;
+  // A late response from the previous tab can only update its detached view.
+  const target = document.createElement('div');
+  content.replaceChildren(target);
+  target.innerHTML = '<p class="muted" role="status">Loading…</p>';
   try {
+    if (Object.hasOwn(adminTables, tab)) return await adminTable(target, tab);
+
     if (tab === 'overview') {
       const data = await api('/api/admin/overview');
       target.innerHTML = `<h2>Overview</h2><div class="panel-grid">
@@ -1516,66 +1891,10 @@ async function loadAdminTab(tab) {
         <dt>Maintenance</dt><dd>${data.flags.maintenance ? 'On' : 'Off'}</dd>
         <dt>Memory (RSS)</dt><dd>${(data.memory / 1024 / 1024).toFixed(0)} MB</dd>
       </dl>`;
-    } else if (tab === 'users') {
-      const userRows = accounts => accounts.map(account => `<tr><td>${esc(account.email)}</td><td>${account.roles.map(role => `<span class="badge ${role === 'admin' ? 'warning' : ''}">${esc(role)}</span>`).join(' ')}</td><td class="mono">${esc(String(account.createdAt).slice(0, 10))}</td><td class="tabular">${account.passkeyCount}</td><td class="table-actions"><button class="button quiet small" data-admin-roles="${esc(account.id)}" data-current-roles="${esc(account.roles.join(','))}">${account.roles.includes('admin') ? 'Demote' : 'Make admin'}</button></td></tr>`).join('') || '<tr><td colspan="5" class="muted">No accounts match.</td></tr>';
-      const renderUsers = async (query = '') => {
-        const result = await api(`/api/admin/users?limit=50&q=${encodeURIComponent(query)}`);
-        const body = $('adminUsersBody');
-        if (!body) return;
-        body.innerHTML = userRows(result.accounts);
-        $('adminUsersCount').textContent = query ? `${result.total} matching` : String(result.total);
-      };
-      const data = await api('/api/admin/users?limit=50');
-      target.innerHTML = `<h2>Users <span class="muted" id="adminUsersCount" style="font-size:var(--text-sm)">${data.total}</span></h2>
-        <div class="admin-toolbar"><input class="input" id="adminUsersSearch" type="search" placeholder="Search by email or id" aria-label="Search users" style="max-width:320px"></div>
-        <div class="table-wrap"><table><thead><tr><th>Email</th><th>Roles</th><th>Created</th><th>Passkeys</th><th></th></tr></thead><tbody id="adminUsersBody">
-        ${userRows(data.accounts)}
-        </tbody></table></div>`;
-      let usersTimer;
-      $('adminUsersSearch')?.addEventListener('input', event => {
-        clearTimeout(usersTimer);
-        const query = event.target.value.trim();
-        usersTimer = setTimeout(() => { void renderUsers(query); }, 250);
-      });
-    } else if (tab === 'catalog') {
-      const catalogRows = items => items.map(item => `<tr><td><strong>${esc(item.name)}</strong><br><span class="mono muted">${esc(item.id)}</span></td><td>${esc(item.availability)}</td><td>${item.quarantine?.reason ? `<span class="badge danger">${esc(item.quarantine.reason)}</span>` : item.override?.quarantined ? `<span class="badge danger">${esc(item.override.reason || 'Admin quarantine')}</span>` : '<span class="muted">Visible</span>'}</td><td class="table-actions"><button class="button quiet small" data-admin-quarantine="${esc(item.id)}" data-quarantined="${Boolean(item.quarantine || item.override?.quarantined)}">${item.quarantine || item.override?.quarantined ? 'Restore' : 'Quarantine'}</button></td></tr>`).join('') || '<tr><td colspan="4" class="muted">No entries match.</td></tr>';
-      const renderCatalog = async (query = '') => {
-        const result = await api(`/api/admin/catalog?q=${encodeURIComponent(query)}`);
-        const body = $('adminCatalogBody');
-        if (!body) return;
-        const shownItems = result.items.slice(0, 120);
-        body.innerHTML = catalogRows(shownItems);
-        $('adminCatalogNote').textContent = `Showing ${shownItems.length} of ${result.items.length} matching entries. Source entries are never deleted; quarantine is an overlay in userdata.`;
-      };
-      const data = await api('/api/admin/catalog?q=');
-      const items = data.items.slice(0, 120);
-      target.innerHTML = `<h2>Catalog</h2>
-        <div class="admin-toolbar"><input class="input" id="adminCatalogSearch" type="search" placeholder="Filter by name or id" aria-label="Filter catalog" style="max-width:320px"><span class="badge">${data.summary.total} entries</span></div>
-        <div class="table-wrap"><table><thead><tr><th>Game</th><th>Availability</th><th>Quarantine</th><th></th></tr></thead><tbody id="adminCatalogBody">
-        ${catalogRows(items)}
-        </tbody></table></div><p class="form-note" id="adminCatalogNote">Showing ${items.length} of ${data.summary.total}. Source entries are never deleted; quarantine is an overlay in userdata.</p>`;
-      let catalogTimer;
-      $('adminCatalogSearch')?.addEventListener('input', event => {
-        clearTimeout(catalogTimer);
-        const query = event.target.value.trim();
-        catalogTimer = setTimeout(() => { void renderCatalog(query); }, 250);
-      });
-    } else if (tab === 'reports') {
-      const data = await api('/api/admin/reports?limit=50');
-      target.innerHTML = `<h2>Reports <span class="muted" style="font-size:var(--text-sm)">${data.total}</span></h2>
-        <div class="table-wrap"><table><thead><tr><th>Game</th><th>Reason</th><th>Details</th><th>When</th><th>Status</th><th></th></tr></thead><tbody>
-        ${data.reports.map(report => `<tr><td>${esc(report.gameId)}</td><td><span class="badge ${report.reason === 'broken' ? 'warning' : 'danger'}">${esc(report.reason)}</span></td><td>${esc(report.details || '')}</td><td class="mono">${esc(timeAgo(report.at))}</td><td>${esc(report.status)}</td><td class="table-actions">${report.status === 'open' ? `<button class="button quiet small" data-resolve-report="${report.id}">Resolve</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="6" class="muted">No reports.</td></tr>'}
-        </tbody></table></div>`;
     } else if (tab === 'flags') {
       const data = await api('/api/admin/flags');
       target.innerHTML = `<h2>Flags</h2>${Object.entries(data.flags).map(([key, value]) => `<div class="flag-row"><div><h3 style="font-size:var(--text-base)">${esc(key)}</h3><p class="muted" style="font-size:var(--text-sm)">${esc(flagDescription(key))}</p></div><button class="switch" role="switch" aria-checked="${value}" aria-label="${esc(key)}" data-flag="${esc(key)}"></button></div>`).join('')}
-        <p class="form-note" style="margin-top:var(--space-4)">Maintenance mode blocks the shell for everyone except administrators. Party is not part of the 6.0 navigation.</p>`;
-    } else if (tab === 'audit') {
-      const data = await api('/api/admin/audit?limit=50');
-      target.innerHTML = `<h2>Audit log <span class="muted" style="font-size:var(--text-sm)">latest ${data.entries.length} of ${data.total}</span></h2>
-        <div class="table-wrap"><table><thead><tr><th>Time</th><th>Action</th><th>Actor</th><th>Target</th><th>Detail</th></tr></thead><tbody>
-        ${data.entries.map(entry => `<tr><td class="mono">${esc(entry.at)}</td><td>${esc(entry.action)}</td><td class="mono">${esc((entry.actor || '').slice(0, 8))}</td><td class="mono">${esc((entry.target || '').slice(0, 8))}</td><td class="mono">${esc(entry.detail ? JSON.stringify(entry.detail) : '')}</td></tr>`).join('') || '<tr><td colspan="5" class="muted">No entries yet.</td></tr>'}
-        </tbody></table></div>`;
+        <p class="form-note" style="margin-top:var(--space-4)">During maintenance, only administrators can open Cove.</p>`;
     } else if (tab === 'backup') {
       const data = await api('/api/admin/backup/status');
       target.innerHTML = `<h2>Backup</h2>
@@ -1612,9 +1931,16 @@ function bindShell() {
   document.addEventListener('click', event => {
     if (!menu.hidden && !menu.contains(event.target) && !accountButton.contains(event.target)) closeMenu();
   });
+  document.addEventListener('focusin', event => {
+    if (!menu.hidden && !menu.contains(event.target) && !accountButton.contains(event.target)) closeMenu();
+  });
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape' && !menu.hidden) { closeMenu(); accountButton.focus(); }
-    const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || '');
+    if (event.key === 'Escape' && document.querySelector('.player.is-expanded') && !document.querySelector('dialog[open]')) {
+      void toggleFullscreen();
+      return;
+    }
+    const typing = document.activeElement?.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || '');
     const slash = event.key === '/' && state.route.name !== 'browser';
     if ((slash || ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k')) && !typing && !document.querySelector('dialog[open]')) {
       event.preventDefault();
@@ -1622,12 +1948,12 @@ function bindShell() {
     }
     // Browser shortcuts: Ctrl/Cmd+L focuses the address bar, Alt+arrows move
     // through the in-app history, and / jumps to the address bar.
-    if (state.route.name !== 'browser') return;
+    if (state.route.name !== 'browser' || !$('browserUrl') || document.querySelector('dialog[open]')) return;
     if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'l') {
       event.preventDefault(); $('browserUrl')?.focus(); $('browserUrl')?.select(); return;
     }
-    if (event.altKey && event.key === 'ArrowLeft') { event.preventDefault(); browserStep(-1); return; }
-    if (event.altKey && event.key === 'ArrowRight') { event.preventDefault(); browserStep(1); return; }
+    if (event.altKey && event.key === 'ArrowLeft' && state.browser.index > 0) { event.preventDefault(); browserStep(-1); return; }
+    if (event.altKey && event.key === 'ArrowRight' && state.browser.index < state.browser.stack.length - 1) { event.preventDefault(); browserStep(1); return; }
     if (event.key === '/' && !typing && !document.querySelector('dialog[open]')) {
       event.preventDefault(); $('browserUrl')?.focus();
     }
@@ -1644,24 +1970,39 @@ function bindShell() {
   });
 
   window.addEventListener('hashchange', () => {
+    if ($('searchDialog').open) $('searchDialog').close();
+    if ($('confirmDialog').open) $('confirmDialog').close('cancel');
+    closeMenu();
     route();
     if (!document.querySelector('dialog[open]')) $('main').focus({ preventScroll: true });
   });
   window.addEventListener('online', () => { state.online = true; state.sync.status = 'pending'; updateSyncIndicators(); scheduleSync(200); toast('Back online. Syncing saved changes.'); });
   window.addEventListener('offline', () => { state.online = false; state.sync.status = 'offline'; updateSyncIndicators(); toast('Offline. Changes stay on this device.', { error: true }); });
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (state.settings.theme === 'system') applyTheme('system'); });
+  matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', () => { if (state.settings.motion === 'system') applyMotion('system'); });
 
   // One delegated handler for the whole app.
   document.addEventListener('click', event => {
-    const target = event.target.closest('[data-action], [data-favorite], [data-category], [data-favorites-filter], [data-kind], [data-engine], [data-admin-tab], [data-admin-quarantine], [data-admin-roles], [data-resolve-report], [data-flag], [data-revoke-session], [data-theme-choice], [data-motion-choice], [data-auth-mode]');
+    const target = event.target.closest('[data-action], [data-favorite], [data-collection], [data-admin-tab], [data-admin-quarantine], [data-admin-roles], [data-resolve-report], [data-flag], [data-revoke-session], [data-theme-choice], [data-motion-choice], [data-auth-mode]');
     if (!target) return;
-    if (target.dataset.themeChoice) { void persistSettings({ theme: target.dataset.themeChoice }); $('accountMenu').hidden = true; $('accountButton').setAttribute('aria-expanded', 'false'); renderCurrent(); return; }
-    if (target.dataset.motionChoice) { void persistSettings({ motion: target.dataset.motionChoice }); renderCurrent(); return; }
+    if (target.dataset.themeChoice) {
+      void persistSettings({ theme: target.dataset.themeChoice });
+      if (menu.contains(target)) { closeMenu(); accountButton.focus(); }
+      return;
+    }
+    if (target.dataset.motionChoice) { void persistSettings({ motion: target.dataset.motionChoice }); return; }
     if (target.dataset.favorite) { toggleFavorite(target.dataset.favorite); return; }
-    if (target.dataset.category) { state.library.category = target.dataset.category; state.library.limit = 60; renderCurrent(); return; }
-    if (target.hasAttribute('data-favorites-filter')) { state.library.favorites = !state.library.favorites; state.library.limit = 60; renderCurrent(); return; }
-    if (target.dataset.kind) { state.library.kind = state.library.kind === 'app' ? 'game' : 'app'; state.library.category = 'all'; state.library.limit = 60; renderCurrent(); return; }
-    if (target.dataset.engine) { state.player.engine = target.dataset.engine; document.querySelectorAll('[data-engine]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.engine === state.player.engine))); return; }
+    if (target.dataset.collection) {
+      const { collection } = target.dataset;
+      state.library.collection = state.library.collection === collection ? 'all' : collection;
+      state.library.limit = 60;
+      document.querySelectorAll('[data-collection]').forEach(button => {
+        button.setAttribute('aria-pressed', String(button.dataset.collection === state.library.collection));
+      });
+      renderLibraryResults();
+      return;
+    }
+
     if (target.dataset.adminTab) { void loadAdminTab(target.dataset.adminTab); return; }
     if (target.dataset.revokeSession) { void withReauth(() => api(`/api/auth/sessions/${encodeURIComponent(target.dataset.revokeSession)}/revoke`, { method: 'POST' })).then(() => { toast('Session revoked'); loadSessions(); }).catch(error => toast(error.message, { error: true })); return; }
     if (target.dataset.flag) {
@@ -1697,85 +2038,215 @@ function bindShell() {
       return;
     }
     switch (target.dataset.action) {
-      case 'retry-catalog': void loadCatalog().then(renderCurrent); break;
-      case 'reset-library': resetLibraryFilters(); renderCurrent(); break;
-      case 'load-more': state.library.limit += 60; renderCurrent(); break;
-      case 'fullscreen': {
-        const stage = $('playerStage');
-        if (!document.fullscreenElement) stage?.requestFullscreen?.().catch(() => toast('Fullscreen is not available', { error: true }));
-        else document.exitFullscreen?.();
+      case 'retry-catalog': void retryCatalog(); break;
+      case 'reset-library': {
+        resetLibraryFilters(state.library.kind);
+
+        renderCurrent();
+        $('librarySearch')?.focus();
         break;
       }
+      case 'load-more': {
+        state.library.limit += 60;
+        renderLibraryResults(true);
+        break;
+      }
+      case 'fullscreen': void toggleFullscreen(); break;
       case 'report': void reportGame(); break;
       case 'copy-link': void navigator.clipboard?.writeText(location.href).then(() => toast('Link copied')).catch(() => toast('Could not copy', { error: true })); break;
       case 'start-proxy': startProxyLaunch(); break;
       case 'start-local': startLocalLaunch(); break;
       case 'start-embed': startEmbedLaunch(); break;
-      case 'cancel-launch': state.player.launchId = randomId(); renderCurrent(); break;
+      case 'exit-game':
+      case 'cancel-launch':
+        state.player.launchId = randomId();
+        renderCurrent();
+        document.querySelector('.launch-actions .button')?.focus();
+        break;
       case 'sync-now': void flushSync(); break;
-      case 'toggle-history': void persistSettings({ historyEnabled: !state.settings.historyEnabled }).then(renderCurrent); break;
+      case 'toggle-history':
+        void persistSettings({ historyEnabled: !state.settings.historyEnabled });
+        target.setAttribute('aria-checked', String(state.settings.historyEnabled));
+        break;
       case 'clear-history': void clearHistory(); break;
       case 'add-passkey': void withReauth(() => registerPasskey()).then(() => refreshAuth()).catch(error => toast(error.message, { error: true })); break;
       case 'change-password': void changePassword(); break;
       case 'link-google': void withReauth(() => api('/api/auth/oidc/google/link', { method: 'POST' })).then(result => { if (result?.redirect) location.href = result.redirect; }).catch(error => toast(error.message, { error: true })); break;
-      case 'regen-recovery': void withReauth(() => api('/api/auth/recovery-codes', { method: 'POST' })).then(result => { state.recoveryCodes = result.recoveryCodes; renderCurrent(); }).catch(error => toast(error.message, { error: true })); break;
-      case 'logout-all': void withReauth(() => api('/api/auth/logout-all', { method: 'POST' })).then(() => signOut()).catch(error => toast(error.message, { error: true })); break;
+      case 'regen-recovery':
+        void withReauth(() => api('/api/auth/recovery-codes', { method: 'POST' })).then(result => {
+          state.recoveryCodes = result.recoveryCodes;
+          state.intendedRoute = '#settings';
+          navigate('#auth');
+        }).catch(error => toast(error.message, { error: true }));
+        break;
+      case 'logout-all': void signOut(true); break;
       case 'signout': void signOut(); break;
       case 'import-legacy': void importLegacy(); break;
       case 'clear-profile': void clearProfileData(); break;
       case 'delete-account': void deleteAccount(); break;
       case 'copy-codes': void navigator.clipboard?.writeText((state.recoveryCodes || []).join('\n')).then(() => toast('Codes copied')).catch(() => toast('Could not copy', { error: true })); break;
-      case 'download-codes': downloadText('aether-recovery-codes.txt', (state.recoveryCodes || []).join('\n')); break;
-      case 'continue-after-codes': state.recoveryCodes = null; navigate('#home'); break;
+      case 'download-codes': downloadText('cove-recovery-codes.txt', (state.recoveryCodes || []).join('\n')); break;
+      case 'continue-after-codes': state.recoveryCodes = null; finishAuth(); break;
       case 'create-backup': void api('/api/admin/backup/create', { method: 'POST' }).then(() => { toast('Backup created'); loadAdminTab('backup'); }).catch(error => toast(error.message, { error: true })); break;
       case 'passkey-signin': void loginWithPasskey($('signinEmail')?.value || '').catch(error => authError(error)); break;
     }
   });
 
-  document.addEventListener('error', event => {
-    if (event.target instanceof HTMLImageElement && event.target.matches('img[data-art]')) event.target.classList.add('is-missing');
-  }, true);
-
-  const searchInput = $('searchInput');
-  searchInput?.addEventListener('input', () => renderSearchResults());
-  searchInput?.addEventListener('keydown', event => {
-    const options = [...document.querySelectorAll('#searchResults [role="option"]')];
-    const current = options.findIndex(option => option.getAttribute('aria-selected') === 'true');
-    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-      event.preventDefault();
-      if (!options.length) return;
-      const next = event.key === 'ArrowDown' ? Math.min(options.length - 1, current + 1) : Math.max(0, current - 1);
-      options.forEach((option, index) => option.setAttribute('aria-selected', String(index === next)));
-      $('searchInput').setAttribute('aria-activedescendant', options[next].id);
-      options[next].scrollIntoView({ block: 'nearest' });
-    } else if (event.key === 'Enter') {
-      const selected = options.find(option => option.getAttribute('aria-selected') === 'true') || options[0];
-      if (selected) { event.preventDefault(); $('searchDialog').close(); navigate(`#play/${encodeURIComponent(selected.dataset.id)}`); }
-    }
+  wireSearch(false);
+  $('searchDialog').addEventListener('close', () => {
+    $('searchInput').value = '';
+    $('searchResults').replaceChildren();
+    observeCovers();
   });
-  $('searchDialog')?.addEventListener('close', () => { $('searchInput').value = ''; });
 }
 
 function openSearch() {
+  const home = $('homeSearch');
+  if (home) {
+    home.focus();
+    home.select();
+    return;
+  }
   const dialog = $('searchDialog');
-  if (!dialog || dialog.open) return;
+  if (!dialog || dialog.open || (config.hosted && !state.auth.authenticated)) return;
   dialog.showModal();
   $('searchInput').value = '';
   renderSearchResults();
   $('searchInput').focus();
 }
 
-function renderSearchResults() {
-  const query = $('searchInput').value.trim().toLowerCase();
+function searchElements(inline) {
+  return {
+    input: $(inline ? 'homeSearch' : 'searchInput'),
+    list: $(inline ? 'homeResults' : 'searchResults'),
+    empty: $(inline ? 'homeEmpty' : 'searchEmpty'),
+    retry: $(inline ? 'homeRetry' : 'searchRetry'),
+    popup: inline ? $('homeSuggestions') : $('searchDialog'),
+  };
+}
+
+function wireSearch(inline) {
+  const { input, list, popup } = searchElements(inline);
+  const form = input.form;
+  const close = () => {
+    if (inline) popup.hidden = true;
+    else popup.close();
+    input.removeAttribute('aria-activedescendant');
+    input.setAttribute('aria-expanded', 'false');
+  };
+  const choose = option => {
+    if (!option) return;
+    close();
+    if (option.hasAttribute('data-browser-draft')) {
+      // Hand off the draft in memory. Only the browser form can send it.
+      state.browserDraft = input.value.trim();
+      navigate('#browser');
+    } else {
+      navigate(`#play/${encodeURIComponent(option.dataset.id)}`);
+    }
+  };
+  const submit = () => {
+    if (inline && popup.hidden) {
+      input.focus();
+      renderSearchResults(true);
+      if (!input.value.trim()) return;
+    }
+    choose(list.querySelector('[aria-selected="true"]'));
+  };
+  // Keep focus on the combobox when a pointer selects a suggestion.
+  list.addEventListener('mousedown', event => {
+    if (event.target.closest('[role="option"]')) event.preventDefault();
+  });
+  list.addEventListener('click', event => choose(event.target.closest('[role="option"]')));
+  form.addEventListener('submit', event => {
+    if (event.submitter?.value === 'close') return;
+    event.preventDefault();
+    submit();
+  });
+  if (inline) {
+    form.addEventListener('focusout', event => {
+      if (!form.contains(event.relatedTarget)) close();
+    });
+    input.addEventListener('focus', () => {
+      if (input.value.trim()) renderSearchResults(true);
+    });
+  }
+  input.addEventListener('input', () => {
+    if (inline && !input.value.trim()) close();
+    else renderSearchResults(inline);
+  });
+  input.addEventListener('keydown', event => {
+    if (event.isComposing) return;
+    if (event.key === 'Escape') {
+      if (inline && popup.hidden) return;
+      event.preventDefault();
+      close();
+    } else if (event.key === 'Enter') {
+      event.preventDefault();
+      submit();
+    } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      if (inline && popup.hidden) {
+        renderSearchResults(true);
+        return;
+      }
+      const options = [...list.querySelectorAll('[role="option"]')];
+      if (!options.length) return;
+      const current = options.findIndex(option => option.getAttribute('aria-selected') === 'true');
+      const next = event.key === 'ArrowDown' ? Math.min(options.length - 1, current + 1) : Math.max(0, current - 1);
+      options.forEach((option, index) => option.setAttribute('aria-selected', String(index === next)));
+      input.setAttribute('aria-activedescendant', options[next].id);
+      options[next].scrollIntoView({ block: 'nearest' });
+    }
+  });
+}
+
+function renderSearchResults(inline = false) {
+  const { input, list, empty, retry, popup } = searchElements(inline);
+  const text = input.value.trim();
+  const query = text.toLowerCase();
   const results = state.catalog.items
-    .filter(item => !query || `${item.name} ${item.category} ${item.source}`.toLowerCase().includes(query))
-    .slice(0, 8);
-  const list = $('searchResults');
-  list.innerHTML = results.map((item, index) => `<li role="option" id="search-option-${index}" data-id="${esc(item.id)}" aria-selected="${index === 0}" tabindex="-1"><span class="result-mono" aria-hidden="true">${esc(monogram(item))}</span><span>${esc(item.name)}</span><span class="result-source">${esc(item.category || '')}</span></li>`).join('');
-  $('searchEmpty').hidden = results.length > 0;
-  $('searchInput').setAttribute('aria-expanded', String(results.length > 0));
-  $('searchInput').setAttribute('aria-activedescendant', results.length ? 'search-option-0' : '');
-  list.querySelectorAll('[role="option"]').forEach(option => option.addEventListener('click', () => { $('searchDialog').close(); navigate(`#play/${encodeURIComponent(option.dataset.id)}`); }));
+    .map(item => {
+      const name = item.name.toLowerCase();
+      const rank = !query ? (state.favorites.has(item.id) ? 0 : item.featured ? 1 : 2)
+        : name === query ? 0 : name.startsWith(query) ? 1 : name.includes(query) ? 2
+        : `${item.category} ${item.source} ${(item.tags || []).join(' ')}`.toLowerCase().includes(query) ? 3 : Infinity;
+      return { item, rank };
+    })
+    .filter(result => Number.isFinite(result.rank))
+    .sort((a, b) => a.rank - b.rank || Number(a.item.kind === 'app') - Number(b.item.kind === 'app'))
+    .slice(0, inline ? 5 : 8);
+  const rows = results.map(({ item }) => item);
+  const prefix = inline ? 'home' : 'search';
+  if (inline && config.browserEnabled && config.proxyEnabled && browserTarget(text)) {
+    // An exact game or app name wins over a dotted title such as "1v1.LOL".
+    const address = /^https?:\/\//i.test(text) || (!/\s/.test(text) && text.includes('.') && results[0]?.rank !== 0);
+    if (address) rows.unshift(null);
+    else rows.push(null);
+  }
+  list.innerHTML = rows.map((item, index) => {
+    const id = `${prefix}-option-${index}`;
+    if (!item) return `<li role="option" id="${id}" data-browser-draft aria-selected="${index === 0}">
+      <span class="result-web">${icon('globe')}</span><span class="result-title">Continue in Browser</span>
+      <span class="result-source">${state.auth.authenticated ? icon('arrow-right') : 'Sign in'}</span>
+    </li>`;
+    return `<li role="option" id="${id}" data-id="${esc(item.id)}" aria-selected="${index === 0}">
+      ${cover(item, 'result-cover')}<span class="result-title">${esc(item.name)}</span>
+      <span class="result-source">${item.kind === 'app' ? 'App' : esc(item.category || 'Game')}</span>
+    </li>`;
+  }).join('');
+
+  list.scrollTop = 0;
+  list.hidden = !rows.length;
+  empty.textContent = state.catalog.error ? 'The library could not load.'
+    : !state.catalog.loaded ? 'Loading the library' : 'No games or apps match that search.';
+  empty.hidden = !state.catalog.error && rows.length > 0;
+  retry.hidden = !state.catalog.error;
+  input.setAttribute('aria-expanded', String(rows.length > 0));
+  if (rows.length) input.setAttribute('aria-activedescendant', `${prefix}-option-0`);
+  else input.removeAttribute('aria-activedescendant');
+  if (inline) popup.hidden = false;
+  observeCovers();
 }
 
 async function refreshAuth() {
@@ -1793,6 +2264,7 @@ async function clearHistory() {
 
 async function changePassword() {
   const currentPassword = state.auth.account?.hasPassword ? await modalDialog({ title: 'Change password', body: 'Enter your current password.', accept: 'Continue', input: { type: 'password', autocomplete: 'current-password', label: 'Current password' } }) : '';
+  if (currentPassword === null) return;
   const newPassword = await modalDialog({ title: 'New password', body: 'At least 10 characters. Other sessions will be signed out.', accept: 'Update password', input: { type: 'password', autocomplete: 'new-password', label: 'New password' } });
   if (!newPassword) return;
   try {
@@ -1834,16 +2306,15 @@ async function clearProfileData() {
 }
 
 async function deleteAccount() {
-  const password = await promptPassword('Delete account', 'This removes your account and profile from this Aether instance.');
+  const password = await promptPassword('Delete account', 'This removes your account and profile from this Cove instance.');
   if (!password) return;
   try {
     await api('/api/auth/reauth', { method: 'POST', body: { password } });
     const confirmed = await modalDialog({ title: 'Delete this account?', body: 'Type DELETE to confirm. Export your data first if you may want it later.', accept: 'Delete account', danger: true, input: { label: 'Type DELETE', type: 'text' } });
     if (confirmed !== 'DELETE') return;
     await api('/api/auth/account', { method: 'DELETE', body: { confirm: 'DELETE' } });
-    state.auth = { authenticated: false, account: null, csrf: null, providers: state.auth.providers, reauthRequired: false };
-    state.profile = { saves: {}, saveMeta: {} };
-    renderAccountChrome();
+    removeLocal(proxyKey());
+    resetAccount();
     toast('Account deleted');
     navigate('#auth');
   } catch (error) { toast(error.message, { error: true }); }
@@ -1871,14 +2342,23 @@ function downloadText(filename, text) {
 
 async function boot() {
   bindShell();
-  if (!config.browserEnabled) document.querySelectorAll('[data-nav="browser"]').forEach(node => { node.hidden = true; });
+  if (!config.browserEnabled || !config.proxyEnabled) {
+    document.querySelectorAll('[data-nav="browser"]').forEach(node => { node.hidden = true; });
+  }
   migrateLegacyLocal();
   mergeSettings(local('aether6_settings', {}));
-  await Promise.allSettled([loadAuth(), loadCatalog()]);
+  // The start page and account controls don't depend on the full catalog.
+  const catalog = loadCatalog();
+  await loadAuth();
   await loadProfile();
   renderAccountChrome();
   updateSyncIndicators();
   route();
+  if ($('searchDialog').open) renderSearchResults();
+  if (!state.catalog.loaded && !state.catalog.error) {
+    await catalog;
+    refreshCatalogViews();
+  }
 }
 
 void boot();

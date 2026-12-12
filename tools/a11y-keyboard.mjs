@@ -52,6 +52,7 @@ const REFLOW_VIEWPORT = { width: 320, height: 640 };
 const ALL_ROUTES = [
   { route: 'home', ready: '.hero-title' },
   { route: 'games', ready: '.game-card', timeout: 20000 },
+  { route: 'apps', ready: '.app-grid .game-card', timeout: 20000 },
   { route: 'play/2048', ready: '.launch-panel' },
   { route: 'browser', ready: '#browserView' },
   { route: 'tools/soundboard', ready: '.soundboard-page' },
@@ -63,7 +64,7 @@ const ROUTE_FILTER = args.get('routes')
   ? String(args.get('routes')).split(',').map(route => route.trim()).filter(Boolean)
   : null;
 const ROUTES = ALL_ROUTES.filter(entry => !ROUTE_FILTER || ROUTE_FILTER.includes(entry.route));
-const REFLOW_ROUTES = new Set(['home', 'games', 'settings']);
+const REFLOW_ROUTES = new Set(['home', 'games', 'apps', 'settings']);
 
 // WCAG 2.0/2.1/2.2 A and AA rule tags available in axe 4.14.
 const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
@@ -608,9 +609,10 @@ async function tabInsideDialog(page, dialogId, rounds = 6) {
   return result;
 }
 
-async function checkSearchOverlay(page, home) {
+async function checkSearchOverlay(page, entry) {
   const result = { opened: false, focusInInput: false, escapedToPageContent: false, browserChromeWrap: false, tabSequence: [], escapeClosed: false, focusAfterEscape: null };
-  await visit(page, home);
+  await visit(page, entry);
+
   await page.evaluate(() => {
     document.activeElement?.blur?.();
     window.scrollTo({ top: 0 });
@@ -743,7 +745,9 @@ try {
   // 2: account menu, search overlay, confirm dialog.
   report.shell.accountMenu = await checkAccountMenu(page, home).catch(error => ({ error: firstLine(error) }));
   await resetUi(page);
-  report.shell.searchOverlay = await checkSearchOverlay(page, home).catch(error => ({ error: firstLine(error) }));
+  // Home has an inline combobox. The library still uses the global search dialog.
+  const library = ALL_ROUTES.find(entry => entry.route === 'games');
+  report.shell.searchOverlay = await checkSearchOverlay(page, library).catch(error => ({ error: firstLine(error) }));
   await resetUi(page);
   const settings = ROUTES.find(entry => entry.route === 'settings') || ALL_ROUTES.find(entry => entry.route === 'settings');
   report.shell.confirmDialog = await checkConfirmDialog(page, settings).catch(error => ({ error: firstLine(error) }));

@@ -2,7 +2,6 @@
    /sounds/. No external audio, no uploads, no runtime audio dependencies. */
 
 import SOUND_MANIFEST from './sounds/manifest.js';
-import MEME_MANIFEST from './sounds/meme-manifest.js';
 
 const RECENT_KEY = 'aether6_soundboard_recent';
 const VOLUME_KEY = 'aether6_soundboard_volume';
@@ -15,12 +14,14 @@ const state = {
   context: null,
   master: null,
   voices: new Map(),
+  playbackSession: 0,
   buffers: new Map(),
   recent: readJSON(RECENT_KEY, []),
   privateSounds: [],
   privateQuery: '',
   privateLimit: SOUND_PAGE,
   memeQuery: '',
+  memes: null,
   memeLimit: SOUND_PAGE,
   filter: 'all',
   volume: Number.isFinite(Number(readJSON(VOLUME_KEY, null))) ? Number(readJSON(VOLUME_KEY, 0.3)) : 0.3,
@@ -61,16 +62,20 @@ function beginVoice() {
 }
 
 async function playSound(id) {
-  const sound = SOUND_MANIFEST.find(item => item.id === id) || MEME_MANIFEST.find(item => item.id === id) || state.privateSounds.find(item => item.id === id);
+  const sound = SOUND_MANIFEST.find(item => item.id === id) || state.memes?.find(item => item.id === id) || state.privateSounds.find(item => item.id === id);
   if (!sound) return;
+  const session = state.playbackSession;
   const ctx = await context();
   let buffer = state.buffers.get(id);
   if (!buffer) {
     const response = await fetch(sound.file, { credentials: 'same-origin' });
+    if (response.status === 401) throw new Error('Sign in to play sounds from the meme pack.');
     if (!response.ok) throw new Error(`${sound.name} could not be loaded (${response.status})`);
     buffer = await ctx.decodeAudioData(await response.arrayBuffer());
     state.buffers.set(id, buffer);
   }
+  // Stop all and leaving the page also cancel sounds that were still decoding.
+  if (session !== state.playbackSession) return;
   const source = ctx.createBufferSource();
   source.buffer = buffer;
   source.connect(state.master);
@@ -96,6 +101,7 @@ function renderRecents() {
 }
 
 export function stopAllSounds() {
+  state.playbackSession++;
   for (const group of state.voices.values()) {
     for (const node of group) { try { node.stop(); } catch {} }
   }
@@ -112,7 +118,6 @@ function pad(sound) {
   return `<button type="button" class="sound-pad" data-sound="${escapeHTML(sound.id)}" data-group="${escapeHTML(sound.group)}" aria-label="Play ${escapeHTML(sound.name)}, ${escapeHTML(sound.group)}">
     ${art(sound)}
     <span class="sound-name">${escapeHTML(sound.name)}</span>
-    <span class="sound-group">${escapeHTML(sound.group)}</span>
   </button>`;
 }
 
@@ -123,14 +128,14 @@ function audioSupported() {
 export function soundboardView() {
   const supported = audioSupported();
   return `<div class="page page-narrow soundboard-page">
-    <p class="eyebrow"><a href="#tools">Tools</a> / Meme Soundboard</p>
+    <a class="text-link" href="#tools">Back to tools</a>
     <div class="row-between soundboard-head">
       <div>
         <h1>Meme Soundboard</h1>
-        <p class="page-lede">Fourteen original comic effects plus a licensed meme pack, played locally in your browser. Tap a pad, stack a few, then stop the noise.</p>
+        <p class="page-lede">Play classic effects or search the meme pack.</p>
       </div>
     </div>
-    ${supported ? '' : '<p class="form-error" role="alert">This browser does not expose Web Audio, so sounds cannot play here. Everything else on the page still works.</p>'}
+    ${supported ? '' : '<p class="form-error" role="alert">This browser does not support Web Audio. Use a browser with Web Audio to play sounds.</p>'}
 
     <section class="panel soundboard-controls" aria-label="Soundboard controls">
       <div class="sound-recents-row">
@@ -141,7 +146,7 @@ export function soundboardView() {
         <label class="sound-volume">Volume
           <input id="soundVolume" type="range" min="0" max="1" step="0.05" value="${state.volume}" aria-label="Volume">
         </label>
-        <button type="button" class="button small sound-stop" data-action="stop-sounds">Stop All</button>
+        <button type="button" class="button small sound-stop" data-action="stop-sounds">Stop all</button>
       </div>
     </section>
 
@@ -156,15 +161,15 @@ export function soundboardView() {
     </section>`).join('')}
 
     <section class="sound-section" data-sound-section="Meme pack" aria-labelledby="sound-meme-pack">
-      <div class="row-between"><h2 id="sound-meme-pack">Meme pack</h2><span class="muted sound-count">${MEME_MANIFEST.length} licensed sounds</span></div>
+      <div class="row-between"><h2 id="sound-meme-pack">Meme pack</h2><span class="muted sound-count" data-meme-count></span></div>
       <label class="visually-hidden" for="memeSearch">Search the meme pack</label>
       <input class="input" id="memeSearch" type="search" placeholder="Search the meme pack" value="${escapeHTML(state.memeQuery)}" style="max-width:320px;margin-bottom:var(--space-3)">
       <div class="sound-grid" data-meme-grid></div>
       <div class="sound-more" data-meme-more></div>
-      <p class="form-note" data-meme-note></p>
+      <p class="form-note" data-meme-note role="status">Loading sounds</p>
     </section>
 
-    <p class="form-note">Original effects are synthesized and bundled as local WAV files. The meme pack is licensed audio streamed from this Aether instance to signed-in users only. See the game credits for attribution and takedown details. Nothing is fetched from a third party.</p>
+    <p class="form-note">Sign in to play the meme pack. The game credits include attribution and takedown details.</p>
     <div data-private-anchor></div>
   </div>`;
 }
@@ -177,19 +182,30 @@ function applyFilter() {
   document.querySelectorAll('[data-filter]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.filter === state.filter)));
 }
 
-function renderMemePads() {
+async function loadMemePack() {
+  try {
+    // Keep the large manifest off Home, library and game launch requests.
+    state.memes ??= (await import('./sounds/meme-manifest.js')).default;
+    renderMemePads();
+  } catch {
+    const note = document.querySelector('[data-meme-note]');
+    if (note) note.textContent = 'The meme pack could not load. Reload the page to try again.';
+  }
+}
+
+function renderMemePads(append = false) {
   const grid = document.querySelector('[data-meme-grid]');
   const more = document.querySelector('[data-meme-more]');
   const note = document.querySelector('[data-meme-note]');
-  if (!grid) return;
+  if (!grid || !state.memes) return;
+  document.querySelector('[data-meme-count]').textContent = `${state.memes.length.toLocaleString()} sounds`;
   const query = state.memeQuery.trim().toLowerCase();
-  const matches = query ? MEME_MANIFEST.filter(sound => sound.name.toLowerCase().includes(query)) : MEME_MANIFEST;
+  const matches = query ? state.memes.filter(sound => sound.name.toLowerCase().includes(query)) : state.memes;
   const shown = matches.slice(0, state.memeLimit);
-  grid.innerHTML = shown.map(sound => `<button type="button" class="sound-pad" data-sound="${escapeHTML(sound.id)}" data-group="Meme pack" aria-label="Play ${escapeHTML(sound.name)}, Meme pack">
-    ${art(sound)}
-    <span class="sound-name">${escapeHTML(sound.name)}</span>
-    <span class="sound-group">Meme pack</span>
-  </button>`).join('');
+  if (!append) grid.replaceChildren();
+  const offset = grid.childElementCount;
+  grid.insertAdjacentHTML('beforeend', shown.slice(offset).map(pad).join(''));
+  if (append) grid.children[offset]?.focus();
   if (more) {
     more.innerHTML = matches.length > shown.length
       ? `<button type="button" class="button ghost" data-action="load-more-sounds">Load more sounds</button>`
@@ -203,6 +219,7 @@ function renderMemePads() {
 // Owner-only overlay: personal-use audio in the gitignored /sounds/private folder is
 // loaded only on a local deployment and is never part of a release.
 async function loadPrivateSounds() {
+  if (window.AETHER_CONFIG?.hosted) return [];
   try {
     const module = await import('./sounds/private/manifest.js');
     return Array.isArray(module.default) ? module.default : [];
@@ -222,7 +239,6 @@ function renderPrivateSounds() {
     <div class="sound-grid">${shown.map(sound => `<button type="button" class="sound-pad" data-sound="${escapeHTML(sound.id)}" aria-label="Play ${escapeHTML(sound.name)}, Private">
       ${art(sound)}
       <span class="sound-name">${escapeHTML(sound.name)}</span>
-      <span class="sound-group">Private</span>
     </button>`).join('')}</div>
     ${matches.length > shown.length ? `<div class="sound-more"><button type="button" class="button ghost" data-action="load-more-private">Load more sounds</button></div>` : ''}
     ${matches.length ? `<p class="form-note">Showing ${shown.length} of ${matches.length} private sounds.</p>` : '<p class="form-note">No sounds match that search.</p>'}
@@ -240,7 +256,7 @@ function renderPrivateSounds() {
 export function wireSoundboard() {
   renderRecents();
   applyFilter();
-  renderMemePads();
+  void loadMemePack();
   void loadPrivateSounds().then(sounds => { state.privateSounds = sounds; renderPrivateSounds(); });
   if (state.wired) return;
   state.wired = true;
@@ -250,8 +266,7 @@ export function wireSoundboard() {
     if (filter) { state.filter = filter.dataset.filter; applyFilter(); return; }
     if (event.target.closest('[data-action="load-more-sounds"]')) {
       state.memeLimit += SOUND_PAGE;
-      renderMemePads();
-      document.querySelector('[data-meme-grid] .sound-pad:last-of-type')?.scrollIntoView({ block: 'nearest' });
+      renderMemePads(true);
       return;
     }
     if (event.target.closest('[data-action="load-more-private"]')) {
@@ -262,7 +277,14 @@ export function wireSoundboard() {
     const padButton = event.target.closest('[data-sound], [data-recent-id]');
     if (padButton) {
       const id = padButton.dataset.sound || padButton.dataset.recentId;
-      void playSound(id).catch(error => console.warn('Sound could not play:', error.message));
+      void playSound(id).catch(error => {
+        if (!padButton.isConnected) return;
+        const message = document.createElement('div');
+        message.className = 'toast error';
+        message.textContent = error.message || 'The sound could not play.';
+        document.getElementById('toastRegion').append(message);
+        setTimeout(() => message.remove(), 4200);
+      });
       padButton.classList.remove('is-playing');
       void padButton.offsetWidth;
       padButton.classList.add('is-playing');
@@ -277,9 +299,6 @@ export function wireSoundboard() {
     state.memeQuery = event.target.value;
     state.memeLimit = SOUND_PAGE;
     renderMemePads();
-    const input = document.querySelector('#memeSearch');
-    input?.focus();
-    input?.setSelectionRange(input.value.length, input.value.length);
   });
 
   document.addEventListener('change', event => {

@@ -1,11 +1,13 @@
 #!/usr/bin/env node
-// Cross-browser verification for the Aether 6.0 hosted shell.
+// Cross-browser verification for the hosted Cove interface.
 // Runs Chromium, Firefox and WebKit with Playwright against an in-process server.
 // Checks rendering, console errors, mobile overflow, 200% text, reduced motion,
 // WCAG A/AA axe rules, and (Chromium) a real passkey ceremony with a virtual authenticator.
 //
 //   node tools/browser-check.mjs [--engines chromium,firefox,webkit]
-import { mkdtempSync, readFileSync, rmSync, writeFileSync, mkdirSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync, mkdirSync } from 'node:fs';
+import { createServer } from 'node:https';
+import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { createRequire } from 'node:module';
@@ -24,8 +26,19 @@ const evidence = join(root, '.aether-6.0');
 mkdirSync(evidence, { recursive: true });
 
 const config = loadConfig({ NODE_ENV: 'development', AETHER_DEPLOYMENT: 'hosted', USERS_DIR: userdata, PORT: '0' });
-const started = await startAether({ config });
-const base = `http://localhost:${started.server.address().port}`;
+const started = await startAether({ config, host: '127.0.0.1', port: 0 });
+// Hosted sessions require secure cookies. WebKit rejects them on plain HTTP
+// localhost, so exercise the same request handler over loopback TLS.
+const gitOpenSSL = join(process.env.ProgramFiles || '', 'Git', 'usr', 'bin', 'openssl.exe');
+const openssl = process.platform === 'win32' && existsSync(gitOpenSSL) ? gitOpenSSL : 'openssl';
+const pem = execFileSync(openssl, [
+  'req', '-x509', '-newkey', 'ec', '-pkeyopt', 'ec_paramgen_curve:prime256v1', '-nodes',
+  '-days', '1', '-subj', '/CN=localhost', '-addext', 'subjectAltName=DNS:localhost,IP:127.0.0.1',
+  '-keyout', '-', '-out', '-',
+], { windowsHide: true, stdio: ['ignore', 'pipe', 'ignore'] });
+const tls = createServer({ key: pem, cert: pem }, started.server.listeners('request')[0]);
+await new Promise((resolve, reject) => tls.once('error', reject).listen(0, '127.0.0.1', resolve));
+const base = `https://localhost:${tls.address().port}`;
 const report = { base, generatedAt: new Date().toISOString(), engines: {}, passkey: null, ok: true };
 
 function check(report, condition, message) {
@@ -33,6 +46,18 @@ function check(report, condition, message) {
 }
 
 const password = 'correct horse battery staple';
+
+// The library should be usable without bringing third-party images into a UI test.
+async function localContext(browser, options) {
+  const context = await browser.newContext({ ...options, ignoreHTTPSErrors: true });
+  await context.route('**/*', route => {
+    const url = new URL(route.request().url());
+    if (url.origin !== base) return route.abort();
+    if (url.pathname === '/api/artwork') return route.fulfill({ status: 204 });
+    return route.continue();
+  });
+  return context;
+}
 
 async function register(page, email) {
   await page.goto(`${base}/#auth?mode=register`);
@@ -64,25 +89,45 @@ for (const name of requested) {
   if (!engines[name]) continue;
   const engineReport = { failures: [], consoleErrors: [], axe: {}, overflow: {}, ok: true };
   const browser = await engines[name].launch({ headless: true });
-  const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  const context = await localContext(browser, { viewport: { width: 1280, height: 800 } });
   const page = await context.newPage();
   page.on('pageerror', error => engineReport.consoleErrors.push(`pageerror: ${error.message}`));
   page.on('console', message => { if (message.type() === 'error') engineReport.consoleErrors.push(`console: ${message.text().slice(0, 300)}`); });
   try {
     await register(page, `${name}-${Date.now()}@example.test`);
-    check(engineReport, await page.locator('.primary-nav a').count() === 3, 'primary navigation has three links');
+    const home = page.locator('#homeSearch');
+    const dock = page.getByRole('navigation', { name: 'Primary', exact: true });
+    for (const name of ['Games', 'Apps', 'Sounds']) {
+      check(engineReport, await dock.getByRole('link', { name }).isVisible(), `Home links to ${name}`);
+    }
+    check(engineReport, await page.title() === 'Cove' && await page.locator('main h1').count() === 1, 'Home has one Cove title');
+    check(engineReport, !await page.locator('main img, main canvas, main .game-card').count(), 'Home has no hero art or shelves');
 
     // Accessibility tree (what a screen reader consumes): landmarks, names and roles.
     const aria = await page.locator('body').ariaSnapshot();
     engineReport.aria = aria.slice(0, 1200);
-    for (const expected of [/banner/, /navigation "Primary"/, /main/, /button "Search games"/, /button "Account menu/]) {
+    for (const expected of [/banner/, /navigation "Primary"/, /main/, /combobox "Search games/, /button "Account menu/]) {
       check(engineReport, expected.test(aria), `accessibility tree exposes ${expected}`);
     }
     await page.keyboard.press('/');
-    const dialog = await page.locator('#searchDialog').ariaSnapshot();
-    check(engineReport, /dialog/.test(dialog) && /combobox "Search games"/.test(dialog), 'search dialog is exposed as a dialog with a labelled combobox');
-    await page.keyboard.press('Escape');
+    check(engineReport, await home.evaluate(input => document.activeElement === input), 'Slash focuses the inline search');
+    await home.fill('2048');
+    await page.locator('#homeResults [data-id="2048"]').waitFor();
+    check(engineReport, await page.locator('#homeResults [aria-selected="true"]').getAttribute('data-id') === '2048', 'Exact match is first');
+    await home.press('Enter');
+    await page.locator('.player-title h1').getByText('2048', { exact: true }).waitFor();
+    await page.locator('.player-actions [data-favorite]').click();
     await page.goto(`${base}/#games`);
+    await page.locator('[data-collection="favorites"]').click();
+    check(engineReport, await page.locator('[data-card="2048"]').isVisible(), 'Favorite appears in the library');
+    await page.locator('[data-collection="recent"]').click();
+    check(engineReport, await page.locator('[data-card="2048"]').isVisible(), 'Recently played keeps the last game');
+    await page.locator('[data-collection="recent"]').click();
+    await page.keyboard.press('/');
+    await page.locator('#searchDialog[open]').waitFor();
+    const dialog = await page.locator('#searchDialog').ariaSnapshot();
+    check(engineReport, /dialog/.test(dialog) && /combobox "Search games and apps"/.test(dialog), 'search dialog is exposed as a dialog with a labelled combobox');
+    await page.keyboard.press('Escape');
     await page.waitForSelector('.game-card');
     const cards = await page.locator('.game-card').count();
     check(engineReport, cards > 20, `games grid renders cards (${cards})`);
@@ -90,9 +135,9 @@ for (const name of requested) {
     // Mobile widths.
     for (const [width, height] of [[390, 844], [360, 800], [320, 800]]) {
       await page.setViewportSize({ width, height });
-      for (const route of ['home', 'games', 'profile', 'settings']) {
+      for (const route of ['home', 'games', 'apps', 'profile', 'settings']) {
         await page.goto(`${base}/#${route}`);
-        await page.waitForTimeout(120);
+        await page.locator(`body[data-view="${route}"]`).waitFor();
         const result = await overflow(page);
         engineReport.overflow[`${route}@${width}`] = result;
         check(engineReport, !result.overflow, `${route} has no horizontal overflow at ${width}px`);
@@ -109,24 +154,24 @@ for (const name of requested) {
 
     // Reduced motion (same session via storage state).
     const storageState = await context.storageState();
-    const reducedContext = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce', storageState });
+    const reducedContext = await localContext(browser, { viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce', storageState });
     const reduced = await reducedContext.newPage();
     const reducedErrors = [];
     reduced.on('pageerror', error => reducedErrors.push(error.message));
     await reduced.goto(`${base}/#home`);
     await reduced.waitForSelector('.hero-title');
-    const motion = await reduced.evaluate(() => ({ dataset: document.documentElement.dataset.motion, orbit: getComputedStyle(document.querySelector('.orbit-spin')).animationName }));
+    const motion = await reduced.evaluate(() => ({ dataset: document.documentElement.dataset.motion, title: getComputedStyle(document.querySelector('#homeTitle')).animationName }));
     engineReport.reducedMotion = motion;
-    check(engineReport, motion.dataset === 'reduced', 'reduced-motion preference is applied');
+    check(engineReport, motion.dataset === 'reduced' && motion.title === 'none', 'reduced-motion preference disables the title animation');
     await reducedContext.close();
 
     // axe accessibility scan (same session).
-    const scanContext = await browser.newContext({ viewport: { width: 1280, height: 800 }, storageState, reducedMotion: 'reduce' });
+    const scanContext = await localContext(browser, { viewport: { width: 1280, height: 800 }, storageState, reducedMotion: 'reduce' });
     await scanContext.addInitScript({ content: axeSource });
     const scan = await scanContext.newPage();
     await scan.goto(`${base}/#home`);
     await scan.waitForSelector('.hero-title');
-    for (const route of ['home', 'games', 'auth', 'settings', 'tools', 'tools/soundboard']) {
+    for (const route of ['home', 'games', 'apps', 'auth', 'settings', 'tools', 'tools/soundboard']) {
       await scan.goto(`${base}/#${route}`);
       await scan.waitForTimeout(250);
       const result = await scan.evaluate(async () => {
@@ -186,7 +231,7 @@ for (const name of requested) {
 // Passkey ceremony in Chromium with a CDP virtual authenticator.
 if (requested.includes('chromium')) {
   const browser = await chromium.launch({ headless: true });
-  const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  const context = await localContext(browser, { viewport: { width: 1280, height: 800 } });
   const page = await context.newPage();
   const cdp = await context.newCDPSession(page);
   await cdp.send('WebAuthn.enable');
@@ -222,6 +267,8 @@ if (requested.includes('chromium')) {
   report.passkey = result;
 }
 
+tls.closeAllConnections();
+await new Promise(resolve => tls.close(resolve));
 await started.close();
 rmSync(userdata, { recursive: true, force: true });
 writeFileSync(join(evidence, 'browser-report.json'), JSON.stringify(report, null, 2));
