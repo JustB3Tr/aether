@@ -88,7 +88,7 @@ export function createCatalog({ gamesData, usersDir, deployment, proxyAvailable 
     const record = { ...item, ...override, override };
     let availability;
     if (record.quarantine || override.quarantined) availability = 'quarantined';
-    else if (mirrored.has(item.id)) availability = 'local';
+    else if (mirrored.has(item.id) && !record.localMirrorDisabled) availability = 'local';
     else if (record.launch === 'local') availability = 'local';
     // With the proxy installed every remote title opens in the Aether Browser,
     // including those previously kept as direct embeds.

@@ -10828,13 +10828,14 @@
     },
     {
       "name": "Gunspin",
-      "url": "https://math.geet.in.net/get/gunspin/embed.html",
+      "url": "https://23azostore.github.io/s/gunspin/",
       "logo": "https://math.geet.in.net/get/gunspin/logo.png",
       "category": "Arcade",
       "kind": "game",
       "description": "Play Gunspin in the browser.",
       "source": "CalcSolver",
       "sourceUrl": "https://math.geet.in.net/get/gunspin/embed.html",
+      "localMirrorDisabled": true,
       "launch": "proxy",
       "access": "Free browser play",
       "tags": [
