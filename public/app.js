@@ -47,7 +47,7 @@ const state = {
   catalog: { items: [], byId: new Map(), summary: null, loaded: false, error: null },
   profile: { saves: {}, saveMeta: {} },
   guest: { saves: {}, saveMeta: {} },
-  settings: { theme: document.documentElement.dataset.themePreference || 'dark', motion: 'system', historyEnabled: false },
+  settings: { theme: document.documentElement.dataset.themePreference || 'oled', motion: 'system', historyEnabled: false },
   favorites: new Set(),
   recents: [],
   route: { name: 'home', param: null, query: new URLSearchParams() },
@@ -424,7 +424,7 @@ function proxyViewerHref(target, engine = 'uv', launchId = randomId(), transport
   viewer.searchParams.set('transport', transport);
   viewer.searchParams.set('launchId', launchId);
   viewer.searchParams.set('motion', reducedMotion() ? 'reduced' : 'system');
-  viewer.searchParams.set('theme', document.documentElement.dataset.theme || 'dark');
+  viewer.searchParams.set('theme', document.documentElement.dataset.theme || 'oled');
   return viewer.pathname + viewer.search;
 }
 
