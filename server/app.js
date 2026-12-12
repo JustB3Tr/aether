@@ -324,6 +324,17 @@ export async function createAether(config, { createProxy } = {}) {
     const gameDir = join(localGamesDirectory, gameId);
     if (!existsSync(gameDir)) return next();
 
+    // Some mirror rewrites repeated "_root" in a directory name. Try the
+    // original relative path with that segment corrected before basename
+    // fallback, which cannot find files nested several directories deep.
+    if (/^[a-zA-Z0-9_-]+$/.test(gameId) && segments.slice(1).every(part => /^[a-zA-Z0-9._-]+$/.test(part) && part !== '.' && part !== '..')) {
+      const corrected = segments.slice(1).map(part => part.replace(/^(?:_root){2,}$/, '_root'));
+      if (corrected.some((part, index) => part !== segments[index + 1])) {
+        const candidate = join(gameDir, ...corrected);
+        if (existsSync(candidate) && statSync(candidate).isFile()) return res.sendFile(candidate);
+      }
+    }
+
     const direct = [join(gameDir, base), join(gameDir, 'Build', base), join(gameDir, 'build', base), join(gameDir, '_root', base)];
     for (const candidate of direct) {
       if (existsSync(candidate) && statSync(candidate).isFile()) return res.sendFile(candidate);
